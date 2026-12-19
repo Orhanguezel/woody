@@ -240,10 +240,26 @@ export function woodyStoreListingGraph(args: {
   // Teklif-bazli magaza: fiyat/gecerli yorum yok -> gecerli Product markup uretilemez.
   // Listeleme sayfasinda Product node basilmaz (GSC Product-snippet hatasi olmasin);
   // yalniz BreadcrumbList birakilir. args.items ileride fiyat eklenirse kullanilacak.
+  // Özet sayfa listesi (Google ItemList, yalnız sıra + ürün URL'i): Product işaretlemesi
+  // ürün detay sayfalarında kalır, listelemede fiyatsız Product hatası oluşmaz.
+  const listed = args.items.filter((item) => item.slug && !/^\d+$/.test(String(item.slug)));
   return graph([
     breadcrumbSchema([
       { name: app, item: `${siteUrl}/${args.locale}` },
       { name: args.content.title, item: pageUrl },
     ]),
+    ...(listed.length
+      ? [{
+          '@type': 'ItemList',
+          '@id': `${pageUrl}#products`,
+          url: pageUrl,
+          numberOfItems: listed.length,
+          itemListElement: listed.map((item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            url: `${siteUrl}/${args.locale}${args.pathname}/${item.slug}`,
+          })),
+        }]
+      : []),
   ]);
 }

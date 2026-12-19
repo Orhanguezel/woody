@@ -1,4 +1,5 @@
 import JsonLd from '@/seo/JsonLd';
+import RelatedGuides from '@/components/woody/RelatedGuides';
 import WoodyStoreClient from '@/components/woody/store/WoodyStoreClient';
 import WoodyStoreShowcase from '@/components/woody/store/WoodyStoreShowcase';
 import type { StoreCatalog } from '@/components/woody/store/WoodyStoreShowcase';
@@ -154,6 +155,7 @@ export default async function StorePage({ params, searchParams }: Props) {
       />
       <WoodyStoreShowcase catalog={storeCatalog} locale={locale} filters={filters} />
       {showCart && dbProducts.length ? <WoodyStoreClient products={dbProducts} locale={locale} ui={storeCatalog.ui} /> : null}
+      <RelatedGuides locale={locale} keys={['school', 'set']} heading="Anaokulu ve okul öncesi için hangi set?" />
     </>
   );
 }

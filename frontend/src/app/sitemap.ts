@@ -101,6 +101,10 @@ async function blogRoutes(): Promise<SitemapRoute[]> {
         pathByLocale: {},
         locales: [] as WoodyLocale[],
       };
+      const modified = post.updated_at || post.created_at;
+      if (modified && (!existing.lastModified || new Date(modified) > new Date(existing.lastModified))) {
+        existing.lastModified = modified; // tüm dillerdeki en son içerik değişimi
+      }
       existing.pathByLocale = {
         ...(existing.pathByLocale ?? {}),
         [locale]: `/blog/${post.slug}`,
@@ -150,7 +154,6 @@ async function storeProductRoutes(): Promise<SitemapRoute[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const routes: SitemapRoute[] = [
     ...WOODY_PAGE_ROUTES.map((route) => ({
       path: route.path === '/' ? '' : route.path,
@@ -166,7 +169,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return routes.flatMap((route) =>
     routeLocales(route).map((locale) => ({
       url: `${BASE_URL}/${locale}${route.pathByLocale?.[locale] ?? route.path}`,
-      lastModified: route.lastModified ?? now,
+      // Tarihi bilinmeyen sayfaya istek anı yazılmaz: Google yalnız doğrulanabilir lastmod'u kullanır
+      // (2026-12-19: 520 URL'nin 360'ı her taramada "bugün değişti" görünüyordu).
+      ...(route.lastModified ? { lastModified: route.lastModified } : {}),
       changeFrequency: 'weekly' as const,
       priority: route.priority,
       alternates: buildAlternates(route),

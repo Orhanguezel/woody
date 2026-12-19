@@ -24,7 +24,7 @@ export default async function PreschoolPage({ params }: Props) {
     <>
       <JsonLd id="woody-preschool" data={woodyPageGraph({ locale, pathname: PATHNAME, content, schemaType: 'EducationalOrganization' })} />
       <PreschoolPageClient content={content} locale={locale} />
-      <RelatedGuides locale={locale} keys={['plan', 'methods', 'local']} />
+      <RelatedGuides locale={locale} keys={['set', 'plan', 'methods', 'local']} />
     </>
   );
 }

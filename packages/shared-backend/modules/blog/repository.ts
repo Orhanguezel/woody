@@ -31,7 +31,9 @@ export async function repoListPublishedBlogPosts(
       meta_title: blogPostsI18n.meta_title,
       meta_description: blogPostsI18n.meta_description,
       created_at: blogPosts.created_at,
-      updated_at: blogPosts.updated_at,
+      // Liste de detay gibi dilin içerik değişimini sayar; sitemap lastmod buradan okunur
+      // (2026-12-19: liste yalnız blog_posts.updated_at verdiği için lastmod aylarca geride kaldı).
+      updated_at: sql<Date>`GREATEST(${blogPosts.updated_at}, ${blogPostsI18n.updated_at})`.mapWith(blogPosts.updated_at),
     })
     .from(blogPosts)
     .innerJoin(

@@ -242,7 +242,7 @@ export default async function BlogDetailsPage({ params }: PageProps) {
         <BlogDetails />
       )}
       {guideLinks.links.some((link) => link.href === `/tr/blog/${slug}`) ? (
-        <RelatedGuides locale={locale} keys={['plan', 'methods', 'cambridge']} excludeHref={`/${locale}/blog/${slug}`} />
+        <RelatedGuides locale={locale} keys={['set', 'school', 'plan', 'methods']} excludeHref={`/${locale}/blog/${slug}`} />
       ) : null}
       <section className="mx-auto max-w-3xl px-5 pb-14 pt-6 md:px-6 md:pb-16 md:pt-8">
         <div className="border-t border-[var(--gm-border-soft)] pt-7">

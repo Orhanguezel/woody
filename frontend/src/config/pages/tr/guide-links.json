@@ -1,9 +1,42 @@
 {
   "heading": "Uygulamaya geçmeden önce",
   "links": [
-    { "key": "plan", "href": "/tr/blog/anaokulu-ingilizce-gunluk-plan-ornegi-2026-2027", "title": "Anaokulu İngilizce günlük plan örneği", "description": "Dersin karşılama, oyun ve tekrar aşamalarını planlamak için örnek akışı inceleyin." },
-    { "key": "methods", "href": "/tr/blog/okul-oncesi-ingilizce-ogrenme-yontemleri", "title": "Okul öncesi İngilizce öğrenme yöntemleri", "description": "Hikâye, hareket ve oyun çalışmalarını sınıfınızın ihtiyaçlarına göre değerlendirin." },
-    { "key": "cambridge", "href": "/tr/blog/cambridge-egitim-sistemi-nedir", "title": "Cambridge eğitim sistemi okul öncesinde ne anlama gelir?", "homeLabel": "Cambridge yaklaşımını keşfedin", "description": "Eğitim yaklaşımı ile sınav hazırlığı arasındaki farkı ve yaş grubuna ilişkin sınırları okuyun." },
-    { "key": "local", "href": "/tr/lokal", "title": "Şehirlere göre anaokulu İngilizce rehberleri", "description": "Okulunuz için program, materyal ve öğretmen desteği seçerken değerlendirebileceğiniz başlıklar." }
+    {
+      "key": "set",
+      "href": "/tr/blog/anaokulu-ingilizce-egitim-seti-nasil-secilir",
+      "title": "Anaokulu ve okul öncesi İngilizce eğitim seti nasıl seçilir?",
+      "description": "Yaş kademesi, öğretmen planı, şarkı-hikâye-oyun bütünlüğü ve dijital tekrara göre setleri karşılaştırın."
+    },
+    {
+      "key": "school",
+      "href": "/tr/preschool",
+      "title": "Anaokulları için Okul Serisi eğitim seti",
+      "description": "Öğretmen seti, öğrenci seti, haftalık plan ve dijital tekrar bir arada; kurumunuza özel teklif alın."
+    },
+    {
+      "key": "plan",
+      "href": "/tr/blog/anaokulu-ingilizce-gunluk-plan-ornegi-2026-2027",
+      "title": "Anaokulu İngilizce günlük plan örneği",
+      "description": "Dersin karşılama, oyun ve tekrar aşamalarını planlamak için örnek akışı inceleyin."
+    },
+    {
+      "key": "methods",
+      "href": "/tr/blog/okul-oncesi-ingilizce-ogrenme-yontemleri",
+      "title": "Okul öncesi İngilizce öğrenme yöntemleri",
+      "description": "Hikâye, hareket ve oyun çalışmalarını sınıfınızın ihtiyaçlarına göre değerlendirin."
+    },
+    {
+      "key": "cambridge",
+      "href": "/tr/blog/cambridge-egitim-sistemi-nedir",
+      "title": "Cambridge eğitim sistemi okul öncesinde ne anlama gelir?",
+      "homeLabel": "Cambridge yaklaşımını keşfedin",
+      "description": "Eğitim yaklaşımı ile sınav hazırlığı arasındaki farkı ve yaş grubuna ilişkin sınırları okuyun."
+    },
+    {
+      "key": "local",
+      "href": "/tr/lokal",
+      "title": "Şehirlere göre anaokulu İngilizce rehberleri",
+      "description": "Okulunuz için program, materyal ve öğretmen desteği seçerken değerlendirebileceğiniz başlıklar."
+    }
   ]
 }
