@@ -74,9 +74,14 @@ export function woodyPageGraph(args: {
       alternateName: 'Woody ve Arkadaşları',
       description: args.content.description,
       url: pageUrl,
+      // Yasal işletmeci sitenin künyesinden (site-defaults contact) gelir; sitede ayrı logo yok.
       parentOrganization: {
         '@type': 'Organization',
-        name: 'Mina Yayınevi',
+        name: contact.legalName || 'Mina Yayınevi',
+        url: siteUrl,
+        ...(telephone ? { telephone } : {}),
+        ...(contact.email ? { email: contact.email } : {}),
+        ...(contact.address ? { address: { '@type': 'PostalAddress', ...contact.address } } : {}),
       },
     });
   }
