@@ -16,6 +16,11 @@ function parseEnvList(v: string | undefined): string[] {
   return v.split(',').map(s => s.trim()).filter(Boolean);
 }
 
+function parseEnvBool(v: string | undefined, fallback = false): boolean {
+  if (v == null || v === '') return fallback;
+  return ['1', 'true', 'yes', 'on'].includes(v.toLowerCase());
+}
+
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3077';
 
 /** development: tarayıcıdan farklı portlar (admin 3096, frontend 3077, vb.) CORS’a otomatik eklenir */
@@ -52,11 +57,28 @@ export const env = {
   },
 
   JWT_SECRET: requireEnv('JWT_SECRET'),
-  COOKIE_SECRET: process.env.COOKIE_SECRET ?? 'project-cookie-secret-change-in-production',
+  COOKIE_SECRET: process.env.COOKIE_SECRET || (() => { throw new Error("Missing required env: COOKIE_SECRET"); })(),
   CORS_ORIGIN,
 
   PUBLIC_URL: process.env.PUBLIC_URL ?? 'http://localhost:8086',
   FRONTEND_URL,
+
+  FEATURE_IYZICO_PAYMENT: parseEnvBool(process.env.FEATURE_IYZICO_PAYMENT, false),
+  IYZICO_API_KEY: process.env.IYZICO_API_KEY || '',
+  IYZICO_SECRET_KEY: process.env.IYZICO_SECRET_KEY || '',
+  IYZICO_BASE_URL: process.env.IYZICO_BASE_URL || 'https://sandbox-api.iyzipay.com',
+
+  // PayTR — secret fallback YASAK: anahtarlar bos ise ozellik kapali kalir (503), varsayilan deger verilmez
+  FEATURE_PAYTR_PAYMENT: parseEnvBool(process.env.FEATURE_PAYTR_PAYMENT, false),
+  PAYTR_MERCHANT_ID: process.env.PAYTR_MERCHANT_ID || '',
+  PAYTR_MERCHANT_KEY: process.env.PAYTR_MERCHANT_KEY || '',
+  PAYTR_MERCHANT_SALT: process.env.PAYTR_MERCHANT_SALT || '',
+  PAYTR_TEST_MODE: parseEnvBool(process.env.PAYTR_TEST_MODE, true),
+
+  // GA4 Measurement Protocol. API secret yoksa server delivery kapali kalir;
+  // checkout sonucu yine server-verified browser event'i kullanir.
+  GA4_MEASUREMENT_ID: process.env.GA4_MEASUREMENT_ID || 'G-0D7LYLF51K',
+  GA4_API_SECRET: process.env.GA4_API_SECRET || '',
 
   STORAGE_DRIVER: (process.env.STORAGE_DRIVER || 'local').toLowerCase() as 'local' | 'cloudinary',
   LOCAL_STORAGE_ROOT: process.env.LOCAL_STORAGE_ROOT || '',

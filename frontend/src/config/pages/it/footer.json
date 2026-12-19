@@ -1,0 +1,42 @@
+{
+  "brand": "{{appName}}",
+  "description": "Un modello di apprendimento sistematico e basato sul gioco per l'educazione inglese in età prescolare.",
+  "columns": {
+    "corporate": {
+      "title": "Azienda",
+      "links": [
+        {
+          "label": "Prezzi e pacchetti",
+          "href": "/store"
+        },
+        {
+          "label": "Richiesta demo gratuita",
+          "href": "/contact"
+        },
+        {
+          "label": "Domande frequenti",
+          "href": "/sss"
+        },
+        {
+          "label": "Guida all'inglese in età prescolare",
+          "href": "/anaokulu-ingilizce-egitimi-kapsamli-rehber"
+        },
+        {
+          "label": "Blog",
+          "href": "/blog"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contatti"
+    },
+    "follow": {
+      "title": "Seguici"
+    }
+  },
+  "career": {
+    "label": "Carriere {{appName}} Academy",
+    "cta": "Candidatura insegnanti"
+  },
+  "copyright": "© 2026 {{appName}}. Tutti i diritti riservati."
+}

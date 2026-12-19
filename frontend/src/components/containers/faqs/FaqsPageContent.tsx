@@ -12,11 +12,10 @@ import React, { useMemo, useState, useEffect, useId, useCallback } from 'react';
 import { useListFaqsQuery } from '@/integrations/rtk/hooks';
 import type { FaqDto } from '@/integrations/shared';
 import { normalizeFaq, safeStr } from '@/integrations/shared';
-import { faqPage } from '@/seo/jsonld';
-import JsonLd from '@/seo/JsonLd';
 
 // i18n
 import { useLocaleShort, useUiSection } from '@/i18n';
+import { FOCUS_RING } from '@/lib/a11y';
 import { getPublicAppName } from '@/lib/site-config';
 
 const FaqsPageContent: React.FC = () => {
@@ -37,7 +36,7 @@ const FaqsPageContent: React.FC = () => {
   const intro = safeStr(
     t(
       'ui_faqs_intro',
-      `${app} danışmanlık seansları, randevu süreci ve genel işleyiş hakkında merak ettiğiniz cevapları bulun.`,
+      `${app} hakkında sıkça sorulan sorulara ve genel işleyişe dair cevapları bulun.`,
     ),
   );
 
@@ -80,17 +79,6 @@ const FaqsPageContent: React.FC = () => {
 
   const hasFaqs = faqs.length > 0;
 
-  // FAQPage JSON-LD schema
-  const faqSchema = useMemo(() => {
-    if (!hasFaqs) return null;
-    return faqPage(
-      faqs.map((f) => ({
-        question: safeStr(f.question) || '',
-        answer: safeStr(f.answer) || '',
-      })),
-    );
-  }, [faqs, hasFaqs]);
-
   // open state (first item auto-open)
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -105,7 +93,6 @@ const FaqsPageContent: React.FC = () => {
 
   return (
     <section className="bg-bg-primary py-20 min-h-screen">
-      {faqSchema && <JsonLd data={faqSchema} id="faq-page" />}
       <div className="container mx-auto px-4">
         {/* HEADER */}
         <div className="text-center mb-16 max-w-3xl mx-auto" data-aos="fade-up">
@@ -167,7 +154,7 @@ const FaqsPageContent: React.FC = () => {
                   <h2>
                     <button
                       type="button"
-                      className={`w-full text-left px-6 py-5 flex justify-between items-center font-bold text-lg md:text-xl transition-colors ${
+                      className={`flex w-full items-center justify-between px-6 py-5 text-left text-lg font-bold transition-colors md:text-xl ${FOCUS_RING} ${
                         isOpen ? 'text-brand-primary' : 'text-text-primary hover:text-brand-primary'
                       }`}
                       aria-expanded={isOpen}

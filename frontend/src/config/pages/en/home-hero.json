@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Play-Based English",
+  "title": "{{appName}}",
+  "subtitle": "PRESCHOOL · CAMBRIDGE JOURNEY",
+  "heroTitleLine1": "{{appName}}",
+  "heroTitleGradient": "world.",
+  "headline": "<em>English through play</em>, confidence through stories, and continuity through digital content<br/>— <strong>a complete learning system for preschools</strong>.",
+  "lead": "{{appName}} brings physical materials, English-speaking characters, digital content, and the Cambridge approach together in one system.",
+  "tagline": "A trackable preschool English model for schools, teachers, and families.",
+  "socialProof": "Preschool, Mini School, Home Tutor, digital library, and academy flows under one roof.",
+  "metrics": [
+    {
+      "value": "3-6",
+      "label": "Age range"
+    },
+    {
+      "value": "4",
+      "label": "Levels"
+    },
+    {
+      "value": "Cambridge",
+      "label": "Preparation approach"
+    }
+  ],
+  "showcaseTopic": "Level journey",
+  "showcaseProgress": "Basic → Junior → Senior → PRO",
+  "showcaseQuestion": "Which series fits your institution?",
+  "showcaseOptionA": "A) Preschool",
+  "showcaseOptionB": "B) Mini School",
+  "showcaseOptionC": "C) Home Tutor",
+  "showcaseOptionD": "D) Academy",
+  "showcaseXpLabel": "Learning",
+  "showcaseXpValue": "Active",
+  "showcaseStreak": "4",
+  "showcaseStreakSuffix": "levels",
+  "showcaseStreakSub": "Basic, Junior, Senior, PRO",
+  "showcaseBadgeTitle": "Demo ready",
+  "showcaseBadgeSub": "For institutions",
+  "showcaseXpGain": "Start",
+  "primaryCTA": "Explore Preschool Series",
+  "secondaryCTA": "Request a Demo",
+  "scrollHint": "Scroll down"
+}

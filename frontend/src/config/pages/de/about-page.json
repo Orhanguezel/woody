@@ -1,0 +1,36 @@
+{
+  "eyebrow": "Über {{appName}}",
+  "title": "Ein Bildungssystem, das Vorschulenglisch mit Spielen, Geschichten und digitalen Inhalten kombiniert.",
+  "lead": "{{appName}} ist ein umfassendes Modell, das das Englischlernen im Vorschulalter für Kindergärten, Lehrer und Familien geplant und nachhaltig macht.",
+  "founderTitle": "Ausgangspunkt",
+  "founderParagraphs": [
+    "Ziel von {{appName}} ist es, dass Kinder Englisch nicht nur hören, sondern es durch Spiel, Bewegung, Lieder und Geschichten erleben können.",
+    "Es bietet Institutionen einen Lehrerfluss, Schülermaterialien, digitale Inhalte und einen akademischen Prozess in einem Modell."
+  ],
+  "methodologyTitle": "Lernansatz",
+  "methodologyParagraphs": [
+    "Die Stufen „Basic“, „Junior“, „Senior“ und „PRO“ machen Fortschritte mit altersgerechten Wiederholungen, visueller Unterstützung und Unterrichtsaktivitäten.",
+    "Die Serien „Vorschule“, „Mini School“ und „Heimlehrer“ bieten separate Abläufe für verschiedene institutionelle und Nutzungsszenarien."
+  ],
+  "experienceTitle": "Umfang",
+  "experienceParagraphs": [
+    "Physische Sets, die digitale Bibliothek, das Schulkonto und Akademieinhalte unterstützen nachhaltiges Lernen.",
+    "Ziel ist es, eine Englischerfahrung zu schaffen, die Lehrer anwenden, Kinder mitmachen und Institutionen nachverfolgen können."
+  ],
+  "differentiatorsTitle": "Warum {{appName}}?",
+  "differentiators": [
+    {
+      "title": "Altersgerechte Inhalte",
+      "body": "Es bietet Levels, die auf die Aufmerksamkeitsspanne und den Lernrhythmus von Kindern im Alter von 3 bis 6 Jahren abgestimmt sind."
+    },
+    {
+      "title": "Ein Flow, der Lehrer unterstützt",
+      "body": "Lehrersets und Unterrichtsaktivitäten machen den Unterricht standardisierter und praktischer."
+    },
+    {
+      "title": "Digitale Kontinuität",
+      "body": "Bücher, Lieder, Videos und Schulkontoabläufe tragen zum Lernen über das Klassenzimmer hinaus bei."
+    }
+  ],
+  "authorBio": "Der Inhalt von {{appName}} ist darauf ausgelegt, Kindern ein sicheres, fröhliches und praktisches Englischerlebnis zu ermöglichen."
+}

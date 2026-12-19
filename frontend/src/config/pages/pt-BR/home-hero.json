@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Inglês baseado em brincadeiras",
+  "title": "{{appName}}",
+  "subtitle": "PRÉ-ESCOLA · JORNADA EM CAMBRIDGE",
+  "heroTitleLine1": "{{appName}}",
+  "heroTitleGradient": "mundo.",
+  "headline": "<em>Inglês através da brincadeira</em>, confiança através de histórias e continuidade através de conteúdo digital<br/>— <strong>um sistema de aprendizagem completo para pré-escolas</strong>.",
+  "lead": "{{appName}} reúne materiais físicos, personagens de língua inglesa, conteúdo digital e a abordagem Cambridge em um único sistema.",
+  "tagline": "Um modelo de inglês pré-escolar rastreável para escolas, professores e famílias.",
+  "socialProof": "Pré-escola, Mini School, tutor doméstico, biblioteca digital e academia fluem sob o mesmo teto.",
+  "metrics": [
+    {
+      "value": "3-6",
+      "label": "Faixa etária"
+    },
+    {
+      "value": "4",
+      "label": "Níveis"
+    },
+    {
+      "value": "Cambridge",
+      "label": "Abordagem de preparação"
+    }
+  ],
+  "showcaseTopic": "Jornada de nível",
+  "showcaseProgress": "Básico → Júnior → Sênior → PRO",
+  "showcaseQuestion": "Qual série se adapta à sua instituição?",
+  "showcaseOptionA": "A) Pré-escola",
+  "showcaseOptionB": "B) Mini School",
+  "showcaseOptionC": "C) Tutor Doméstico",
+  "showcaseOptionD": "D) Academia",
+  "showcaseXpLabel": "Aprendizado",
+  "showcaseXpValue": "Ativo",
+  "showcaseStreak": "4",
+  "showcaseStreakSuffix": "níveis",
+  "showcaseStreakSub": "Básico, Júnior, Sênior, PRO",
+  "showcaseBadgeTitle": "Demonstração pronta",
+  "showcaseBadgeSub": "Para instituições",
+  "showcaseXpGain": "Começar",
+  "primaryCTA": "Explore a série pré-escolar",
+  "secondaryCTA": "Solicite uma demonstração",
+  "scrollHint": "Role para baixo"
+}

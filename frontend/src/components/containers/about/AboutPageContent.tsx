@@ -6,8 +6,9 @@
 'use client';
 
 import React, { useMemo, useCallback } from 'react';
+import { tUi } from '@/i18n/staticUi';
+
 import Image from 'next/image';
-import Link from 'next/link';
 
 // RTK – Custom Pages Public
 import { useListCustomPagesPublicQuery } from '@/integrations/rtk/hooks';
@@ -16,11 +17,9 @@ import { downgradeH1ToH2, pickPage, toCdnSrc } from '@/integrations/shared';
 
 // Helpers
 import { useLocaleShort, useUiSection } from '@/i18n';
-import AuthorBio from '@shared/shared-ui/content/AuthorBio';
-import { localizePath } from '@/integrations/shared';
 import { getPublicAppName } from '@/lib/site-config';
 import { injectAppName } from '@/lib/page-copy';
-import aboutPageCopy from '@/config/pages/about-page-copy.json';
+import aboutPageCopy from '@/config/pages/about-page.json';
 
 type AboutCopy = {
   eyebrow: string;
@@ -323,7 +322,7 @@ const AboutPageContent: React.FC = () => {
           <section className="mt-12">
             <div className="text-center mb-8">
               <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[var(--gm-primary)] mb-2">
-                ✦ {locale === 'tr' ? 'Farkımız' : locale === 'de' ? 'Unsere Stärke' : 'Our Edge'} ✦
+                ✦ {tUi(locale, 'Our Edge')} ✦
               </p>
               <h2 className="text-2xl md:text-3xl font-serif text-[var(--gm-text)]">{copy.differentiatorsTitle}</h2>
             </div>
@@ -344,29 +343,11 @@ const AboutPageContent: React.FC = () => {
           </section>
 
           <div className="mt-12 rounded-3xl border border-[var(--gm-border-soft)] bg-[var(--gm-surface)] p-7 md:p-10 shadow-[var(--gm-shadow-soft)]">
-            <AuthorBio
-              name="Murat Kısıkçılar"
-              title={
-                locale === 'tr'
-                  ? `${getPublicAppName()} Kurucusu`
-                  : locale === 'de'
-                    ? `Gründer von ${getPublicAppName()}`
-                    : `Founder of ${getPublicAppName()}`
-              }
-              bio={copy.authorBio}
-              expertise={['Product', 'Platform', 'Customer success']}
-              certificates={['Swiss Ephemeris', 'Rider-Waite-Smith']}
-            />
-          </div>
-
-          <div className="mt-10 text-center">
-            <Link
-              href={localizePath(locale, '/editorial-policy')}
-              className="inline-flex items-center gap-3 rounded-full bg-[var(--gm-primary)] hover:bg-[var(--gm-primary-dark)] px-8 py-4 text-xs font-bold uppercase tracking-[0.24em] text-white shadow-[var(--gm-shadow-card)] hover:shadow-[var(--gm-shadow-gold)] transition-all"
-            >
-              {locale === 'tr' ? 'Editoryal politika ve metodoloji' : locale === 'de' ? 'Redaktionelle Richtlinie und Methodik' : 'Editorial policy and methodology'}
-              <span aria-hidden>→</span>
-            </Link>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gm-primary)]">
+              {tUi(locale, 'Editorial team')}
+            </p>
+            <h2 className="mt-2 text-2xl font-serif text-[var(--gm-text)]">{getPublicAppName()}</h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--gm-text-dim)]">{copy.authorBio}</p>
           </div>
         </div>
       </div>

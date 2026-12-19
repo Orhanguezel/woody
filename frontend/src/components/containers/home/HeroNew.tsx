@@ -54,7 +54,7 @@ function pickLocaleKey(locale: string): LocaleKey {
   return 'tr';
 }
 
-export default function HeroNew({ locale = 'tr' }: { locale?: string }) {
+export default function HeroNew({ locale = 'tr', copy: copyOverride }: { locale?: string; copy?: HeroJson }) {
   const app = getPublicAppName();
   const word1 = getWordMarkLine1();
   const word2 = getWordMarkLine2();
@@ -62,7 +62,7 @@ export default function HeroNew({ locale = 'tr' }: { locale?: string }) {
 
   const copy = useMemo(() => {
     const raw = homeHero as Record<LocaleKey, HeroJson>;
-    const base = raw[localeKey] || raw.en;
+    const base = copyOverride || raw[localeKey] || raw.en;
     const inj = (s: string) => injectAppName(s, app);
     const metrics = (base.metrics ?? []).map((m) => ({
       value: inj(m.value),
@@ -100,9 +100,10 @@ export default function HeroNew({ locale = 'tr' }: { locale?: string }) {
       showcaseBadgeSub: inj(base.showcaseBadgeSub ?? ''),
       showcaseXpGain: inj(base.showcaseXpGain ?? '+20 XP'),
     };
-  }, [localeKey, app, word1, word2]);
+  }, [localeKey, app, word1, word2, copyOverride]);
 
-  const exploreHref = localizePath(locale, '/explore');
+  const primaryHref = localizePath(locale, '/contact');
+  const secondaryHref = localizePath(locale, '/blog');
 
   const avatarMid = copy.metrics[1]?.value ?? '14';
 
@@ -154,11 +155,11 @@ export default function HeroNew({ locale = 'tr' }: { locale?: string }) {
             />
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start">
-              <Link href={exploreHref} className="btn-hero-primary min-w-[200px]">
+              <Link href={primaryHref} className="btn-hero-primary min-w-[200px]">
                 {copy.primaryCTA}
                 <ArrowRight size={18} className="shrink-0" aria-hidden />
               </Link>
-              <Link href={exploreHref} className="btn-hero-secondary min-w-[200px]">
+              <Link href={secondaryHref} className="btn-hero-secondary min-w-[200px]">
                 {copy.secondaryCTA}
               </Link>
             </div>

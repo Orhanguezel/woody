@@ -3,7 +3,7 @@
 @theme {
   /* Tema tokenları: runtime tokensToCSS -> --gm-* */
 
-  /* Tailwind `gold-*` sınıf adları korunur; değerler yeşil skala (seed ile uyumlu). */
+  /* Tailwind `gold-*` sınıf adları korunur; değerler Woody sarı/amber skalasıdır. */
   --color-gold-50:  var(--gm-gold-50);
   --color-gold-100: var(--gm-gold-100);
   --color-gold-200: var(--gm-gold-200);
@@ -78,10 +78,16 @@
   --color-warning: var(--gm-warning);
   --color-error:   var(--gm-error);
   --color-info:    var(--gm-info);
+  --color-level-basic:  var(--level-basic, #2196F3);
+  --color-level-junior: var(--level-junior, #F5C518);
+  --color-level-senior: var(--level-senior, #E91E90);
+  --color-level-pro:    var(--level-pro, #D32F2F);
 
-  --font-sans:    var(--gm-font-sans, var(--font-pj), 'Plus Jakarta Sans', system-ui, sans-serif);
+  --font-sans:    var(--gm-font-sans, var(--font-inter), Inter, system-ui, sans-serif);
   --font-serif:   var(--gm-font-serif, var(--font-source-serif), Georgia, 'Times New Roman', serif);
-  --font-display: var(--gm-font-display, var(--font-pj), 'Plus Jakarta Sans', system-ui, sans-serif);
+  --font-display: var(--gm-font-display, var(--font-baloo), 'Baloo 2', var(--font-fredoka), Fredoka, system-ui, sans-serif);
+  --font-quicksand-stack: var(--font-quicksand), Quicksand, var(--font-inter), Inter, system-ui, sans-serif;
+  --font-series: var(--font-baloo), 'Baloo 2', var(--font-fredoka), Fredoka, system-ui, sans-serif;
 }
 
 /* ─── SHADOWS (LIGHT) ─── */
@@ -142,7 +148,7 @@
   body {
     background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-weight: 400;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
@@ -188,7 +194,7 @@
 
   p, .prose, .prose p, .prose li {
     color: var(--color-text-secondary);
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
   }
 
   main li {
@@ -201,6 +207,126 @@
   }
   a:hover {
     color: var(--color-brand-hover);
+  }
+
+  .blog-rich-content .blog-table-scroll {
+    max-width: 100%;
+    margin: 2rem 0;
+    overflow-x: auto;
+    border: 1px solid var(--gm-border-soft);
+    border-radius: 0.875rem;
+    background: var(--gm-surface);
+    box-shadow: var(--gm-shadow-soft);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .blog-rich-content table {
+    width: 100%;
+    min-width: 40rem;
+    margin: 0;
+    border-collapse: collapse;
+    color: var(--gm-text-dim);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .blog-rich-content th,
+  .blog-rich-content td {
+    padding: 0.875rem 1rem;
+    border-right: 1px solid var(--gm-border-soft);
+    border-bottom: 1px solid var(--gm-border-soft);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .blog-rich-content th {
+    color: var(--gm-text);
+    background: color-mix(in srgb, var(--gm-primary) 10%, var(--gm-surface));
+    font-weight: 700;
+  }
+
+  .blog-rich-content tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--gm-primary) 3%, var(--gm-surface));
+  }
+
+  .blog-rich-content tr > :last-child {
+    border-right: 0;
+  }
+
+  .blog-rich-content tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .blog-rich-content > :first-child,
+  .blog-rich-content article > :first-child,
+  .blog-rich-content section > :first-child {
+    margin-top: 0;
+  }
+
+  .blog-rich-content h2 {
+    margin: 2.5rem 0 0.75rem;
+    color: var(--gm-text);
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .blog-rich-content h3 {
+    margin: 1.75rem 0 0.5rem;
+    color: var(--gm-text);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 750;
+    line-height: 1.35;
+  }
+
+  .blog-rich-content p {
+    margin: 0 0 1.125rem;
+    color: var(--gm-text-dim);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .blog-rich-content ul,
+  .blog-rich-content ol {
+    margin: 0.75rem 0 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .blog-rich-content ul {
+    list-style: disc;
+  }
+
+  .blog-rich-content ol {
+    list-style: decimal;
+  }
+
+  .blog-rich-content li {
+    margin: 0.45rem 0;
+    padding-left: 0.25rem;
+    color: var(--gm-text-dim);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .blog-rich-content strong {
+    color: var(--gm-text);
+    font-weight: 700;
+  }
+
+  .blog-rich-content a {
+    font-weight: 650;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .blog-rich-content article > :last-child,
+  .blog-rich-content section > :last-child,
+  .blog-rich-content > :last-child {
+    margin-bottom: 0;
   }
 }
 
@@ -478,6 +604,24 @@
     background: color-mix(in srgb, var(--gm-gold-50) 92%, transparent);
   }
 
+  /* Premium CTA + CMS/legal link focus (a11y cila) */
+  .btn-premium:focus-visible,
+  .btn-outline-premium:focus-visible,
+  .btn-hero-primary:focus-visible,
+  .btn-hero-secondary:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--gm-primary) 38%, transparent),
+      0 0 0 4px var(--gm-bg, var(--color-bg-primary));
+  }
+
+  .cms-html a:focus-visible,
+  .prose a:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gm-primary) 35%, transparent);
+  }
+
   .hero-metric-card {
     padding: 18px;
     border-radius: 22px;
@@ -486,6 +630,16 @@
     box-shadow: 0 18px 48px color-mix(in srgb, var(--gm-sand-900) 6%, transparent);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+  }
+}
+
+@layer utilities {
+  .font-quicksand {
+    font-family: var(--font-quicksand-stack);
+  }
+
+  .font-series {
+    font-family: var(--font-series);
   }
 }
 

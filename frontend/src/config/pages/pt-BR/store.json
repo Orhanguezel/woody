@@ -1,0 +1,147 @@
+{
+  "title": "Loja",
+  "description": "Conjuntos de aprendizagem de inglês pré-escolar. Uma área onde você pode verificar os preços atuais dos conjuntos {{appName}} e fazer pedidos online.",
+  "eyebrow": "LOJA {{appName}}",
+  "hero": {
+    "eyebrow": "LOJA {{appName}}",
+    "title": "Loja",
+    "description": "Conjuntos de aprendizagem de inglês pré-escolar. Uma área onde você pode consultar os preços atuais dos conjuntos {{appName}} e solicitar um orçamento.",
+    "primaryCTA": "",
+    "primaryHref": "/contact"
+  },
+  "sections": [
+    {
+      "eyebrow": "Série pré-escolar",
+      "title": "Série pré-escolar",
+      "items": [
+        {
+          "title": "Conjunto de Alunos de Nível Básico",
+          "description": "Nível iniciante"
+        },
+        {
+          "title": "Conjunto de alunos de nível júnior",
+          "description": "Nível de desenvolvimento"
+        },
+        {
+          "title": "Conjunto de alunos de nível sênior",
+          "description": "Nível avançado"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Série Mini School",
+      "title": "Série Mini School",
+      "description": "Para oficinas e centros de cursos",
+      "items": [
+        {
+          "title": "Oficina Básica",
+          "description": "Pacote inicial",
+          "price": "₺1.999"
+        },
+        {
+          "title": "Oficina Júnior",
+          "description": "Nível intermediário",
+          "price": "₺2.199"
+        },
+        {
+          "title": "Oficina Sênior",
+          "description": "Nível avançado",
+          "price": "₺2.399"
+        },
+        {
+          "title": "Oficina PRO",
+          "description": "Profissional",
+          "price": "₺2.699"
+        },
+        {
+          "title": "Conjunto completo de oficina",
+          "description": "Tudo em um",
+          "price": "₺7.999"
+        },
+        {
+          "title": "Materiais Digitais",
+          "description": "Acesso on-line",
+          "price": "₺499"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Série de aulas particulares",
+      "title": "Série de aulas particulares",
+      "description": "Para professores domiciliares e particulares",
+      "items": [
+        {
+          "title": "Início Básico",
+          "description": "Iniciante individual",
+          "price": "₺1.499"
+        },
+        {
+          "title": "Início Júnior",
+          "description": "Desenvolvimento individual",
+          "price": "₺1.699"
+        },
+        {
+          "title": "Início Sênior",
+          "description": "Individual avançado",
+          "price": "₺1.899"
+        },
+        {
+          "title": "Início PRO",
+          "description": "Profissional individual",
+          "price": "₺2.099"
+        },
+        {
+          "title": "Pacote de aula particular",
+          "description": "4 níveis, com desconto",
+          "price": "₺5.999"
+        },
+        {
+          "title": "Biblioteca on-line",
+          "description": "Acesso digital",
+          "price": "₺399"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Loja | Conjuntos de aprendizagem {{appName}}",
+    "description": "Loja de conjuntos de aprendizagem de inglês pré-escolar {{appName}}. Preços e cotações atuais para produtos de séries pré-escolares, séries de workshops e séries de aulas particulares.",
+    "keywords": "loja woody, comprar conjunto de inglês pré-escolar, preço do conjunto de aprendizagem de inglês pré-escolar, loja de conjunto de aprendizagem de inglês"
+  },
+  "showCart": false,
+  "showQuoteButtons": false,
+  "quoteForm": {
+    "title": "Solicite um orçamento para a sua escola",
+    "description": "Compartilhe os dados da sua instituição e prepararemos um orçamento com base no número de alunos, nível e necessidades.",
+    "linkLabel": "Formulário de Orçamento",
+    "submit": "Enviar Solicitação de Orçamento",
+    "success": "Sua solicitação foi recebida. Nossa equipe entrará em contato em breve.",
+    "error": "Não foi possível enviar a solicitação. Verifique as informações e tente novamente.",
+    "kvkkLabel": "Li o aviso de privacidade e concordo em ser contatado sobre esta solicitação de orçamento.",
+    "fields": {
+      "orgName": "Nome da instituição",
+      "contactName": "Nome do contato",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "studentCount": "Número de alunos",
+      "level": "Nível",
+      "city": "Cidade",
+      "district": "Bairro",
+      "message": "Mensagem"
+    },
+    "levels": {
+      "mixed": "Nível misto",
+      "basic": "Basic",
+      "junior": "Junior",
+      "senior": "Senior"
+    }
+  },
+  "waitlistForm": {
+    "title": "Mantenha-se informado",
+    "description": "Avisaremos você quando este produto for liberado.",
+    "emailPlaceholder": "Seu e-mail",
+    "submit": "Participar",
+    "success": "Você foi adicionado à lista de espera.",
+    "error": "Falha no cadastro. Tente novamente."
+  }
+}

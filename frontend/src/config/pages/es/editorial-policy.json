@@ -1,0 +1,45 @@
+{
+  "title": "Política editorial",
+  "description": "Quién prepara las guías de {{appName}}, en qué fuentes se basan y cómo se mantienen actualizadas.",
+  "back": "Volver a Sobre nosotros",
+  "authorRoleTitle": "Responsabilidad editorial",
+  "authorExpertiseLabels": [
+    "Inglés en preescolar",
+    "Práctica en el aula",
+    "Contenido adecuado a la edad"
+  ],
+  "credentialsNote": "Principios de fuentes, actualización y corrección",
+  "sections": [
+    {
+      "title": "Responsabilidad",
+      "paragraphs": [
+        "Las guías de {{appName}} se publican en nombre de la editorial de la marca bajo la responsabilidad editorial de la persona fundadora presentada en esta página. El nombre de autoría bajo cada artículo enlaza a este perfil."
+      ]
+    },
+    {
+      "title": "Fuentes y método",
+      "paragraphs": [
+        "Las recomendaciones de edad, duración y temas se basan en la práctica en aulas de preescolar, los planes docentes de {{appName}} y marcos oficiales como el programa preescolar del Ministerio de Educación Nacional de Turquía y el Marco Común Europeo de Referencia para las Lenguas.",
+        "Enlazar una fuente no significa que esa institución respalde el enfoque de {{appName}}."
+      ]
+    },
+    {
+      "title": "Apoyo de IA",
+      "paragraphs": [
+        "En algunos borradores pueden usarse herramientas de IA para la estructura, la simplificación del lenguaje y la traducción. Antes de publicar, un editor humano revisa cada texto en cuanto a exactitud, adecuación a la edad y viabilidad en el aula."
+      ]
+    },
+    {
+      "title": "Actualizaciones y correcciones",
+      "paragraphs": [
+        "Los artículos se actualizan cuando el contenido cambia de forma significativa y la fecha de actualización aparece bajo el artículo. Puede comunicar errores a través de los canales de la página de contacto; las correcciones verificadas se incorporan."
+      ]
+    },
+    {
+      "title": "Límites",
+      "paragraphs": [
+        "Las guías son de carácter informativo general. Recomendaciones como la duración de la clase o la cantidad de vocabulario varían según el nivel, el tamaño del grupo y el desarrollo de cada niño. No se publican resultados de aprendizaje ni tasas de éxito no medidos."
+      ]
+    }
+  ]
+}

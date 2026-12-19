@@ -1,0 +1,133 @@
+{
+  "title": "{{appName}} Okul Serisi",
+  "description": "{{appName}} Okul Serisi, kurumlara oyun temelli, planlı ve sürdürülebilir bir İngilizce eğitim altyapısı sunar.",
+  "eyebrow": "{{appName}} OKUL SERİSİ",
+  "hero": {
+    "eyebrow": "{{appName}} OKUL SERİSİ",
+    "title": "Okul Serisi",
+    "description": "{{appName}} Okul Serisi, kurumlara oyun temelli, planlı ve sürdürülebilir bir İngilizce eğitim altyapısı sunar.",
+    "primaryCTA": "Demo Talep Et",
+    "primaryHref": "/contact",
+    "secondaryCTA": "Fiyatları İncele",
+    "secondaryHref": "/store"
+  },
+  "sections": [
+    {
+      "eyebrow": "Öğretmen ve Öğrenci Seti",
+      "title": "Okul Serisi iki ayrı setten oluşur",
+      "description": "Okul Serisi, Öğretmen Seti ve Öğrenci Seti olmak üzere iki ayrı setten oluşur. İçerikleri video anlatımlarıyla keşfedin. {{appName}} Preschool sisteminin uygulanabilmesi için kurum mevcudunun en az 30 öğrenci olması gerekmektedir. Öğretmen seti ayrıca ücretli olarak satılmaz. Anlaşma sağlanan kurumlara, öğrenci setleri ile birlikte ücretsiz olarak sunulur ve her sene yenilenir."
+    },
+    {
+      "eyebrow": "Seviyeler",
+      "title": "Serilerin İçeriklerini Video Anlatımlarıyla Keşfedin",
+      "description": "Okul Serisi dört seviyeden oluşur: Basic, Junior, Senior ve PRO.",
+      "items": [
+        {
+          "badge": "BASIC",
+          "title": "Basic Level",
+          "description": "Temel kelimeler ve basit cümlelerle İngilizceye güçlü bir başlangıç sağlar."
+        },
+        {
+          "badge": "JUNIOR",
+          "title": "Junior Level",
+          "description": "Çocukların cümle kurma ve kendini ifade etme becerilerini geliştirir."
+        },
+        {
+          "badge": "SENIOR",
+          "title": "Senior Level",
+          "description": "İngilizceyi daha akıcı kullanma ve anlama becerisi kazandırır."
+        },
+        {
+          "badge": "PRO",
+          "title": "PRO Level",
+          "description": "Okuma, yazma ve akademik İngilizce altyapısı oluşturur."
+        }
+      ]
+    },
+    {
+      "eyebrow": "Keşfet",
+      "title": "Sistemi Yakından İnceleyin",
+      "items": [
+        {
+          "title": "{{appName}} Level Finder",
+          "description": "Öğrencinin yaşını, İngilizce seviyesini ve öğrenme durumunu belirleyerek en uygun {{appName}} seviyesini hızlı ve doğru şekilde tespit etmenizi sağlar. Birkaç kısa soruya verilen cevaplara göre öğrencinin hangi seviyeden başlaması gerektiğini net olarak önerir.",
+          "href": "/level-finder"
+        },
+        {
+          "title": "{{appName}} Library",
+          "description": "{{appName}} kitaplarını dijital ortamda inceleyebileceğiniz kütüphanedir. Tüm setleri detaylı şekilde görüntüleyebilir, içerikleri önceden inceleyerek sistem hakkında net fikir edinebilirsiniz.",
+          "href": "/library"
+        },
+        {
+          "title": "{{appName}} Store",
+          "description": "{{appName}} setlerinin güncel fiyatlarını inceleyebileceğiniz ve online sipariş verebileceğiniz alandır.",
+          "href": "/store"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Anaokulu İngilizce Eğitim Setleri",
+    "description": "{{appName}} Preschool anaokulu İngilizce eğitim seti, 3-6 yaş çocuklar için oyun temelli okul öncesi İngilizce programı. Cambridge hazırlık sistemi ile preschool English curriculum. Öğretmen ve öğrenci setleri, anaokulu İngilizce müfredatı ve ders planı.",
+    "keywords": "anaokulu İngilizce eğitim seti, preschool English program Turkey, okul öncesi İngilizce seti, anaokulu için İngilizce programı, Cambridge hazırlık anaokulu, 3-6 yaş İngilizce programı, İngilizce eğitim serisi anaokulu"
+  },
+  "quoteForm": {
+    "title": "Okulunuz için fiyat teklifi alın",
+    "description": "Kurum bilgilerinizi bırakın; öğrenci sayısı, seviye ve ihtiyaçlarınıza göre size özel teklif hazırlayalım.",
+    "linkLabel": "Teklif Formu",
+    "submit": "Teklif Talebi Gönder",
+    "success": "Talebiniz alındı. Ekibimiz en kısa sürede sizinle iletişime geçecek.",
+    "error": "Talep gönderilemedi. Lütfen bilgileri kontrol edip tekrar deneyin.",
+    "kvkkLabel": "KVKK aydınlatma metnini okudum ve teklif talebi için iletişime geçilmesini kabul ediyorum.",
+    "fields": {
+      "orgName": "Kurum adı",
+      "contactName": "Yetkili adı",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "studentCount": "Öğrenci sayısı",
+      "level": "Seviye",
+      "city": "İl",
+      "district": "İlçe",
+      "message": "Mesaj"
+    },
+    "levels": {
+      "mixed": "Karma seviye",
+      "basic": "Basic",
+      "junior": "Junior",
+      "senior": "Senior"
+    }
+  },
+  "faq": [
+    {
+      "question": "Anaokulu İngilizce programı hangi yaşlar için uygundur?",
+      "answer": "Woody Okul Serisi 3-6 yaş döneminde Basic, Junior, Senior ve PRO düzeyleriyle kademeli ilerler. Başlangıç düzeyi yaş kadar çocuğun mevcut İngilizce deneyimine göre de belirlenir."
+    },
+    {
+      "question": "Program yalnızca öğrenci kitabından mı oluşur?",
+      "answer": "Hayır. Öğrenci ve öğretmen materyalleri; haftalık plan, oyun, kart, hikâye, şarkı ve kontrollü dijital tekrarlarla aynı kazanım etrafında birlikte kullanılır."
+    },
+    {
+      "question": "Bir ders kaç dakika sürmelidir?",
+      "answer": "Süre yaşa ve sınıfın dikkat ritmine göre değişir. 3-4 yaşta kısa hareketli bloklar, 5-6 yaşta soru-cevap, hikâye ve pekiştirme içeren daha uzun ama bölümlü akışlar önerilir."
+    },
+    {
+      "question": "Okulumuz için doğru Woody seviyesini nasıl seçeriz?",
+      "answer": "Level Finder ile ilk öneriyi alabilir; öğrenci sayısı, yaş dağılımı ve mevcut program bilgilerini teklif formunda paylaşarak kurumunuza uygun seviye ve materyal planını netleştirebilirsiniz."
+    }
+  ],
+  "pageUi": {
+    "teacherSet": "Öğretmen Seti",
+    "studentSet": "Öğrenci Seti",
+    "closeVideo": "Videoyu kapat",
+    "videoWatch": "Video İzle",
+    "quote": "Fiyat Teklifi Al",
+    "playHero": "Preschool videosunu oynat",
+    "close": "Kapat",
+    "digitalTitle": "Woody Dijital İçerikler",
+    "digitalDescription": "Movieland, Storyland ve Musicland ile öğrenme süreci video, hikaye ve müzikle zenginleşir.",
+    "digitalCta": "Dijital dünyaya gitmek için tıklayın",
+    "quoteMessageTemplate": "Merhaba, {{level}} hakkında fiyat teklifi almak istiyorum.",
+    "proMessage": "PRO seviyesi için Woody Academy'de eğitim verilir.",
+    "faqTitle": "Anaokulu İngilizce Programı Hakkında Sık Sorulan Sorular"
+  }
+}

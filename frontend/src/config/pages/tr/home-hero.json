@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Oyun Tabanlı İngilizce",
+  "title": "{{appName}}",
+  "subtitle": "OKUL ÖNCESİ · CAMBRIDGE YOLCULUĞU",
+  "heroTitleLine1": "{{appName}}",
+  "heroTitleGradient": "dünyasına hoş geldiniz.",
+  "headline": "<em>Oyunla İngilizce</em>, hikayelerle güven ve dijital içerikle süreklilik<br/>— <strong>anaokulları için bütünlüklü bir öğrenme sistemi</strong>.",
+  "lead": "{{appName}}, fiziksel materyalleri, İngilizce konuşan karakterleri, dijital içerikleri ve Cambridge yaklaşımını tek sistemde bir araya getirir.",
+  "tagline": "Okul, öğretmen ve aile için takip edilebilir okul öncesi İngilizce modeli.",
+  "socialProof": "Preschool, Workshop, Home Tutor, dijital kütüphane ve akademi akışları tek çatı altında.",
+  "metrics": [
+    {
+      "value": "3-6",
+      "label": "Yaş grubu"
+    },
+    {
+      "value": "4",
+      "label": "Seviye"
+    },
+    {
+      "value": "Cambridge",
+      "label": "Hazırlık yaklaşımı"
+    }
+  ],
+  "showcaseTopic": "Seviye yolculuğu",
+  "showcaseProgress": "Basic → Junior → Senior → PRO",
+  "showcaseQuestion": "Kurumunuz için hangi seri uygun?",
+  "showcaseOptionA": "A) Preschool",
+  "showcaseOptionB": "B) Workshop",
+  "showcaseOptionC": "C) Home Tutor",
+  "showcaseOptionD": "D) Academy",
+  "showcaseXpLabel": "Öğrenme",
+  "showcaseXpValue": "Aktif",
+  "showcaseStreak": "4",
+  "showcaseStreakSuffix": "seviye",
+  "showcaseStreakSub": "Basic, Junior, Senior, PRO",
+  "showcaseBadgeTitle": "Demo hazır",
+  "showcaseBadgeSub": "Kurumlar için",
+  "showcaseXpGain": "Başla",
+  "primaryCTA": "Okul Serisini İncele",
+  "secondaryCTA": "Demo Talep Et",
+  "scrollHint": "Aşağı kaydır"
+}

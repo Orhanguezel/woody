@@ -1,0 +1,45 @@
+{
+  "title": "Politica editoriale",
+  "description": "Chi prepara le guide {{appName}}, su quali fonti si basano e come vengono aggiornate.",
+  "back": "Torna a Chi siamo",
+  "authorRoleTitle": "Responsabilità editoriale",
+  "authorExpertiseLabels": [
+    "Inglese nella scuola dell'infanzia",
+    "Pratica in classe",
+    "Contenuti adatti all'età"
+  ],
+  "credentialsNote": "Principi su fonti, aggiornamenti e correzioni",
+  "sections": [
+    {
+      "title": "Responsabilità",
+      "paragraphs": [
+        "Le guide {{appName}} sono pubblicate per conto dell'editore del marchio sotto la responsabilità editoriale della persona fondatrice presentata in questa pagina. Il nome di chi firma sotto ogni articolo rimanda a questo profilo."
+      ]
+    },
+    {
+      "title": "Fonti e metodo",
+      "paragraphs": [
+        "Le indicazioni su età, durata e temi si basano sulla pratica nelle classi della scuola dell'infanzia, sui piani per insegnanti {{appName}} e su quadri ufficiali come il programma prescolare del Ministero turco dell'Istruzione nazionale e il Quadro comune europeo di riferimento per le lingue.",
+        "Un link a una fonte non significa che quell'istituzione approvi l'approccio {{appName}}."
+      ]
+    },
+    {
+      "title": "Supporto dell'IA",
+      "paragraphs": [
+        "In alcune bozze possono essere usati strumenti di IA per struttura, semplificazione del linguaggio e traduzione. Prima della pubblicazione ogni testo viene verificato da un editor umano per accuratezza, adeguatezza all'età e applicabilità in classe."
+      ]
+    },
+    {
+      "title": "Aggiornamenti e correzioni",
+      "paragraphs": [
+        "Gli articoli vengono aggiornati quando il contenuto cambia in modo significativo; la data di aggiornamento è indicata sotto l'articolo. Puoi segnalare errori tramite i canali della pagina contatti; le correzioni verificate vengono applicate."
+      ]
+    },
+    {
+      "title": "Limiti",
+      "paragraphs": [
+        "Le guide hanno scopo informativo generale. Indicazioni come la durata della lezione o il numero di parole variano in base al livello, alla dimensione del gruppo e allo sviluppo del bambino. Non vengono riportati risultati di apprendimento o tassi di successo non misurati."
+      ]
+    }
+  ]
+}

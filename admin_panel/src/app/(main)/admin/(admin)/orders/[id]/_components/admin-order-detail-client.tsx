@@ -15,15 +15,21 @@ import {
   AlertCircle,
   CheckCircle2,
   Package,
-  History
+  History,
+  Truck,
+  MapPin,
+  Pencil,
+  Plus
 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useAdminT } from '@/app/(main)/admin/_components/common/useAdminT';
 import { cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/api-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -44,8 +50,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import type { OrderStatus, PaymentStatus } from '@/integrations/shared';
-import { useGetOrderAdminQuery, useUpdateOrderAdminMutation, useRefundOrderAdminMutation } from '@/integrations/hooks';
+import type { OrderStatus, PaymentStatus, OrderAdminDetailView } from '@/integrations/shared';
+import type { AdminAddressFields, AdminOrderAddressType } from '@/integrations/hooks';
+import {
+  useGetOrderAdminQuery,
+  useUpdateOrderAdminMutation,
+  useRefundOrderAdminMutation,
+  useGetOrderAddressesAdminQuery,
+  useUpdateOrderAddressAdminMutation,
+} from '@/integrations/hooks';
+import { AddressForm, AddressSummary, emptyBookAddress } from '@/app/(main)/admin/(admin)/_components/address-form';
 
 function fmtMoney(v: string | number, currency: string) {
   const n = Number(v);
@@ -65,12 +79,11 @@ function fmtDate(v: string | null | undefined) {
 }
 
 function errMsg(err: unknown, fallback: string) {
-  const e = err as any;
-  return e?.data?.error || e?.data?.message || e?.error || e?.message || fallback;
+  return apiErrorMessage(err, fallback);
 }
 
-const ORDER_STATUSES: OrderStatus[] = ['pending', 'processing', 'completed', 'cancelled', 'refunded'];
-const PAYMENT_STATUSES: PaymentStatus[] = ['unpaid', 'paid', 'failed', 'refunded'];
+const ORDER_STATUSES: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'completed', 'cancelled'];
+const PAYMENT_STATUSES: PaymentStatus[] = ['unpaid', 'pending', 'paid', 'failed', 'refunded'];
 
 export default function AdminOrderDetailClient() {
   const t = useAdminT('admin.orders');
@@ -85,6 +98,18 @@ export default function AdminOrderDetailClient() {
   const [editStatus, setEditStatus] = React.useState<OrderStatus | ''>('');
   const [editPayment, setEditPayment] = React.useState<PaymentStatus | ''>('');
   const [editNote, setEditNote] = React.useState('');
+  const [shipping, setShipping] = React.useState({
+    shipping_name: '',
+    shipping_phone: '',
+    shipping_address: '',
+    shipping_city: '',
+    shipping_district: '',
+    shipping_postal_code: '',
+    shipping_country: '',
+    shipping_carrier: '',
+    shipping_tracking_no: '',
+    shipped_at: '',
+  });
   const [dirty, setDirty] = React.useState(false);
 
   React.useEffect(() => {
@@ -92,9 +117,26 @@ export default function AdminOrderDetailClient() {
       setEditStatus(order.status);
       setEditPayment(order.payment_status);
       setEditNote(order.order_notes ?? '');
+      setShipping({
+        shipping_name: order.shipping_name ?? '',
+        shipping_phone: order.shipping_phone ?? '',
+        shipping_address: order.shipping_address ?? '',
+        shipping_city: order.shipping_city ?? '',
+        shipping_district: order.shipping_district ?? '',
+        shipping_postal_code: order.shipping_postal_code ?? '',
+        shipping_country: order.shipping_country ?? '',
+        shipping_carrier: order.shipping_carrier ?? '',
+        shipping_tracking_no: order.shipping_tracking_no ?? '',
+        shipped_at: order.shipped_at ? order.shipped_at.slice(0, 16) : '',
+      });
       setDirty(false);
     }
   }, [order]);
+
+  function setShippingField(key: keyof typeof shipping, value: string) {
+    setShipping((prev) => ({ ...prev, [key]: value }));
+    setDirty(true);
+  }
 
   async function onSave() {
     if (!order) return;
@@ -102,6 +144,12 @@ export default function AdminOrderDetailClient() {
     if (editStatus && editStatus !== order.status) body.status = editStatus;
     if (editPayment && editPayment !== order.payment_status) body.payment_status = editPayment;
     if (editNote !== (order.order_notes ?? '')) body.admin_note = editNote || null;
+    for (const key of Object.keys(shipping) as Array<keyof typeof shipping>) {
+      const current = key === 'shipped_at' && order.shipped_at ? order.shipped_at.slice(0, 16) : (order[key] ?? '');
+      if (shipping[key] !== current) {
+        body[key] = shipping[key] || null;
+      }
+    }
 
     if (Object.keys(body).length === 0) {
       toast.info(t('messages.noChanges'));
@@ -169,10 +217,10 @@ export default function AdminOrderDetailClient() {
               {order.order_number}
             </h1>
             <Badge className={cn(
-              "rounded-full px-4 py-1 text-[10px] font-bold tracking-widest uppercase border",
+              "rounded-full px-4 py-1 text-[11px] font-bold tracking-wide border",
               order.status === 'completed' ? "bg-gm-success/10 text-gm-success border-gm-success/20" : "bg-gm-warning/10 text-gm-warning border-gm-warning/20"
             )}>
-              {order.status.toUpperCase()}
+              {t(`statuses.${order.status}`, null, order.status)}
             </Badge>
           </div>
           <p className="text-gm-muted text-sm font-serif italic opacity-70">
@@ -181,7 +229,7 @@ export default function AdminOrderDetailClient() {
         </div>
 
         <div className="flex items-center gap-3">
-          {order.payment_status === 'paid' && order.status !== 'refunded' && (
+          {order.payment_status === 'paid' && order.status !== 'cancelled' && (
             <Button
               variant="outline"
               disabled={refundState.isLoading}
@@ -273,7 +321,7 @@ export default function AdminOrderDetailClient() {
                   </SelectTrigger>
                   <SelectContent className="bg-gm-bg-deep border-gm-border-soft rounded-2xl">
                     {ORDER_STATUSES.map((s) => (
-                      <SelectItem key={s} value={s}>{s.toUpperCase()}</SelectItem>
+                      <SelectItem key={s} value={s}>{t(`statuses.${s}`, null, s)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -290,7 +338,7 @@ export default function AdminOrderDetailClient() {
                   </SelectTrigger>
                   <SelectContent className="bg-gm-bg-deep border-gm-border-soft rounded-2xl">
                     {PAYMENT_STATUSES.map((s) => (
-                      <SelectItem key={s} value={s}>{s.toUpperCase()}</SelectItem>
+                      <SelectItem key={s} value={s}>{t(`paymentStatuses.${s}`, null, s)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -310,6 +358,77 @@ export default function AdminOrderDetailClient() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
+        <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
+          <CardTitle className="font-serif text-2xl flex items-center gap-3">
+            <Truck className="h-5 w-5 text-gm-gold" /> Kargo
+            {order.has_physical ? (
+              <Badge variant="outline" className="ml-2 rounded-full border-gm-border-soft text-gm-muted">
+                {order.shipped_at ? t('shipping.sent', null, 'Gönderildi') : t('shipping.waiting', null, 'Bekliyor')}
+              </Badge>
+            ) : null}
+          </CardTitle>
+          <CardDescription className="font-serif italic text-gm-muted opacity-70">
+            Matbu içerikli siparişlerde adres ve takip bilgileri.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-8 space-y-6">
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Ad Soyad</Label>
+              <Input value={shipping.shipping_name} onChange={(e) => setShippingField('shipping_name', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Telefon</Label>
+              <Input value={shipping.shipping_phone} onChange={(e) => setShippingField('shipping_phone', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Ülke</Label>
+              <Input value={shipping.shipping_country} onChange={(e) => setShippingField('shipping_country', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+          </div>
+          <div className="space-y-3">
+            <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Adres</Label>
+            <Textarea
+              value={shipping.shipping_address}
+              onChange={(e) => setShippingField('shipping_address', e.target.value)}
+              rows={3}
+              className="bg-gm-surface/40 border-gm-border-soft rounded-2xl focus:ring-gm-gold/50 text-sm"
+            />
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Şehir</Label>
+              <Input value={shipping.shipping_city} onChange={(e) => setShippingField('shipping_city', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">İlçe</Label>
+              <Input value={shipping.shipping_district} onChange={(e) => setShippingField('shipping_district', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Posta Kodu</Label>
+              <Input value={shipping.shipping_postal_code} onChange={(e) => setShippingField('shipping_postal_code', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Kargo Firması</Label>
+              <Input value={shipping.shipping_carrier} onChange={(e) => setShippingField('shipping_carrier', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Takip No</Label>
+              <Input value={shipping.shipping_tracking_no} onChange={(e) => setShippingField('shipping_tracking_no', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12 font-mono" />
+            </div>
+            <div className="space-y-3">
+              <Label className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase ml-1">Gönderim Tarihi</Label>
+              <Input type="datetime-local" value={shipping.shipped_at} onChange={(e) => setShippingField('shipped_at', e.target.value)} className="bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <OrderAddressesCard order={order} />
 
       {/* Order Items Table */}
       <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
@@ -384,10 +503,10 @@ export default function AdminOrderDetailClient() {
                     <TableCell className="py-6 px-8 font-serif text-lg text-gm-text font-bold">{fmtMoney(pay.amount, pay.currency)}</TableCell>
                     <TableCell className="py-6">
                       <Badge className={cn(
-                        "rounded-full text-[9px] font-bold tracking-widest uppercase border",
+                        "rounded-full text-[10px] font-bold tracking-wide border",
                         pay.status === 'success' ? "bg-gm-success/10 text-gm-success border-gm-success/20" : "bg-gm-error/10 text-gm-error border-gm-error/20"
                       )}>
-                        {pay.status.toUpperCase()}
+                        {t(`paymentRecordStatuses.${pay.status}`, null, pay.status)}
                       </Badge>
                     </TableCell>
                     <TableCell className="py-6 font-mono text-xs text-gm-muted/60">{pay.transaction_id || '-'}</TableCell>
@@ -400,5 +519,153 @@ export default function AdminOrderDetailClient() {
         </Card>
       )}
     </div>
+  );
+}
+
+// -------------------------------------------------------------
+// Teslimat ve fatura adresi (order_addresses). Eski siparişlerde satır yoksa
+// orders.shipping_* alanları gösterilir; kaydetmek satırı oluşturur (PUT upsert).
+// -------------------------------------------------------------
+function legacyShipping(order: OrderAdminDetailView): AdminAddressFields | null {
+  if (!order.shipping_address && !order.shipping_name) return null;
+  return {
+    name: order.shipping_name ?? '',
+    phone: order.shipping_phone ?? '',
+    address: order.shipping_address ?? '',
+    district: order.shipping_district ?? '',
+    city: order.shipping_city ?? '',
+    postalCode: order.shipping_postal_code ?? '',
+    country: order.shipping_country || 'TR',
+    invoiceType: 'individual',
+    identityNumber: '',
+    companyName: '',
+    taxOffice: '',
+    taxNumber: '',
+  };
+}
+
+function OrderAddressesCard({ order }: { order: OrderAdminDetailView }) {
+  const addrQ = useGetOrderAddressesAdminQuery({ id: order.id });
+  const [updateAddress, updateState] = useUpdateOrderAddressAdminMutation();
+  const [editing, setEditing] = React.useState<AdminOrderAddressType | null>(null);
+
+  const legacy = legacyShipping(order);
+  const shipping = addrQ.data?.shipping ?? null;
+  const billing = addrQ.data?.billing ?? null;
+
+  const blocks: Array<{
+    type: AdminOrderAddressType;
+    title: string;
+    value: AdminAddressFields | null;
+    fallback: AdminAddressFields | null;
+  }> = [
+    { type: 'shipping', title: 'Teslimat Adresi', value: shipping, fallback: legacy },
+    { type: 'billing', title: 'Fatura Adresi', value: billing, fallback: shipping ?? legacy },
+  ];
+
+  async function save(type: AdminOrderAddressType, v: AdminAddressFields) {
+    const body: AdminAddressFields = {
+      name: v.name,
+      phone: v.phone,
+      address: v.address,
+      district: v.district,
+      city: v.city,
+      postalCode: v.postalCode,
+      country: v.country,
+      invoiceType: v.invoiceType,
+      identityNumber: v.identityNumber,
+      companyName: v.companyName,
+      taxOffice: v.taxOffice,
+      taxNumber: v.taxNumber,
+    };
+    await updateAddress({ id: order.id, type, body }).unwrap();
+    toast.success(type === 'shipping' ? 'Teslimat adresi güncellendi.' : 'Fatura adresi güncellendi.');
+    setEditing(null);
+  }
+
+  return (
+    <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
+      <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
+        <CardTitle className="font-serif text-2xl flex items-center gap-3">
+          <MapPin className="h-5 w-5 text-gm-gold" /> Teslimat ve fatura adresi
+        </CardTitle>
+        <CardDescription className="font-serif italic text-gm-muted opacity-70">
+          Sipariş anında alınan adresler. Teslimat adresi düzeltildiğinde kargo alanları da güncellenir.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-8">
+        {addrQ.isLoading ? (
+          <div className="grid gap-8 lg:grid-cols-2">
+            <Skeleton className="h-40 rounded-[24px] bg-gm-surface/20" />
+            <Skeleton className="h-40 rounded-[24px] bg-gm-surface/20" />
+          </div>
+        ) : addrQ.isError ? (
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-gm-error/20 bg-gm-error/5 p-4 text-sm text-gm-error">
+            <span>{errMsg(addrQ.error, 'Adresler yüklenemedi.')}</span>
+            <Button variant="outline" size="sm" onClick={() => addrQ.refetch()} className="rounded-full border-gm-error/30">
+              Tekrar dene
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-2">
+            {blocks.map((block) => {
+              const shown = block.value ?? (block.type === 'shipping' ? block.fallback : null);
+              const isEditing = editing === block.type;
+              return (
+                <div key={block.type} className={cn('space-y-4', isEditing && 'lg:col-span-2')}>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <span className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase">{block.title}</span>
+                      {!block.value ? (
+                        <Badge variant="outline" className="rounded-full border-gm-warning/30 text-gm-warning text-[9px]">
+                          {shown ? 'Eski kayıt' : 'Kayıt yok'}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {!isEditing ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={editing !== null}
+                        onClick={() => setEditing(block.type)}
+                        className="rounded-full border-gm-border-soft bg-gm-surface/40 hover:bg-gm-surface text-[10px] font-bold tracking-widest uppercase px-5 h-9"
+                      >
+                        {block.value ? <Pencil className="mr-2 size-3.5" /> : <Plus className="mr-2 size-3.5" />}
+                        {block.value ? 'Düzenle' : 'Oluştur'}
+                      </Button>
+                    ) : null}
+                  </div>
+
+                  {isEditing ? (
+                    <AddressForm
+                      mode={block.type}
+                      initial={emptyBookAddress(block.value ?? block.fallback ?? undefined)}
+                      saving={updateState.isLoading}
+                      onSubmit={(v) => save(block.type, v)}
+                      onCancel={() => setEditing(null)}
+                    />
+                  ) : shown ? (
+                    <div className="rounded-[24px] border border-gm-border-soft bg-gm-surface/10 p-6">
+                      <AddressSummary value={shown} withInvoice={block.type === 'billing'} />
+                      {!block.value && block.type === 'shipping' ? (
+                        <p className="pt-3 text-xs italic text-gm-muted">
+                          Siparişin kargo alanlarından gösteriliyor; kaydedince adres kaydı oluşur.
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <div className="rounded-[24px] border border-dashed border-gm-border-soft p-6 text-sm italic text-gm-muted">
+                      {block.type === 'billing'
+                        ? 'Bu sipariş için fatura adresi kaydı yok.'
+                        : 'Bu sipariş için teslimat adresi yok.'}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

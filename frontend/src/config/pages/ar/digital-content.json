@@ -1,0 +1,334 @@
+{
+  "title": "{{appName}} العالم الرقمي",
+  "description": "مرحبًا بك في {{appName}} Digital World - محتوى Storyland وMovieland وMusicland والمكتبة حسب المستوى.",
+  "eyebrow": "المحتوى الرقمي",
+  "hero": {
+    "eyebrow": "المحتوى الرقمي",
+    "title": "مرحبًا بك في عالم {{appName}} الرقمي",
+    "description": "اختر مستواك، ثم استكشف أقسام Storyland، وMovieland، وMusicland، والمكتبة."
+  },
+  "sections": [
+    {
+      "eyebrow": "المستوى 1",
+      "title": "BASIC",
+      "items": [
+        {
+          "title": "ستوريلاند",
+          "description": "16 قصة فيديو تفاعلية",
+          "href": "/digital-content/basic/storyland"
+        },
+        {
+          "title": "موفيلاند",
+          "description": "8 فيديوهات",
+          "href": "/digital-content/basic/movieland"
+        },
+        {
+          "title": "ميوزيك لاند",
+          "description": "8 أغاني",
+          "href": "/digital-content/basic/musicland"
+        },
+        {
+          "title": "مكتبة",
+          "description": "محتوى الكتاب قريبا",
+          "href": "/digital-content/basic/library"
+        }
+      ]
+    },
+    {
+      "eyebrow": "المستوى 2",
+      "title": "JUNIOR",
+      "items": [
+        {
+          "title": "ستوريلاند",
+          "description": "16 قصة فيديو تفاعلية",
+          "href": "/digital-content/junior/storyland"
+        },
+        {
+          "title": "موفيلاند",
+          "description": "8 فيديوهات",
+          "href": "/digital-content/junior/movieland"
+        },
+        {
+          "title": "ميوزيك لاند",
+          "description": "8 أغاني",
+          "href": "/digital-content/junior/musicland"
+        },
+        {
+          "title": "مكتبة",
+          "description": "محتوى الكتاب قريبا",
+          "href": "/digital-content/junior/library"
+        }
+      ]
+    },
+    {
+      "eyebrow": "المستوى 3",
+      "title": "SENIOR",
+      "items": [
+        {
+          "title": "ستوريلاند",
+          "description": "16 قصة فيديو تفاعلية",
+          "href": "/digital-content/senior/storyland"
+        },
+        {
+          "title": "موفيلاند",
+          "description": "8 فيديوهات",
+          "href": "/digital-content/senior/movieland"
+        },
+        {
+          "title": "ميوزيك لاند",
+          "description": "8 أغاني",
+          "href": "/digital-content/senior/musicland"
+        },
+        {
+          "title": "مكتبة",
+          "description": "محتوى الكتاب قريبا",
+          "href": "/digital-content/senior/library"
+        }
+      ]
+    }
+  ],
+  "footnote": "هذا هو التطبيق الرقمي لدار مينا للنشر. جميع الحقوق محفوظة.",
+  "seo": {
+    "title": "المكتبة الرقمية | {{appName}}",
+    "description": "عالم المحتوى الرقمي {{appName}}: أقسام Storyland وMovieland وMusicland والمكتبة للمستويات الأساسية والصغار والمستويات العليا.",
+    "keywords": "وودي ديجيتال، محتوى رقمي، ستوري لاند، موفي لاند، ميوزيك لاند، فيديو إنجليزي للأطفال"
+  },
+  "levelLabels": {
+    "basic": {
+      "title": "BASIC",
+      "subtitle": "المستوى 1",
+      "detailTitle": "BASIC المستوى 1"
+    },
+    "junior": {
+      "title": "JUNIOR",
+      "subtitle": "المستوى 2",
+      "detailTitle": "JUNIOR المستوى 2"
+    },
+    "senior": {
+      "title": "SENIOR",
+      "subtitle": "المستوى 3",
+      "detailTitle": "SENIOR المستوى 3"
+    }
+  },
+  "sectionLabels": {
+    "storyland": {
+      "title": "Storyland",
+      "description": "16 قصة فيديو تفاعلية"
+    },
+    "movieland": {
+      "title": "Movieland",
+      "description": "8 مقاطع فيديو"
+    },
+    "musicland": {
+      "title": "Musicland",
+      "description": "8 أغانٍ"
+    },
+    "library": {
+      "title": "المكتبة",
+      "description": "سيُفتح محتوى الكتاب مع العضوية"
+    }
+  },
+  "library": {
+    "badge": "قريباً",
+    "title": "المكتبة قادمة قريبًا",
+    "description": "سيُفتح محتوى المكتبة مع نظام العضوية. أمّا الآن، فتُعرض الأغلفة كمعاينات رمادية.",
+    "modalTitle": "العضوية مطلوبة للوصول إلى المكتبة",
+    "modalDescription": "ستُفتح هذه المنطقة عند تفعيل نظام العضوية. أنشئ حسابًا أو سجّل الدخول لتكون جاهزًا.",
+    "registerCta": "تسجيل",
+    "loginCta": "تسجيل الدخول"
+  },
+  "ui": {
+    "hubTitle": "المحتوى الرقمي",
+    "publicBadge": "عام",
+    "close": "إغلاق",
+    "back": "العودة إلى المحتوى الرقمي",
+    "nowPlaying": "قيد التشغيل الآن",
+    "stop": "إيقاف",
+    "protectedTitle": "محتوى محمي",
+    "protectedDescription": "أدخل كلمة المرور المكوّنة من 4 أرقام لعرض هذا المحتوى.",
+    "passwordLabel": "كلمة مرور مكوّنة من أربعة أرقام",
+    "enter": "دخول",
+    "passwordHelp": "أدخل كلمة المرور مرة واحدة؛ لن يُطلب منك إدخالها مرة أخرى خلال هذه الجلسة.",
+    "passwordError": "كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
+    "videoMissing": "لم تتم إضافة رابط الفيديو بعد."
+  },
+  "musicland": {
+    "tracks": {
+      "basic": [
+        {
+          "id": 1,
+          "title": "الموضوع 1 – التحيات والتواصل في الصف",
+          "topic": "التحيات والتواصل في الصف",
+          "audioUrl": "/media/woody/reference/iccoy0mm_theme%201%20.mp3",
+          "thumbnail": "/media/woody/reference/pxj6okjj_1.png"
+        },
+        {
+          "id": 2,
+          "title": "الموضوع 2 – حياة الصف والأشياء",
+          "topic": "حياة الصف والأشياء",
+          "audioUrl": "/media/woody/reference/y3dz0w3v_theme%202.mp3",
+          "thumbnail": "/media/woody/reference/3r3f6uwx_2.png"
+        },
+        {
+          "id": 3,
+          "title": "الموضوع 3 – الأرقام والألوان",
+          "topic": "الأرقام والألوان",
+          "audioUrl": "/media/woody/reference/lfgctcef_theme%203%20.mp3",
+          "thumbnail": "/media/woody/reference/fvlxvwww_3.png"
+        },
+        {
+          "id": 4,
+          "title": "الموضوع 4 – الحيوانات",
+          "topic": "الحيوانات",
+          "audioUrl": "/media/woody/reference/6pfdm5c0_theme%204%20.mp3",
+          "thumbnail": "/media/woody/reference/5ukkudwy_4.png"
+        },
+        {
+          "id": 5,
+          "title": "الموضوع 5 – الخضروات والفواكه",
+          "topic": "الخضروات والفواكه",
+          "audioUrl": "/media/woody/reference/w4djc170_Theme%205.mp3",
+          "thumbnail": "/media/woody/reference/9bh5jjnf_5.png"
+        },
+        {
+          "id": 6,
+          "title": "الموضوع 6 – أجزاء جسمي والحواس الخمس",
+          "topic": "أجزاء جسمي والحواس الخمس",
+          "audioUrl": "/media/woody/reference/g2sj2m65_theme%206.mp3",
+          "thumbnail": "/media/woody/reference/9vonr43z_6.png"
+        },
+        {
+          "id": 7,
+          "title": "الموضوع 7 – الملابس",
+          "topic": "الملابس",
+          "audioUrl": "/media/woody/reference/2sncgdds_theme%207.mp3",
+          "thumbnail": "/media/woody/reference/73lilv7l_7.png"
+        },
+        {
+          "id": 8,
+          "title": "الموضوع 8 – المركبات",
+          "topic": "المركبات",
+          "audioUrl": "/media/woody/reference/726lj4d9_theme%208.mp3",
+          "thumbnail": "/media/woody/reference/8ontm0a3_8.png"
+        }
+      ],
+      "junior": [
+        {
+          "id": 1,
+          "title": "الموضوع 1",
+          "topic": "الموضوع 1",
+          "audioUrl": "/media/woody/reference/r6xwf4fx_Theme%201.mp3",
+          "thumbnail": "/media/woody/reference/rn4hl66d_1.png"
+        },
+        {
+          "id": 2,
+          "title": "الموضوع 2",
+          "topic": "الموضوع 2",
+          "audioUrl": "/media/woody/reference/ypzzvi5i_theme%202.mp3",
+          "thumbnail": "/media/woody/reference/68recr7x_2.png"
+        },
+        {
+          "id": 3,
+          "title": "الموضوع 3",
+          "topic": "الموضوع 3",
+          "audioUrl": "/media/woody/reference/07v23187_theme%203%20.mp3",
+          "thumbnail": "/media/woody/reference/ex1xgfa1_3.png"
+        },
+        {
+          "id": 4,
+          "title": "الموضوع 4",
+          "topic": "الموضوع 4",
+          "audioUrl": "/media/woody/reference/kbi01h0d_theme%204%20.mp3",
+          "thumbnail": "/media/woody/reference/0skbimng_4.png"
+        },
+        {
+          "id": 5,
+          "title": "الموضوع 5",
+          "topic": "الموضوع 5",
+          "audioUrl": "/media/woody/reference/fqeyspb4_theme%205.mp3",
+          "thumbnail": "/media/woody/reference/uj8it9vz_5.png"
+        },
+        {
+          "id": 6,
+          "title": "الموضوع 6",
+          "topic": "الموضوع 6",
+          "audioUrl": "/media/woody/reference/c2eihyip_theme%206.mp3",
+          "thumbnail": "/media/woody/reference/22qudlvp_11.png"
+        },
+        {
+          "id": 7,
+          "title": "الموضوع 7",
+          "topic": "الموضوع 7",
+          "audioUrl": "/media/woody/reference/ttak76ty_theme%207.mp3",
+          "thumbnail": "/media/woody/reference/xvg3m6sd_13.png"
+        },
+        {
+          "id": 8,
+          "title": "الموضوع 8",
+          "topic": "الموضوع 8",
+          "audioUrl": "/media/woody/reference/hj56hh9t_theme%208%20.mp3",
+          "thumbnail": "/media/woody/reference/cnuuucdz_15.png"
+        }
+      ],
+      "senior": [
+        {
+          "id": 1,
+          "title": "الموضوع 1",
+          "topic": "الموضوع 1",
+          "audioUrl": "/media/woody/reference/9uqnvd3a_theme%201.mp3",
+          "thumbnail": "/media/woody/reference/ejpqg9mg_I%CC%87lk%20sayfa%20theme%201_Sayfa_1.jpg"
+        },
+        {
+          "id": 2,
+          "title": "الموضوع 2",
+          "topic": "الموضوع 2",
+          "audioUrl": "/media/woody/reference/ymbcni8l_theme%202%20.mp3",
+          "thumbnail": "/media/woody/reference/pxbe6piu_I%CC%87lk%20sayfa%20theme%201_Sayfa_2.jpg"
+        },
+        {
+          "id": 3,
+          "title": "الموضوع 3",
+          "topic": "الموضوع 3",
+          "audioUrl": "/media/woody/reference/k7dc3mmg_theme%203.mp3",
+          "thumbnail": "/media/woody/reference/uoftphsc_I%CC%87lk%20sayfa%20theme%201_Sayfa_3.jpg"
+        },
+        {
+          "id": 4,
+          "title": "الموضوع 4",
+          "topic": "الموضوع 4",
+          "audioUrl": "/media/woody/reference/87azrhhk_theme%204.mp3",
+          "thumbnail": "/media/woody/reference/kbd06i5m_I%CC%87lk%20sayfa%20theme%201_Sayfa_4.jpg"
+        },
+        {
+          "id": 5,
+          "title": "الموضوع 5",
+          "topic": "الموضوع 5",
+          "audioUrl": "/media/woody/reference/tuf69tq4_theme%205%20.mp3",
+          "thumbnail": "/media/woody/reference/bbn6tpbx_I%CC%87lk%20sayfa%20theme%201_Sayfa_5.jpg"
+        },
+        {
+          "id": 6,
+          "title": "الموضوع 6",
+          "topic": "الموضوع 6",
+          "audioUrl": "/media/woody/reference/u633wm8u_THEME%206.mp3",
+          "thumbnail": "/media/woody/reference/wh47lcep_I%CC%87lk%20sayfa%20theme%201_Sayfa_6.jpg"
+        },
+        {
+          "id": 7,
+          "title": "الموضوع 7",
+          "topic": "الموضوع 7",
+          "audioUrl": "/media/woody/reference/8620pn8i_THEME%207.mp3",
+          "thumbnail": "/media/woody/reference/w6y5frsb_I%CC%87lk%20sayfa%20theme%201_Sayfa_7.jpg"
+        },
+        {
+          "id": 8,
+          "title": "الموضوع 8",
+          "topic": "الموضوع 8",
+          "audioUrl": "/media/woody/reference/y64ptt3d_theme%208%20.mp3",
+          "thumbnail": "/media/woody/reference/ymtca4bt_I%CC%87lk%20sayfa%20theme%201_Sayfa_8.jpg"
+        }
+      ]
+    },
+    "intro": "ميوزيك لاند هو قسم Woody and Friends لأغاني الأطفال بالإنجليزية — أغنية أصلية لكل موضوع: التحيات، الأرقام والألوان، الحيوانات، الملابس والمزيد."
+  }
+}

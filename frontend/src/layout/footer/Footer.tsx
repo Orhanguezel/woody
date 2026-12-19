@@ -1,34 +1,29 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { tUi } from '@/i18n/staticUi';
+
 import Link from 'next/link';
+import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 
 import SocialLinks from '@/components/common/public/SocialLinks';
-import { Apple, Play, ShieldCheck, Lock } from 'lucide-react';
-import {
-  useGetSiteSettingByKeyQuery,
-  useListFooterSectionsQuery,
-  useListMenuItemsQuery,
-} from '@/integrations/rtk/hooks';
-
-import type { FooterSectionDto, PublicMenuItemDto } from '@/integrations/shared';
+import PaymentTrustStrip from './PaymentTrustStrip';
+import { SiteLogo } from '@/layout/SiteLogo';
+import { useGetSiteSettingByKeyQuery, useListMenuItemsQuery } from '@/integrations/rtk/hooks';
 import { useLocaleShort, useUiSection } from '@/i18n';
-import { localizePath } from '@/integrations/shared';
-import {
-  getCopyrightHolder,
-  getFooterFallbackSections,
-  getWordMarkLine1,
-  getWordMarkLine2,
-} from '@/lib/site-config';
+import { localizePath, type PublicMenuItemDto } from '@/integrations/shared';
+import { FOCUS_RING } from '@/lib/a11y';
+import { formatAddressLine, mergeContactDetails } from '@/lib/contact-details';
+import { getCopyrightHolder, getDefaultContactInfo, getDefaultSocialUrls } from '@/lib/site-config';
+
+type FooterLink = {
+  id: string;
+  url: string;
+  title: string;
+};
 
 const isExternalHref = (href: string) =>
   /^https?:\/\//i.test(href) || /^mailto:/i.test(href) || /^tel:/i.test(href);
-
-function pickLocalized<T extends Record<string, string>>(labels: T, loc: string): string {
-  const k = loc.split('-')[0]?.toLowerCase() || 'tr';
-  const raw = labels as Record<string, string>;
-  return raw[k] || raw.tr || raw.en || Object.values(raw)[0] || '';
-}
 
 const cleanHashLink = (href: string) => {
   if (!href) return href;
@@ -39,194 +34,337 @@ const cleanHashLink = (href: string) => {
   return href;
 };
 
-/** Backend boşsa src/config/site-defaults.json içindeki footer fallback kullanılır */
-const FALLBACK_SECTIONS = getFooterFallbackSections();
+function fallbackFooterLinks(locale: string): FooterLink[] {
+  return [
+    { id: 'preschool', url: '/preschool', title: tUi(locale, 'School') },
+    { id: 'workshop', url: '/workshop', title: tUi(locale, 'Workshop') },
+    { id: 'home-tutor', url: '/home-tutor', title: tUi(locale, 'Home & Private Lesson') },
+    { id: 'academy', url: '/woody-academy', title: 'Woody Academy' },
+    { id: 'library', url: '/library', title: tUi(locale, 'Library') },
+    { id: 'store', url: '/store', title: 'Woody Store' },
+    { id: 'blog', url: '/blog', title: 'Blog' },
+  ];
+}
 
-type FooterRenderSection = {
-  id: string;
-  title: string;
-  items: Array<{ id: string; url: string; title: string }>;
+const LEGAL_LABELS: Record<string, { url: string; labels: Record<string, string> }> = {
+  kvkk: {
+    url: '/kvkk',
+    labels: { tr: 'KVKK', en: 'Privacy Notice', de: 'Datenschutzhinweis', ar: 'إشعار الخصوصية', fr: 'Avis de confidentialité', ru: 'Конфиденциальность (KVKK)', es: 'Aviso de privacidad', it: 'Privacy (KVKK)', nl: 'Privacyverklaring', 'pt-br': 'Aviso de Privacidade' },
+  },
+  privacy: {
+    url: '/gizlilik',
+    labels: { tr: 'Gizlilik Politikası', en: 'Privacy Policy', de: 'Datenschutz', ar: 'سياسة الخصوصية', fr: 'Confidentialité', ru: 'Политика конфиденциальности', es: 'Política de privacidad', it: 'Privacy', nl: 'Privacybeleid', 'pt-br': 'Política de Privacidade' },
+  },
+  cookies: {
+    url: '/cerez-politikasi',
+    labels: { tr: 'Çerez Politikası', en: 'Cookie Policy', de: 'Cookie-Richtlinie', ar: 'ملفات تعريف الارتباط', fr: 'Cookies', ru: 'Файлы cookie', es: 'Cookies', it: 'Cookie', nl: 'Cookiebeleid', 'pt-br': 'Cookies' },
+  },
+  terms: {
+    url: '/kullanim-sartlari',
+    labels: { tr: 'Kullanım Koşulları', en: 'Terms of Use', de: 'Nutzungsbedingungen', ar: 'شروط الاستخدام', fr: 'Conditions d’utilisation', ru: 'Условия использования', es: 'Términos de uso', it: 'Termini di utilizzo', nl: 'Gebruiksvoorwaarden', 'pt-br': 'Termos de Uso' },
+  },
+  // Ticari yasal metinler — mesafeli satista zorunlu, odeme saglayici denetiminde aranir.
+  preliminaryInfo: {
+    url: '/on-bilgilendirme',
+    labels: { tr: 'Ön Bilgilendirme Formu', en: 'Preliminary Information Form', de: 'Vorabinformationsformular', ar: 'نموذج المعلومات المسبقة', fr: 'Formulaire d’information préalable', ru: 'Форма предварительной информации', es: 'Formulario de información previa', it: 'Informativa precontrattuale', nl: 'Voorafgaand informatieformulier', 'pt-br': 'Formulário de Informações Prévias' },
+  },
+  distanceSales: {
+    url: '/mesafeli-satis',
+    labels: { tr: 'Mesafeli Satış Sözleşmesi', en: 'Distance Sales Agreement', de: 'Fernabsatzvertrag', ar: 'عقد البيع عن بُعد', fr: 'Contrat de vente à distance', ru: 'Договор дистанционной продажи', es: 'Contrato de venta a distancia', it: 'Contratto di vendita a distanza', nl: 'Overeenkomst op afstand', 'pt-br': 'Contrato de Venda à Distância' },
+  },
+  refund: {
+    url: '/iade-cayma',
+    labels: { tr: 'İptal, İade ve Geri Ödeme', en: 'Cancellation & Refunds', de: 'Widerruf & Rückerstattung', ar: 'الإلغاء والاسترجاع', fr: 'Annulation et remboursement', ru: 'Отмена и возврат', es: 'Cancelación y reembolso', it: 'Recesso e rimborsi', nl: 'Annulering & terugbetaling', 'pt-br': 'Cancelamento e Reembolso' },
+  },
+  shipping: {
+    url: '/teslimat-ve-kargo',
+    labels: { tr: 'Teslimat ve Kargo', en: 'Shipping & Delivery', de: 'Versand & Lieferung', ar: 'الشحن والتسليم', fr: 'Livraison et expédition', ru: 'Доставка и отправка', es: 'Envío y entrega', it: 'Spedizione e consegna', nl: 'Verzending & levering', 'pt-br': 'Entrega e Envio' },
+  },
 };
+
+function getLegalLinks(locale: string): FooterLink[] {
+  return Object.entries(LEGAL_LABELS).map(([id, cfg]) => ({
+    id,
+    url: cfg.url,
+    title: cfg.labels[locale] || cfg.labels.en,
+  }));
+}
+
+const normalizePhone = (value: string) => value.replace(/\s+/g, '');
+const normalizeWhatsApp = (value: string) => value.replace(/[^\d]/g, '');
 
 const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
   const fallbackLocale = useLocaleShort();
   const locale = localeProp || fallbackLocale;
   const { ui } = useUiSection('ui_footer', locale);
 
-
   const { data: companyBrandSetting } = useGetSiteSettingByKeyQuery({ key: 'company_brand', locale });
+  const { data: contactInfoSetting } = useGetSiteSettingByKeyQuery({ key: 'contact_info', locale });
   const { data: socialsSetting } = useGetSiteSettingByKeyQuery({ key: 'socials', locale });
+  // Gelistirici kunyesi kodda YAZMAZ — site_settings.developer_branding'den gelir.
+  // Admin panel kunyesi (admin-footer.tsx) zaten bu anahtari okuyordu; site footer'i
+  // URL'yi koda gomuyordu, ajans alan adi degisince iki yer ayrisiyordu.
+  const { data: developerBrandingSetting } = useGetSiteSettingByKeyQuery({
+    key: 'developer_branding',
+    locale,
+  });
+  const { data: footerMenuData } = useListMenuItemsQuery({
+    location: 'footer',
+    is_active: true,
+    locale,
+    nested: true,
+  });
 
   const { socials } = useMemo(() => {
-    const brandVal = (companyBrandSetting?.value ?? {}) as any;
+    const brandVal = (companyBrandSetting?.value ?? {}) as Record<string, unknown>;
     const socialsVal = (socialsSetting?.value ?? {}) as Record<string, string>;
-    const mergedSocials: Record<string, string> = { ...(brandVal.socials as Record<string, string> | undefined), ...socialsVal };
+    const mergedSocials: Record<string, string> = {
+      ...getDefaultSocialUrls(),
+      ...(brandVal.socials as Record<string, string> | undefined),
+      ...socialsVal,
+    };
     return { socials: mergedSocials };
   }, [companyBrandSetting?.value, socialsSetting?.value]);
 
-  const { data: footerSections } = useListFooterSectionsQuery({ is_active: true, order: 'display_order.asc', locale });
-  const sections: FooterSectionDto[] = useMemo(() => {
-    return (footerSections ?? []).slice().sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0)) as FooterSectionDto[];
-  }, [footerSections]);
+  const menuItems: FooterLink[] = useMemo(() => {
+    const raw = footerMenuData as unknown as { items?: PublicMenuItemDto[] } | PublicMenuItemDto[] | undefined;
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+    if (!list.length) return fallbackFooterLinks(locale);
+    return list
+      .slice()
+      .sort((a, b) => ((a as any)?.order_num ?? 0) - ((b as any)?.order_num ?? 0))
+      .map((item) => ({
+        id: String(item.id),
+        url: item.url || item.href || '#',
+        title: item.title || item.slug || 'Link',
+      }));
+  }, [footerMenuData, locale]);
 
-  const { data: footerMenuData } = useListMenuItemsQuery({ location: 'footer', is_active: true, locale });
-  const footerMenuItems: PublicMenuItemDto[] = useMemo(() => footerMenuData?.items ?? [], [footerMenuData]);
+  const developer = (developerBrandingSetting?.value ?? {}) as Record<string, unknown>;
+  const developerUrl = String(developer.url || '').trim();
+  const developerLabel =
+    String(developer.label || '').trim() ||
+    String(developer.full_name || '').trim();
 
-  const itemsBySectionId = useMemo(() => {
-    const m = new Map<string, PublicMenuItemDto[]>();
-    for (const item of footerMenuItems) {
-      const sid = ((item as any).section_id ?? (item as any).sectionId) as string | undefined;
-      if (!sid) continue;
-      const arr = m.get(sid) ?? [];
-      arr.push(item);
-      m.set(sid, arr);
-    }
-    return m;
-  }, [footerMenuItems]);
-
-  // Backend boş döndüyse fallback'e düş
-  const renderSections: FooterRenderSection[] = useMemo(() => {
-    const fromApi = sections
-      .map<FooterRenderSection>((sec) => ({
-        id: sec.id,
-        title: sec.title || '',
-        items: (itemsBySectionId.get(sec.id) ?? []).map((item) => ({
-          id: item.id,
-          url: item.url || '',
-          title: item.title || '',
-        })),
-      }))
-      .filter((sec) => sec.title && sec.items.length > 0);
-
-    if (fromApi.length > 0) return fromApi;
-
-    return FALLBACK_SECTIONS.map<FooterRenderSection>((sec) => ({
-      id: sec.id,
-      title: pickLocalized(sec.title, locale),
-      items: sec.items.map((it) => ({
-        id: it.id,
-        url: it.url,
-        title: pickLocalized(it.label, locale),
-      })),
-    }));
-  }, [sections, itemsBySectionId, locale]);
-
+  // Künye iki katmanlı: DB `contact_info` + site-defaults yedeği (aynı normalizasyon
+  // iletişim sayfasında da kullanılıyor, iki taraf ayrışmasın).
+  const contactDetails = useMemo(
+    () => mergeContactDetails(contactInfoSetting?.value ?? null, getDefaultContactInfo()),
+    [contactInfoSetting?.value],
+  );
+  const phone = contactDetails.phone;
+  const secondPhone = contactDetails.phones[1] || '';
+  const whatsapp = contactDetails.whatsapp;
+  const email = contactDetails.email;
+  const whatsappHref = whatsapp ? `https://wa.me/${normalizeWhatsApp(whatsapp)}` : '';
+  const countryLabel =
+    contactDetails.address.addressCountry === 'TR'
+      ? tUi(locale, 'Turkey')
+      : contactDetails.address.addressCountry || '';
+  const addressLine = formatAddressLine(contactDetails.address, countryLabel);
+  const companyLine = [contactDetails.legalName, contactDetails.companyName]
+    .filter(Boolean)
+    .join(' / ');
   const homeHref = localizePath(locale, '/');
+  const contactHref = localizePath(locale, '/contact');
 
   return (
-    <footer className="py-24 lg:py-32 bg-[var(--gm-bg)] border-t border-[var(--gm-border-soft)]">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-24">
-          {/* Brand Info */}
-          <div className="flex flex-col items-start text-center md:text-left">
-            <Link href={homeHref} className="flex flex-col items-start no-underline mb-8 group">
-              <span className="font-display font-semibold text-2xl tracking-[0.18em] text-[var(--gm-gold)] group-hover:text-[var(--gm-gold-light)] transition-colors">
-                {getWordMarkLine1()}
-              </span>
-              {getWordMarkLine2() ? (
-                <span className="font-display text-[10px] tracking-[0.32em] text-[var(--gm-gold-deep)] mt-1">
-                  {getWordMarkLine2()}
-                </span>
-              ) : null}
+    <footer className="bg-gray-900 py-16 text-white lg:py-20">
+      <div className="mx-auto max-w-[1200px] px-6 md:px-12">
+        <div className="mb-12 grid grid-cols-1 gap-12 md:grid-cols-[2fr_1fr_1fr]">
+          <div>
+            <Link
+              href={homeHref}
+              className={`mb-6 flex items-start no-underline rounded-md ${FOCUS_RING}`}
+              aria-label={tUi(locale, 'Home')}
+            >
+              <SiteLogo
+                variant="light"
+                wrapperClassName="w-[32rem]"
+                className="max-h-44 object-contain"
+                priority={false}
+              />
             </Link>
-            <p className="text-[var(--gm-text-dim)] font-light text-[15px] leading-relaxed mb-8 max-w-[260px]">
-              {ui('ui_footer_tagline')}
+            <p className="max-w-[320px] text-[14px] leading-relaxed text-gray-400">
+              {ui(
+                'ui_footer_tagline',
+                tUi(locale, 'A play-based and structured preschool English learning model.'),
+              )}
             </p>
-            <div className="mb-8">
-              <SocialLinks socials={socials} size="sm" />
-            </div>
 
-            {/* App Download Links */}
-            <div className="flex flex-col gap-3">
-              <span className="font-display text-[9px] tracking-[0.3em] text-[var(--gm-gold-deep)] uppercase mb-1">
-                {locale === 'tr' ? 'Mobil Uygulamamız' : 'Our Mobile App'}
-              </span>
-              <div className="flex gap-4">
-                <a 
-                  href="#" 
-                  className="flex items-center gap-3 text-[var(--gm-text-dim)] hover:text-[var(--gm-gold)] hover:border-[var(--gm-gold)/30] transition-all duration-300 border border-[var(--gm-border-soft)] rounded-xl px-4 py-2 bg-[var(--gm-bg-surface)]/40 backdrop-blur-md shadow-sm group/store"
-                  title="App Store"
-                >
-                  <Apple size={20} className="group-hover/store:scale-110 transition-transform" />
-                  <div className="flex flex-col items-start leading-none">
-                    <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5">App Store</span>
-                    <span className="text-[13px] font-semibold">iOS</span>
-                  </div>
-                </a>
-                <a 
-                  href="#" 
-                  className="flex items-center gap-3 text-[var(--gm-text-dim)] hover:text-[var(--gm-gold)] hover:border-[var(--gm-gold)/30] transition-all duration-300 border border-[var(--gm-border-soft)] rounded-xl px-4 py-2 bg-[var(--gm-bg-surface)]/40 backdrop-blur-md shadow-sm group/store"
-                  title="Google Play"
-                >
-                  <Play size={18} fill="currentColor" className="group-hover/store:scale-110 transition-transform" />
-                  <div className="flex flex-col items-start leading-none">
-                    <span className="text-[8px] uppercase tracking-wider opacity-60 mb-0.5">Google Play</span>
-                    <span className="text-[13px] font-semibold">Android</span>
-                  </div>
-                </a>
+            {/* Açık adres — mesafeli satışta ve ödeme sağlayıcı denetiminde her sayfada aranır */}
+            {addressLine ? (
+              <div className="mt-6 flex max-w-[340px] gap-3 text-[14px] leading-relaxed text-gray-400">
+                <MapPin className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+                <address className="not-italic">
+                  {companyLine ? (
+                    <span className="block font-medium text-white/90">{companyLine}</span>
+                  ) : null}
+                  <span className="block">{addressLine}</span>
+                </address>
               </div>
-            </div>
-          </div>
+            ) : null}
 
-          {/* Columns */}
-          {renderSections.map((sec) => (
-            <div key={sec.id}>
-              <div className="font-display text-[11px] tracking-[0.32em] text-[var(--gm-gold-deep)] uppercase mb-8">
-                {sec.title}
-              </div>
-              <ul className="list-none p-0 m-0 space-y-4">
-                {sec.items.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      href={isExternalHref(item.url) ? item.url : localizePath(locale, cleanHashLink(item.url))}
-                      className="text-[var(--gm-text-dim)] hover:text-[var(--gm-gold)] transition-colors font-serif italic text-[16px]"
-                    >
-                      {item.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Payment & Security Section */}
-        <div className="pt-12 mb-12 border-t border-[var(--gm-border-soft)] flex flex-col lg:flex-row justify-between items-center gap-8">
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-8 opacity-60">
-            <div className="flex items-center gap-3">
-              <ShieldCheck size={20} className="text-[var(--gm-gold)]" />
-              <span className="font-display text-[10px] tracking-[0.2em] text-[var(--gm-text-dim)] uppercase">
-                {locale === 'tr' ? '256-bit SSL Güvenlik' : '256-bit SSL Security'}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Lock size={18} className="text-[var(--gm-gold)]" />
-              <span className="font-display text-[10px] tracking-[0.2em] text-[var(--gm-text-dim)] uppercase">
-                {locale === 'tr' ? 'Güvenli Ödeme Altyapısı' : 'Secure Payment Gateway'}
-              </span>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-6 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-500">
-            {/* Generic Payment Icons / Logos */}
-            <div className="font-display text-[14px] font-bold tracking-widest text-[var(--gm-text-dim)]">VISA</div>
-            <div className="font-display text-[14px] font-bold tracking-widest text-[var(--gm-text-dim)]">MASTERCARD</div>
-            <div className="font-display text-[14px] font-bold tracking-widest text-[var(--gm-text-dim)]">IYZICO</div>
-          </div>
-        </div>
-
-        <div className="pt-8 border-t border-[var(--gm-border-soft)] flex flex-col md:flex-row justify-between items-center gap-8 text-[11px] tracking-[0.1em] text-[var(--gm-muted)] uppercase">
-          <p>
-            &copy; {new Date().getFullYear()} {getCopyrightHolder()}. {ui('ui_footer_rights', 'TÜM HAKLARI SAKLIDIR.')}
-          </p>
-          <div className="flex gap-6">
-            <Link href={localizePath(locale, '/editorial-policy')} className="hover:text-[var(--gm-gold)] transition-colors">
-              {locale === 'tr' ? 'EDİTORYAL POLİTİKA' : locale === 'de' ? 'REDAKTIONELLE RICHTLINIE' : 'EDITORIAL POLICY'}
+            <Link
+              href={contactHref}
+              className={`mt-5 inline-flex items-center gap-2 rounded-md text-[14px] font-medium text-white transition-colors hover:text-brand-primary ${FOCUS_RING}`}
+            >
+              <span>{tUi(locale, 'Contact Us')}</span>
+              <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <a href="https://guezelwebdesign.com" target="_blank" rel="noopener" className="hover:text-[var(--gm-gold)] transition-colors">
-              DESIGNED BY GUEZELEWEB
-            </a>
           </div>
+
+          <div>
+            <h4 className="mb-6 text-[16px] font-semibold tracking-wide text-white">
+              {tUi(locale, 'Corporate')}
+            </h4>
+            <ul className="m-0 list-none space-y-3 p-0">
+              {menuItems.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={isExternalHref(item.url) ? item.url : localizePath(locale, cleanHashLink(item.url))}
+                    className={`rounded-md text-[14px] text-gray-400 transition-colors hover:text-white ${FOCUS_RING}`}
+                  >
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="mb-6 text-[16px] font-semibold tracking-wide text-white">
+              {tUi(locale, 'Contact')}
+            </h4>
+            <ul className="m-0 list-none space-y-4 p-0 text-[14px] text-gray-400">
+              {phone ? (
+                <li className="flex gap-3">
+                  <Phone className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+                  <a
+                    href={`tel:${normalizePhone(phone)}`}
+                    className={`rounded-md hover:text-white ${FOCUS_RING}`}
+                    aria-label={`${tUi(locale, 'Phone')}: ${phone}`}
+                  >
+                    {phone}
+                  </a>
+                </li>
+              ) : null}
+              {secondPhone ? (
+                <li className="flex gap-3">
+                  <Phone className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+                  <a
+                    href={`tel:${normalizePhone(secondPhone)}`}
+                    className={`rounded-md hover:text-white ${FOCUS_RING}`}
+                    aria-label={`${tUi(locale, 'Phone')}: ${secondPhone}`}
+                  >
+                    {secondPhone}
+                  </a>
+                </li>
+              ) : null}
+              {whatsappHref ? (
+              <li className="flex gap-3">
+                <MessageCircle className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`rounded-md hover:text-[var(--gm-success)] ${FOCUS_RING}`}
+                  aria-label={tUi(locale, 'Contact us on WhatsApp')}
+                >
+                  {tUi(locale, 'Contact us on WhatsApp')}
+                </a>
+              </li>
+              ) : null}
+              {email ? (
+                <li className="flex gap-3">
+                  <Mail className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+                  <a
+                    href={`mailto:${email}`}
+                    className={`rounded-md hover:text-white ${FOCUS_RING}`}
+                    aria-label={`${tUi(locale, 'Email')}: ${email}`}
+                  >
+                    {email}
+                  </a>
+                </li>
+              ) : null}
+              <li className="flex gap-3">
+                <MapPin className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+                <Link
+                  href={contactHref}
+                  className={`rounded-md hover:text-white ${FOCUS_RING}`}
+                >
+                  {tUi(locale, 'Official Contact Information')}
+                </Link>
+              </li>
+            </ul>
+
+            <h4 className="mb-4 mt-8 text-[16px] font-semibold tracking-wide text-white">
+              {tUi(locale, 'Follow Us')}
+            </h4>
+            <SocialLinks socials={socials} size="lg" tone="dark" />
+          </div>
+        </div>
+
+        {whatsappHref ? (
+        <div className="mb-8 mt-6">
+          <a
+            href={`${whatsappHref}?text=${encodeURIComponent(
+              ui(
+                'ui_footer_academy_wa_text',
+                tUi(locale, 'Hello, I would like to apply as a Woody Academy teacher.'),
+              ),
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`group mx-auto block max-w-[600px] rounded-lg bg-white/5 p-4 text-center no-underline transition-all duration-300 hover:bg-white/10 ${FOCUS_RING}`}
+            aria-label={tUi(locale, 'Woody Academy teacher application')}
+          >
+            <p className="mb-1 text-[12px] text-gray-400 md:text-[13px]">Woody Academy {tUi(locale, 'Career')}</p>
+            <p className="flex items-center justify-center gap-1 text-[13px] font-medium text-white md:text-[14px]">
+              <span>{tUi(locale, 'Teacher Application')}</span>
+              <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden>
+                →
+              </span>
+            </p>
+          </a>
+        </div>
+        ) : null}
+
+        <nav
+          aria-label={tUi(locale, 'Legal')}
+          className="mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/10 pt-6 text-[12px]"
+        >
+          {getLegalLinks(locale).map((link) => (
+            <Link
+              key={link.id}
+              href={localizePath(locale, link.url)}
+              className={`text-gray-300 transition-colors hover:text-white ${FOCUS_RING}`}
+            >
+              {link.title}
+            </Link>
+          ))}
+        </nav>
+
+        <PaymentTrustStrip locale={locale} />
+
+        <div className="flex flex-col items-center justify-between gap-4 text-[12px] text-gray-200 md:flex-row">
+          <p className="text-white/85">
+            &copy; {new Date().getFullYear()} {getCopyrightHolder()}.{' '}
+            {ui('ui_footer_rights', tUi(locale, 'ALL RIGHTS RESERVED.'))}
+          </p>
+          {developerUrl && developerLabel ? (
+            <div className="flex gap-6 text-[11px] uppercase tracking-[0.1em]">
+              <a
+                href={developerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`rounded-md transition-colors hover:text-white ${FOCUS_RING}`}
+                aria-label={developerLabel}
+              >
+                {developerLabel}
+              </a>
+            </div>
+          ) : null}
         </div>
       </div>
     </footer>

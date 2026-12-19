@@ -1,0 +1,65 @@
+{
+  "title": "Academia {{appName}}",
+  "description": "A {{appName}} Academy reúne o processo de certificação de estudantes Cambridge e o programa de desenvolvimento de professores (TKT) sob o mesmo teto.",
+  "eyebrow": "ACADEMIA {{appName}}",
+  "hero": {
+    "eyebrow": "ACADEMIA {{appName}}",
+    "title": "Academia {{appName}}",
+    "description": "A {{appName}} Academy reúne o processo de certificação de estudantes Cambridge e o programa de desenvolvimento de professores (TKT) sob o mesmo teto."
+  },
+  "sections": [
+    {
+      "eyebrow": "Estudante",
+      "title": "Processo de Certificação Cambridge",
+      "description": "No sistema Pré-escolar {{appName}}, após a conclusão das séries Básica, Júnior e Sênior, os alunos são matriculados no programa Academia {{appName}}. Esta etapa é o período crítico em que o aluno avança o inglês para um nível superior e se prepara para o processo de certificação internacional. Os alunos que concluírem o processo da {{appName}} Academy ganham o direito de fazer os exames Cambridge English. Esses exames medem as habilidades de compreensão auditiva, fala, leitura e escrita e avaliam o nível linguístico do aluno em relação aos padrões internacionais.",
+      "items": [
+        {
+          "title": "Modelo Educacional",
+          "description": "Durante o processo da {{appName}} Academy, as aulas são ministradas pelos professores de inglês da {{appName}} Academy em uma plataforma online. Os alunos recebem educação por meio de um modelo de aula particular individual, apoiado por materiais físicos da Pro Series.",
+          "features": [
+            "O progresso específico do aluno é garantido",
+            "As lacunas são preenchidas rapidamente",
+            "A participação ativa e a prática de conversação aumentam",
+            "O processo de aprendizagem é individualizado"
+          ]
+        },
+        {
+          "title": "Processo de Certificação",
+          "description": "Os alunos que concluem o programa fazem o exame Cambridge, recebem seu certificado quando são aprovados e obtêm um documento reconhecido internacionalmente. Resultado: A {{appName}} Academy estrutura o processo de pós-graduação, desenvolve o aluno academicamente e torna esse progresso tangível com um certificado Cambridge."
+        }
+      ]
+    },
+    {
+      "eyebrow": "Professor",
+      "title": "Programa de Desenvolvimento (TKT)",
+      "description": "No âmbito da Academia {{appName}}, todos os professores das escolas que utilizam o sistema {{appName}} estão automaticamente inscritos no programa de desenvolvimento de professores. Nenhum aplicativo separado é necessário para este programa. Cada professor que utiliza o sistema participa direta e gratuitamente. O programa está estruturado com base no modelo Cambridge English TKT (Teaching Knowledge Test), reconhecido internacionalmente.",
+      "items": [
+        {
+          "title": "Processo de treinamento baseado em Cambridge TKT",
+          "description": "Neste processo, os professores estruturam o ensino de línguas de acordo com padrões internacionais.",
+          "features": [
+            "Aprenda metodologias de ensino de idiomas",
+            "Aplicar técnicas de ensino baseadas em brincadeiras",
+            "Desenvolver habilidades de gerenciamento de sala de aula",
+            "Adote uma abordagem sistemática de planejamento de aulas"
+          ]
+        },
+        {
+          "title": "A vantagem que o sistema oferece",
+          "description": "Os professores que concluírem o programa de treinamento podem fazer o exame Cambridge TKT e, quando aprovados, receber seu certificado reconhecido internacionalmente.",
+          "features": [
+            "Todos os professores são incluídos automaticamente no sistema",
+            "O desenvolvimento profissional é fornecido sem custo extra",
+            "A qualidade da educação torna-se padronizada em toda a instituição",
+            "Um processo de desenvolvimento reconhecido internacionalmente é oferecido"
+          ]
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Academia {{appName}} | Certificação Cambridge e Programa de Desenvolvimento de Professores",
+    "description": "{{appName}} Academy: um processo de certificação Cambridge English para estudantes e um programa de desenvolvimento baseado em Cambridge TKT para professores. Certificados reconhecidos internacionalmente.",
+    "keywords": "woody academy, certificado de cambridge, cambridge tkt, programa de desenvolvimento de professores, exame de inglês de cambridge, certificado de professor de inglês"
+  }
+}

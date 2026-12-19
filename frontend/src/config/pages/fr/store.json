@@ -1,0 +1,147 @@
+{
+  "title": "{{appName}} Boutique",
+  "description": "Ensembles d'apprentissage de l'anglais préscolaire. Une zone où vous pouvez consulter les prix actuels des ensembles {{appName}} et passer des commandes en ligne.",
+  "eyebrow": "{{appName}} MAGASIN",
+  "hero": {
+    "eyebrow": "{{appName}} MAGASIN",
+    "title": "{{appName}} Boutique",
+    "description": "Ensembles d'apprentissage de l'anglais préscolaire. Une zone où vous pouvez consulter les prix actuels des ensembles {{appName}} et demander un devis.",
+    "primaryCTA": "",
+    "primaryHref": "/contact"
+  },
+  "sections": [
+    {
+      "eyebrow": "Série préscolaire",
+      "title": "Série préscolaire",
+      "items": [
+        {
+          "title": "Ensemble étudiant de niveau de base",
+          "description": "Niveau débutant"
+        },
+        {
+          "title": "Ensemble étudiant de niveau junior",
+          "description": "Niveau de développement"
+        },
+        {
+          "title": "Ensemble d'étudiants de niveau senior",
+          "description": "Niveau avancé"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Série Mini School",
+      "title": "Série Mini School",
+      "description": "Pour ateliers et centres de cours",
+      "items": [
+        {
+          "title": "Atelier de base",
+          "description": "Forfait de démarrage",
+          "price": "₺1,999"
+        },
+        {
+          "title": "Atelier Junior",
+          "description": "Niveau intermédiaire",
+          "price": "₺2,199"
+        },
+        {
+          "title": "Atelier Sénior",
+          "description": "Niveau avancé",
+          "price": "₺2,399"
+        },
+        {
+          "title": "Atelier PRO",
+          "description": "Professionnel",
+          "price": "₺2,699"
+        },
+        {
+          "title": "Ensemble complet d'atelier",
+          "description": "Tout en un",
+          "price": "₺7,999"
+        },
+        {
+          "title": "Matériel numérique",
+          "description": "Accès en ligne",
+          "price": "₺499"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Série de cours particuliers",
+      "title": "Série de cours particuliers",
+      "description": "Pour les professeurs de cours à domicile et particuliers",
+      "items": [
+        {
+          "title": "Accueil Basique",
+          "description": "Entrée individuelle",
+          "price": "₺1,499"
+        },
+        {
+          "title": "Accueil Junior",
+          "description": "Développement individuel",
+          "price": "₺1,699"
+        },
+        {
+          "title": "Accueil Senior",
+          "description": "Individuel avancé",
+          "price": "₺1,899"
+        },
+        {
+          "title": "Accueil PRO",
+          "description": "Professionnel individuel",
+          "price": "₺2,099"
+        },
+        {
+          "title": "Forfait Cours Particuliers",
+          "description": "4 niveaux, à prix réduit",
+          "price": "₺5,999"
+        },
+        {
+          "title": "Bibliothèque en ligne",
+          "description": "Accès numérique",
+          "price": "₺399"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Boutique | Ensembles d'apprentissage {{appName}}",
+    "description": "Magasin de ensembles d'apprentissage de l'anglais préscolaire {{appName}}. Prix ​​et devis actuels pour les produits des séries préscolaires, des séries d’ateliers et des séries de cours privés.",
+    "keywords": "magasin woody, acheter un ensemble d'anglais préscolaire, prix du kit d'apprentissage de l'anglais préscolaire, magasin de kits d'apprentissage de l'anglais"
+  },
+  "showCart": false,
+  "showQuoteButtons": false,
+  "quoteForm": {
+    "title": "Demandez un devis pour votre école",
+    "description": "Communiquez les informations de votre établissement et nous préparerons un devis selon le nombre d'élèves, le niveau et les besoins.",
+    "linkLabel": "Formulaire de devis",
+    "submit": "Envoyer la demande de devis",
+    "success": "Votre demande a bien été reçue. Notre équipe vous contactera sous peu.",
+    "error": "La demande n'a pas pu être envoyée. Veuillez vérifier les informations et réessayer.",
+    "kvkkLabel": "J'ai lu la politique de confidentialité et j'accepte d'être contacté au sujet de cette demande de devis.",
+    "fields": {
+      "orgName": "Nom de l'établissement",
+      "contactName": "Nom du contact",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "studentCount": "Nombre d'élèves",
+      "level": "Niveau",
+      "city": "Ville",
+      "district": "Arrondissement",
+      "message": "Message"
+    },
+    "levels": {
+      "mixed": "Niveau mixte",
+      "basic": "Basic",
+      "junior": "Junior",
+      "senior": "Senior"
+    }
+  },
+  "waitlistForm": {
+    "title": "Restez informé",
+    "description": "Nous vous préviendrons lorsque ce produit sera disponible.",
+    "emailPlaceholder": "Votre e-mail",
+    "submit": "Rejoindre",
+    "success": "Vous avez été ajouté à la liste d'attente.",
+    "error": "L'inscription a échoué. Veuillez réessayer."
+  }
+}

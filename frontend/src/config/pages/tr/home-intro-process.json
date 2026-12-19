@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Öğrenme Akışı",
+  "titleBefore": "Çocuklar ",
+  "titleAccent": "nasıl ilerler?",
+  "lead": "Her seri, çocuğun seviyesine uygun materyal, oyun, tekrar ve dijital destekle planlı şekilde ilerler.",
+  "steps": [
+    {
+      "icon": "bookOpen",
+      "title": "Seviyeyi belirle",
+      "desc": "Yaş, sınıf yapısı ve öğrenme hedeflerine göre Basic, Junior, Senior veya PRO seviyesi seçilir."
+    },
+    {
+      "icon": "playCircle",
+      "title": "Oyunla uygula",
+      "desc": "Öğretmen seti, öğrenci materyalleri, şarkılar ve hikayeler sınıf içinde birlikte kullanılır."
+    },
+    {
+      "icon": "chartColumn",
+      "title": "Dijitalle sürdür",
+      "desc": "Kütüphane, dijital içerik ve akademi akışı öğrenmeyi okul sonrası süreçlere taşır."
+    }
+  ]
+}

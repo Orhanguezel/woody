@@ -62,15 +62,21 @@ export * from '@/integrations/endpoints/admin/telegram_inbound.endpoints';
 export * from '@/integrations/endpoints/admin/telegram_webhook.endpoints';
 export * from '@/integrations/endpoints/admin/telegram_admin.endpoints';
 export * from '@/integrations/endpoints/admin/wallet_admin.endpoints';
-export * from '@/integrations/endpoints/admin/livekit_admin.endpoints';
 
 // Chat / AI Support
 export * from '@/integrations/endpoints/admin/chat_admin.endpoints';
 export * from '@/integrations/endpoints/admin/llm_prompts_admin.endpoints';
 
 // Orders / Payments
+export * from '@/integrations/endpoints/admin/products_admin.endpoints';
 export * from '@/integrations/endpoints/admin/orders_admin.endpoints';
+export * from '@/integrations/endpoints/admin/addresses_admin.endpoints';
+export * from '@/integrations/endpoints/admin/entitlements_admin.endpoints';
+export * from '@/integrations/endpoints/admin/blog_admin.endpoints';
 export * from '@/integrations/endpoints/admin/subscriptions_admin.endpoints';
+export * from '@/integrations/endpoints/admin/schools_admin.endpoints';
+export * from '@/integrations/endpoints/admin/quote_requests_admin.endpoints';
+export * from '@/integrations/endpoints/admin/search-console-admin-endpoints';
 
 // Support
 export * from '@/integrations/endpoints/admin/support_admin.endpoints';
@@ -78,9 +84,8 @@ export * from '@/integrations/endpoints/admin/support_admin.endpoints';
 // Announcements
 export * from '@/integrations/endpoints/admin/announcements_admin.endpoints';
 
-// Banners
-export * from '@/integrations/endpoints/admin/banners_admin.endpoints';
-
-// Campaigns
-export * from '@/integrations/endpoints/admin/campaigns_admin.endpoints';
 export * from '@/integrations/endpoints/admin/consultant_applications_admin.endpoints';
+
+// Kullanici aktivitesi (ne yapti / nerede gezdi)
+export * from '@/integrations/endpoints/admin/user-activity-admin.endpoints';
+export * from './endpoints/admin/lead_followups_admin.endpoints';

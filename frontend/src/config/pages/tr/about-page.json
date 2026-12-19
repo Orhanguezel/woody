@@ -1,0 +1,76 @@
+{
+  "eyebrow": "{{appName}} hakkında",
+  "title": "Okul öncesi İngilizceyi oyun, hikaye ve dijital içerikle birleştiren eğitim sistemi.",
+  "lead": "{{appName}}, anaokulları, öğretmenler ve aileler için okul öncesi İngilizce öğrenimini planlı ve sürdürülebilir hale getiren bütünlüklü bir modeldir.",
+  "founderTitle": "Çıkış Noktası",
+  "founderParagraphs": [
+    "{{appName}}, çocukların İngilizceyi yalnızca duymasını değil, oyun, hareket, şarkı ve hikaye içinde yaşamasını hedefler.",
+    "Kurumlara öğretmen akışı, öğrenci materyali, dijital içerik ve akademi sürecini tek modelde sunar."
+  ],
+  "methodologyTitle": "Öğrenme Yaklaşımı",
+  "methodologyParagraphs": [
+    "Basic, Junior, Senior ve PRO seviyeleri yaş grubuna uygun tekrar, görsel destek ve sınıf içi etkinliklerle ilerler.",
+    "Preschool, Workshop ve Home Tutor serileri farklı kurum ve kullanım senaryoları için ayrı akışlar sunar."
+  ],
+  "experienceTitle": "Kapsam",
+  "experienceParagraphs": [
+    "Fiziksel setler, dijital kütüphane, okul hesabı ve akademi içerikleri öğrenmenin sürdürülebilir olmasını destekler.",
+    "Amaç, öğretmenin uygulayabileceği, çocuğun katılabileceği ve kurumun takip edebileceği bir İngilizce deneyimi kurmaktır."
+  ],
+  "differentiatorsTitle": "Neden {{appName}}?",
+  "differentiators": [
+    {
+      "title": "Yaşa uygun içerik",
+      "body": "3-6 yaş çocukların dikkat süresi ve öğrenme ritmine göre yapılandırılmış seviyeler sunar."
+    },
+    {
+      "title": "Öğretmeni destekleyen akış",
+      "body": "Öğretmen setleri ve sınıf içi etkinlikler dersi daha standart ve uygulanabilir hale getirir."
+    },
+    {
+      "title": "Dijital süreklilik",
+      "body": "Kitap, şarkı, video ve okul hesabı akışları öğrenmeyi sınıf dışına taşır."
+    }
+  ],
+  "authorBio": "{{appName}} içerikleri çocuklara güvenli, neşeli ve uygulanabilir bir İngilizce deneyimi sunmak için hazırlanır.",
+  "productFamiliesTitle": "Seriler ve kimin için olduğu",
+  "productFamiliesColumns": [
+    "Seri",
+    "Kimin için",
+    "Nasıl edinilir"
+  ],
+  "productFamilies": [
+    {
+      "name": "Okul (Preschool) serisi",
+      "audience": "Anaokulları ve okul öncesi kurumlar; 3-6 yaş grupları",
+      "access": "Kuruma özel teklif",
+      "href": "/preschool"
+    },
+    {
+      "name": "Mini School (Workshop) serisi",
+      "audience": "Atölye ve kurs merkezleri",
+      "access": "{{appName}} mağazasından online",
+      "href": "/workshop"
+    },
+    {
+      "name": "Ev & Özel Ders (Home Tutor) serisi",
+      "audience": "Veliler ve özel ders veren öğretmenler",
+      "access": "{{appName}} mağazasından online",
+      "href": "/home-tutor"
+    },
+    {
+      "name": "Woody Academy",
+      "audience": "Seti kullanan öğretmenler ve kurumlar",
+      "access": "Eğitmen ve kurum desteği",
+      "href": "/woody-academy"
+    },
+    {
+      "name": "Dijital içerik",
+      "audience": "Sınıf ve ev tekrarı",
+      "access": "Hikâye, şarkı ve video kütüphanesi",
+      "href": "/digital-content"
+    }
+  ],
+  "authorLabel": "Kurucu ve yazar",
+  "expertiseLabel": "Çalışma alanları"
+}

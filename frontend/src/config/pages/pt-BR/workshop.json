@@ -1,0 +1,77 @@
+{
+  "title": "Série Mini School {{appName}}",
+  "description": "Com a série Mini School, as crianças não ouvem apenas inglês; eles tocam, aplicam e vivem. Ofereça um processo de aprendizagem mais animado e eficaz com {{appName}}.",
+  "eyebrow": "SÉRIE MINI SCHOOL {{appName}}",
+  "hero": {
+    "eyebrow": "SÉRIE MINI SCHOOL {{appName}}",
+    "title": "Série Mini School",
+    "description": "Com a série Mini School, as crianças não ouvem apenas inglês; eles tocam, aplicam e vivem. Ofereça um processo de aprendizagem mais animado e eficaz com {{appName}}.",
+    "primaryCTA": "Solicite uma demonstração",
+    "primaryHref": "/contact",
+    "secondaryCTA": "Ver preços",
+    "secondaryHref": "/store"
+  },
+  "sections": [
+    {
+      "eyebrow": "Níveis",
+      "title": "Descubra o conteúdo da série por meio de vídeos passo a passo",
+      "description": "A série Mini School consiste em dois conjuntos separados. Descubra seu conteúdo por meio de vídeos passo a passo. A série tem quatro níveis: Básico, Júnior, Sênior e PRO.",
+      "items": [
+        {
+          "badge": "BASIC",
+          "title": "Nível Básico",
+          "description": "Fornece um forte início de inglês com palavras básicas e frases simples."
+        },
+        {
+          "badge": "JUNIOR",
+          "title": "Nível Júnior",
+          "description": "Desenvolve a capacidade das crianças de construir frases e se expressar."
+        },
+        {
+          "badge": "SENIOR",
+          "title": "Nível Sênior",
+          "description": "Desenvolve a capacidade de usar e compreender o inglês com mais fluência."
+        },
+        {
+          "badge": "PRO",
+          "title": "Nível PRO",
+          "description": "Constrói uma base em leitura, escrita e inglês acadêmico."
+        }
+      ]
+    },
+    {
+      "eyebrow": "Explorar",
+      "title": "Dê uma olhada mais de perto no sistema",
+      "items": [
+        {
+          "title": "Biblioteca Digital {{appName}}",
+          "description": "Uma biblioteca digital onde você pode navegar pelos livros {{appName}}. Veja todos os conjuntos em detalhes e visualize o conteúdo para obter uma compreensão clara do sistema.",
+          "href": "/library"
+        },
+        {
+          "title": "Loja",
+          "description": "Uma área onde você pode verificar os preços atuais dos conjuntos {{appName}} e fazer pedidos online.",
+          "href": "/store"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Workshop Conjunto de Inglês | Educação pré-escolar de inglês baseada em oficinas",
+    "description": "{{appName}} Série de workshops: um conjunto prático de aprendizagem de inglês pré-escolar baseado em workshops. 4 níveis (Básico/Júnior/Sênior/PRO), com atividades lúdicas e teatrais, as crianças aprendem inglês vivenciando-o.",
+    "keywords": "workshop de inglês, workshop de inglês, workshop de inglês pré-escolar, workshop woody, educação prática de inglês"
+  },
+  "pageUi": {
+    "teacherSet": "Conjunto do Professor",
+    "studentSet": "Conjunto do Aluno",
+    "closeVideo": "Fechar vídeo",
+    "playHero": "Reproduzir vídeo do Mini School",
+    "videoCaption": "Vídeo de conteúdo da série Mini School",
+    "videoWatch": "Assistir ao Vídeo",
+    "buyCta": "Comprar"
+  },
+  "media": {
+    "contentVideo": "/media/woody/revize-2026-08/mini-school-tanitim.mp4",
+    "contentVideoPoster": "/media/woody/revize-2026-08/mini-school-tanitim-poster.jpg"
+  }
+}

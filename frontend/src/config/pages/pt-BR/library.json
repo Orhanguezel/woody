@@ -1,0 +1,38 @@
+{
+  "title": "Biblioteca Digital {{appName}}",
+  "description": "A Biblioteca Digital {{appName}} é uma área de biblioteca digital onde as instituições podem revisar previamente o conteúdo do conjunto educacional.",
+  "eyebrow": "BIBLIOTECA DIGITAL {{appName}}",
+  "hero": {
+    "eyebrow": "BIBLIOTECA DIGITAL {{appName}}",
+    "title": "O que é a biblioteca digital {{appName}}?",
+    "description": "A Biblioteca Digital {{appName}} é uma área de biblioteca digital onde as instituições podem revisar previamente o conteúdo do conjunto educacional. Através desta plataforma, os livros dos professores e dos alunos podem ser visualizados detalhadamente. Ao examinar as unidades, a estrutura do conteúdo e os resultados da aprendizagem, você pode ver claramente como o sistema progride. A Biblioteca Digital {{appName}} oferece às instituições uma oportunidade de revisão transparente antes da compra e uma chance de avaliar claramente todo o modelo educacional."
+  },
+  "sections": [
+    {
+      "eyebrow": "Níveis",
+      "title": "Biblioteca Digital por Nível",
+      "items": [
+        {
+          "badge": "Nível Básico",
+          "title": "Biblioteca Digital {{appName}} – Nível Básico",
+          "description": "A Biblioteca Digital de Nível Básico é uma área de biblioteca digital onde livros de professores e alunos de nível iniciante podem ser revisados. As instituições podem avaliar claramente o sistema, visualizando antecipadamente a estrutura do conteúdo e os resultados da aprendizagem."
+        },
+        {
+          "badge": "Nível Júnior",
+          "title": "Biblioteca Digital {{appName}} – Nível Júnior",
+          "description": "A Biblioteca Digital de Nível Júnior é uma área de biblioteca digital onde podem ser revisados ​​conteúdos que desenvolvem a construção de frases e as habilidades básicas de comunicação dos alunos. As instituições podem ver claramente o progresso da estrutura do sistema examinando os livros dos professores e dos alunos neste nível."
+        },
+        {
+          "badge": "Nível Sênior",
+          "title": "Biblioteca Digital {{appName}} – Nível Sênior",
+          "description": "A Biblioteca Digital de Nível Sênior é uma área de biblioteca digital onde conteúdos de nível avançado — em que os alunos se comunicam com fluência e combinam estruturas — podem ser revisados. As instituições podem avaliar os resultados de alto nível do programa e a estrutura focada na comunicação examinando os livros dos professores e dos alunos."
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Biblioteca Digital {{appName}} | Revise o conteúdo do conjunto educacional",
+    "description": "A Biblioteca Digital {{appName}} é uma biblioteca digital onde as instituições podem revisar de forma transparente os livros de professores e alunos antes da compra. Níveis Básico, Júnior e Sênior.",
+    "keywords": "biblioteca digital woody, biblioteca digital, livro de inglês pré-escolar, livro do professor, resenha do livro do aluno"
+  }
+}

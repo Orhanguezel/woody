@@ -1,0 +1,76 @@
+{
+  "eyebrow": "About {{appName}}",
+  "title": "An education system that combines preschool English with play, stories, and digital content.",
+  "lead": "{{appName}} is a complete model that makes preschool English learning planned and sustainable for kindergartens, teachers, and families.",
+  "founderTitle": "Starting Point",
+  "founderParagraphs": [
+    "{{appName}} aims for children not only to hear English, but to experience it through play, movement, songs, and stories.",
+    "It gives institutions a teacher flow, student materials, digital content, and academy process in one model."
+  ],
+  "methodologyTitle": "Learning Approach",
+  "methodologyParagraphs": [
+    "Basic, Junior, Senior, and PRO levels progress with age-appropriate repetition, visual support, and classroom activities.",
+    "Preschool, Mini School, and Home Tutor series provide separate flows for different institutional and usage scenarios."
+  ],
+  "experienceTitle": "Scope",
+  "experienceParagraphs": [
+    "Physical sets, the digital library, school account, and academy content support sustainable learning.",
+    "The goal is to build an English experience that teachers can apply, children can join, and institutions can track."
+  ],
+  "differentiatorsTitle": "Why {{appName}}?",
+  "differentiators": [
+    {
+      "title": "Age-appropriate content",
+      "body": "It offers levels structured around the attention span and learning rhythm of children aged 3-6."
+    },
+    {
+      "title": "A flow that supports teachers",
+      "body": "Teacher sets and classroom activities make lessons more standard and practical."
+    },
+    {
+      "title": "Digital continuity",
+      "body": "Books, songs, videos, and school account flows carry learning beyond the classroom."
+    }
+  ],
+  "authorBio": "{{appName}} content is prepared to give children a safe, cheerful, and practical English experience.",
+  "productFamiliesTitle": "Series and who they are for",
+  "productFamiliesColumns": [
+    "Series",
+    "Who it is for",
+    "How to get it"
+  ],
+  "productFamilies": [
+    {
+      "name": "School (Preschool) series",
+      "audience": "Kindergartens and preschool institutions; ages 3-6",
+      "access": "Quote for institutions",
+      "href": "/preschool"
+    },
+    {
+      "name": "Mini School (Workshop) series",
+      "audience": "Workshops and course centres",
+      "access": "Online at the {{appName}} store",
+      "href": "/workshop"
+    },
+    {
+      "name": "Home & Private Tutoring (Home Tutor) series",
+      "audience": "Parents and private tutors",
+      "access": "Online at the {{appName}} store",
+      "href": "/home-tutor"
+    },
+    {
+      "name": "Woody Academy",
+      "audience": "Teachers and institutions using the set",
+      "access": "Trainer and institution support",
+      "href": "/woody-academy"
+    },
+    {
+      "name": "Digital content",
+      "audience": "Review in class and at home",
+      "access": "Story, song and video library",
+      "href": "/digital-content"
+    }
+  ],
+  "authorLabel": "Founder and author",
+  "expertiseLabel": "Areas of work"
+}

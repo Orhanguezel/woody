@@ -1,0 +1,110 @@
+{
+  "title": "{{appName}} Ev & Özel Ders",
+  "description": "Evde veya okulda, çocuğunuzun İngilizce yolculuğuna güvenle başlayın. {{appName}} ile eğlenceli ve etkili bir öğrenme deneyimi yaşayın.",
+  "eyebrow": "{{appName}} EV & ÖZEL DERS SERİSİ",
+  "hero": {
+    "eyebrow": "{{appName}} EV & ÖZEL DERS SERİSİ",
+    "title": "Ev & Özel Ders",
+    "description": "Evde veya okulda, çocuğunuzun İngilizce yolculuğuna güvenle başlayın. {{appName}} ile eğlenceli ve etkili bir öğrenme deneyimi yaşayın.",
+    "primaryCTA": "Demo Talep Et",
+    "primaryHref": "/contact",
+    "secondaryCTA": "Seviye Bul",
+    "secondaryHref": "/level-finder"
+  },
+  "sections": [
+    {
+      "eyebrow": "Seviyeler",
+      "title": "Serilerin İçeriklerini Video Anlatımlarıyla Keşfedin",
+      "description": "Ev & Özel Ders serisi 1–2 kişilik bireysel kullanım için uygundur. İçerikler ve oyunlar tamamen birebir öğrenmeye göre uyarlanmıştır. Seriler dört seviyeden oluşur: Basic, Junior, Senior ve PRO.",
+      "items": [
+        {
+          "badge": "BASIC",
+          "title": "Basic Level",
+          "description": "Temel kelimeler ve basit cümlelerle İngilizceye güçlü bir başlangıç sağlar."
+        },
+        {
+          "badge": "JUNIOR",
+          "title": "Junior Level",
+          "description": "Çocukların cümle kurma ve kendini ifade etme becerilerini geliştirir."
+        },
+        {
+          "badge": "SENIOR",
+          "title": "Senior Level",
+          "description": "İngilizceyi daha akıcı kullanma ve anlama becerisi kazandırır."
+        },
+        {
+          "badge": "PRO",
+          "title": "PRO Level",
+          "description": "Okuma, yazma ve akademik İngilizce altyapısı oluşturur."
+        }
+      ]
+    },
+    {
+      "eyebrow": "Keşfet",
+      "title": "Sistemi Yakından İnceleyin",
+      "items": [
+        {
+          "title": "Level Assessment System",
+          "description": "Öğrencinin yaşını, İngilizce seviyesini ve öğrenme durumunu belirleyerek en uygun {{appName}} seviyesini hızlı ve doğru şekilde tespit etmenizi sağlar. Birkaç kısa soruya verilen cevaplara göre öğrencinin hangi seviyeden başlaması gerektiğini net olarak önerir.",
+          "href": "/level-finder"
+        },
+        {
+          "title": "{{appName}} Digital Library",
+          "description": "{{appName}} kitaplarını dijital ortamda inceleyebileceğiniz kütüphanedir. Tüm setleri detaylı şekilde görüntüleyebilir, içerikleri önceden inceleyerek sistem hakkında net fikir edinebilirsiniz.",
+          "href": "/library"
+        },
+        {
+          "title": "{{appName}} Store",
+          "description": "{{appName}} setlerinin güncel fiyatlarını inceleyebileceğiniz ve online sipariş verebileceğiniz alandır.",
+          "href": "/store"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Ev ve Özel Ders İngilizce Seti",
+    "description": "{{appName}} Home Tutor: evde veya özel derste anaokulu İngilizce eğitim seti. Ebeveyn + çocuk birlikte kullanım için 4 seviyeli (Basic/Junior/Senior/PRO) müfredat, dijital içerik dahil.",
+    "keywords": "home tutor ingilizce, ev özel ders ingilizce, anaokulu ingilizce ev seti, woody home tutor, çocuk özel ders ingilizce"
+  },
+  "pageUi": {
+    "teacherSet": "Öğretmen Seti",
+    "studentSet": "Öğrenci Seti",
+    "closeVideo": "Videoyu kapat",
+    "playHero": "Home Tutor videosunu oynat",
+    "videoCaptionBasic": "Basic ev serisi içerik videosu",
+    "videoCaptionJunior": "Junior ev serisi içerik videosu",
+    "videoCaptionSenior": "Senior ev serisi içerik videosu",
+    "videoWatch": "Video İzle",
+    "buyCta": "Satın Al"
+  },
+  "media": {
+    "contentVideos": [
+      {
+        "level": "basic",
+        "src": "/media/woody/revize-2026-08/home-tutor-basic.mp4",
+        "poster": "/media/woody/revize-2026-08/home-tutor-basic-poster.jpg"
+      },
+      {
+        "level": "junior",
+        "src": "/media/woody/revize-2026-08/home-tutor-junior.mp4",
+        "poster": "/media/woody/revize-2026-08/home-tutor-junior-poster.jpg"
+      },
+      {
+        "level": "senior",
+        "src": "/media/woody/revize-2026-08/home-tutor-senior.mp4",
+        "poster": "/media/woody/revize-2026-08/home-tutor-senior-poster.jpg"
+      }
+    ]
+  },
+  "answerIntro": "Ev & Özel Ders serisi nedir? Evde veli desteğiyle ya da özel ders öğretmeniyle 1–2 kişilik bireysel kullanım için tasarlanmış okul öncesi İngilizce serisidir. İçerik ve oyunlar birebir öğrenmeye uyarlanmıştır; seri Basic, Junior, Senior ve PRO seviyelerinde ilerler. Çocuğa uygun seviyeyi seviye bulucuyla seçip setleri online sipariş edebilirsiniz.",
+  "answerIntroLinks": [
+    {
+      "href": "/level-finder",
+      "label": "Seviye bulucu"
+    },
+    {
+      "href": "/store",
+      "label": "Mağaza"
+    }
+  ]
+}

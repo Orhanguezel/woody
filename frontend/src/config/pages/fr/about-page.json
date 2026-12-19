@@ -1,0 +1,36 @@
+{
+  "eyebrow": "À propos de {{appName}}",
+  "title": "Un système éducatif qui combine l'anglais préscolaire avec des jeux, des histoires et du contenu numérique.",
+  "lead": "{{appName}} est un modèle complet qui rend l'apprentissage de l'anglais préscolaire planifié et durable pour les jardins d'enfants, les enseignants et les familles.",
+  "founderTitle": "Point de départ",
+  "founderParagraphs": [
+    "{{appName}} vise à permettre aux enfants non seulement d'entendre l'anglais, mais aussi de l'expérimenter à travers le jeu, le mouvement, les chansons et les histoires.",
+    "Il offre aux établissements un flux d'enseignants, du matériel pour les étudiants, du contenu numérique et un processus académique dans un seul modèle."
+  ],
+  "methodologyTitle": "Approche d'apprentissage",
+  "methodologyParagraphs": [
+    "Les niveaux Basic, Junior, Senior et PRO progressent grâce à une répétition, un soutien visuel et des activités en classe adaptés à l'âge.",
+    "Les séries Preschool, Workshop et Home Tutor fournissent des flux séparés pour différents scénarios institutionnels et d'utilisation."
+  ],
+  "experienceTitle": "Portée",
+  "experienceParagraphs": [
+    "Les ensembles physiques, la bibliothèque numérique, le compte de l'école et le contenu de l'académie soutiennent un apprentissage durable.",
+    "L’objectif est de créer une expérience en anglais que les enseignants peuvent appliquer, que les enfants peuvent rejoindre et que les établissements peuvent suivre."
+  ],
+  "differentiatorsTitle": "Pourquoi {{appName}} ?",
+  "differentiators": [
+    {
+      "title": "Contenu adapté à l'âge",
+      "body": "Il propose des niveaux structurés autour de la capacité d’attention et du rythme d’apprentissage des enfants âgés de 3 à 6 ans."
+    },
+    {
+      "title": "Un flux qui accompagne les enseignants",
+      "body": "Les ensembles pour enseignants et les activités en classe rendent les cours plus standards et plus pratiques."
+    },
+    {
+      "title": "Continuité numérique",
+      "body": "Les livres, les chansons, les vidéos et les flux de comptes scolaires permettent d’apprendre au-delà de la salle de classe."
+    }
+  ],
+  "authorBio": "Le contenu de {{appName}} est préparé pour offrir aux enfants une expérience d'anglais sûre, joyeuse et pratique."
+}

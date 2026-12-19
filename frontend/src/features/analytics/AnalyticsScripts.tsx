@@ -10,8 +10,9 @@
 
 import Script from 'next/script';
 import { useEffect, useMemo } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useAnalyticsSettings } from './useAnalyticsSettings';
-import { getAnalyticsConsentEventName } from '@/lib/site-config';
+import { getAnalyticsConsentEventName, getDefaultGoogleAdsConversionId } from '@/lib/site-config';
 
 declare global {
   interface Window {
@@ -20,9 +21,11 @@ declare global {
 
     __setAnalyticsConsent?: (c: { analytics_storage: 'granted' | 'denied' } | boolean) => void;
     __analyticsConsentGranted?: boolean;
+    __analyticsDestinationReady?: boolean;
 
     // consent init gelmeden önce banner tetiklerse kuyruk
     __pendingAnalyticsConsent?: Array<{ analytics_storage: 'granted' | 'denied' } | boolean>;
+    __pendingAnalyticsEvents?: Array<[string, Record<string, unknown>]>;
   }
 }
 
@@ -46,12 +49,25 @@ function isValidFbPixelId(v: unknown) {
 }
 
 export default function AnalyticsScripts() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { gtmId, ga4Id, facebookPixelId, isLoading } = useAnalyticsSettings();
   const isProd = isProdEnv();
 
   const hasGtm = useMemo(() => isValidGtmId(gtmId), [gtmId]);
   const hasGa = useMemo(() => isValidGa4Id(ga4Id), [ga4Id]);
   const hasFbPixel = useMemo(() => isValidFbPixelId(facebookPixelId), [facebookPixelId]);
+
+  // Google Ads dönüşüm etiketi (AW-XXXX). GTM yoksa GA4 gtag üzerinden yüklenir.
+  const adsConversionId = useMemo(() => getDefaultGoogleAdsConversionId(), []);
+  const hasAds = useMemo(
+    () => /^AW-\d+$/.test(adsConversionId) && !hasGtm && hasGa,
+    [adsConversionId, hasGtm, hasGa],
+  );
+  // PayTR'den Woody sonuc ekranina tam sayfa donuste yeni referral oturumu acilmasin.
+  // Yalniz gercek odeme sonuc URL'lerinde gecerli; normal referrer attribution korunur.
+  const ignorePaymentReturnReferrer = pathname.endsWith('/store/checkout')
+    && (searchParams.get('payment') === 'success' || searchParams.get('payment') === 'failed');
 
   // GTM noscript (Document kullanılmıyorsa pratik)
   useEffect(() => {
@@ -104,6 +120,19 @@ export default function AnalyticsScripts() {
             wait_for_update: 500
           });
 
+          // Consent Mode v2 — REDDEDEN ziyaretciyi de olcebilmek icin iki ayar.
+          // Bunlar olmadan onay vermeyen kullanici tamamen kayboluyor; Google
+          // Ads donusum MODELLEMESI yapamiyor ve kampanya kor kaliyor.
+          //   ads_data_redaction: izin yokken reklam kimlikleri cerezsiz ve
+          //     anonim gonderilir — gizlilik BOZULMAZ, sinyal korunur.
+          //   url_passthrough: cerez yazilamadiginda gclid/wbraid adres
+          //     satirindan tasinir, boylece tiklama-donusum baglantisi kopmaz.
+          // (2026-09-08: woody hesabinda 30 gunde 4.521 TL harcamaya karsilik
+          //  0 donusum gorunuyordu; varsayilan 'denied' + bu ikisinin eksikligi
+          //  en olasi sebepti.)
+          window.gtag('set', 'ads_data_redaction', true);
+          window.gtag('set', 'url_passthrough', true);
+
           window.__analyticsConsentGranted = false;
 
           // External setter for cookie banner
@@ -117,13 +146,14 @@ export default function AnalyticsScripts() {
               var v = granted ? 'granted' : 'denied';
               window.__analyticsConsentGranted = (v === 'granted');
 
-              // Update consent (gtag / Consent Mode)
+              // Update consent (gtag / Consent Mode v2)
+              // Kullanici "Tumunu Kabul Et" deyince analytics + reklam (remarketing/donusum) izni birlikte verilir.
+              // Reddedince hepsi 'denied' kalir (Google Ads consent-mode'da modellenmis/anonim calisir).
               window.gtag('consent', 'update', {
                 analytics_storage: v,
-                // keep ads denied by default unless you explicitly enable marketing later
-                ad_storage: 'denied',
-                ad_user_data: 'denied',
-                ad_personalization: 'denied'
+                ad_storage: v,
+                ad_user_data: v,
+                ad_personalization: v
               });
 
               // Notify GTM (or any listener)
@@ -139,6 +169,7 @@ export default function AnalyticsScripts() {
             }
             window.__pendingAnalyticsConsent = [];
           } catch (e) {}
+
         `}
       </Script>
 
@@ -156,6 +187,20 @@ export default function AnalyticsScripts() {
               j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
               f.parentNode.insertBefore(j,f);
             })(window,document,'script','dataLayer','${String(gtmId)}');
+
+            window.__analyticsDestinationReady = true;
+
+            // gtm.start kuyruga girdikten sonra erken e-ticaret olaylarini ekle.
+            try {
+              var eq = window.__pendingAnalyticsEvents || [];
+              try {
+                var durable = JSON.parse(window.sessionStorage.getItem('woody_pending_analytics_events') || '[]');
+                if (Array.isArray(durable)) eq = eq.concat(durable);
+                window.sessionStorage.removeItem('woody_pending_analytics_events');
+              } catch (storageError) {}
+              for (var j=0; j<eq.length; j++) window.gtag('event', eq[j][0], eq[j][1]);
+              window.__pendingAnalyticsEvents = [];
+            } catch (e) {}
           `}
         </Script>
       ) : (
@@ -178,11 +223,29 @@ export default function AnalyticsScripts() {
 
                   window.gtag('js', new Date());
 
-                  // send_page_view:false => SPA page_view GAViewPages will send
+                  // send_page_view:true => ilk sayfa görüntüleme gtag config ile her
+                  // yüklemede gönderilir (Consent Mode uyumlu: onaysız cookieless ping).
+                  // SPA route değişimleri GAViewPages ile gönderilir (ilk yüklemeyi atlar).
                   window.gtag('config', '${String(ga4Id)}', {
                     anonymize_ip: true,
-                    send_page_view: false
+                    send_page_view: true,
+                    ignore_referrer: ${ignorePaymentReturnReferrer ? 'true' : 'false'}
                   });
+                  ${hasAds ? `window.gtag('config', '${adsConversionId}');` : ''}
+                  window.__analyticsDestinationReady = true;
+
+                  // Destination config hazir olduktan sonra ilk render'da
+                  // bekletilen view_item vb. olaylari gonder.
+                  try {
+                    var eq = window.__pendingAnalyticsEvents || [];
+                    try {
+                      var durable = JSON.parse(window.sessionStorage.getItem('woody_pending_analytics_events') || '[]');
+                      if (Array.isArray(durable)) eq = eq.concat(durable);
+                      window.sessionStorage.removeItem('woody_pending_analytics_events');
+                    } catch (storageError) {}
+                    for (var j=0; j<eq.length; j++) window.gtag('event', eq[j][0], eq[j][1]);
+                    window.__pendingAnalyticsEvents = [];
+                  } catch (e) {}
                 `}
               </Script>
             </>

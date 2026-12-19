@@ -6,7 +6,8 @@
 import type { ReactNode } from 'react';
 
 import { AppSidebar } from '@/app/(main)/admin/_components/sidebar/app-sidebar';
-import { getAdminAppName, getAdminBrandSubtitle } from '@/lib/admin-brand';
+import { getAdminBrandSubtitle } from '@/lib/admin-brand';
+import { fetchBrandingConfig } from '@/server/fetch-branding';
 
 import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
@@ -20,8 +21,9 @@ import { ThemeSwitcher } from './_components/sidebar/theme-switcher';
 import AdminAuthGate from './_components/admin-auth-gate';
 import { AdminSettingsProvider } from './_components/admin-settings-provider';
 
-export default function Layout({ children }: Readonly<{ children: ReactNode }>) {
-  const headerTitle = getAdminAppName();
+export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
+  const branding = await fetchBrandingConfig();
+  const headerTitle = branding.app_name;
   const headerSub = getAdminBrandSubtitle();
   return (
     <AdminAuthGate>
@@ -84,7 +86,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
 
             <div className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 min-w-0 overflow-auto p-6 md:p-10 lg:p-12">
-                <div className="mx-auto max-w-screen-2xl">
+                <div className="admin-route-content mx-auto max-w-screen-2xl">
                   {children}
                 </div>
               </div>

@@ -17,6 +17,8 @@ declare global {
     gtag?: (...args: any[]) => void;
     fbq?: (...args: any[]) => void;
     __analyticsConsentGranted?: boolean;
+    __analyticsDestinationReady?: boolean;
+    __pendingAnalyticsEvents?: Array<[string, Record<string, unknown>]>;
   }
 }
 
@@ -47,17 +49,83 @@ export default function GAViewPages() {
   const hasAnyAnalytics = hasGtm || hasGa || hasFbPixel;
 
   const lastAbsUrlRef = useRef<string>('');
+  const firstRunRef = useRef<boolean>(true);
+
+  // Ana içerikteki iç link/CTA katkısını internal UTM eklemeden ölç.
+  // link_id hedefi, content_group ise tıklamanın çıktığı sayfa kümesini taşır.
+  useEffect(() => {
+    const onContentClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.('main a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || !url.pathname) return;
+      const currentPath = window.location.pathname;
+      const contentGroup = currentPath.includes('/blog/')
+        ? 'blog'
+        : currentPath.includes('/preschool')
+          ? 'preschool'
+          : currentPath.includes('/store')
+            ? 'store'
+            : 'site';
+      const payload = {
+        link_id: anchor.dataset.analyticsLinkId || `${contentGroup}:${url.pathname}`,
+        content_group: contentGroup,
+        link_url: url.pathname,
+        page_location: window.location.origin + currentPath,
+        link_text: (
+          anchor.getAttribute('aria-label')
+          || anchor.getAttribute('title')
+          || anchor.querySelector('h1,h2,h3,h4,h5,h6')?.textContent
+          || anchor.textContent
+          || ''
+        ).trim().replace(/\s+/g, ' ').slice(0, 120),
+      };
+      if (typeof window.gtag === 'function' && window.__analyticsDestinationReady) {
+        // Beacon delivery must not add a delay or replace Next.js navigation.
+        window.gtag('event', 'cta_click', { ...payload, transport_type: 'beacon' });
+      } else {
+        // Link hemen navigate ederse memory queue yeni document'ta kaybolur. Ayni-origin
+        // CTA'yi sessionStorage ile sonraki sayfaya tasiyip config sonrasinda tek kez flush et.
+        try {
+          const key = 'woody_pending_analytics_events';
+          const stored = JSON.parse(window.sessionStorage.getItem(key) || '[]');
+          const pending = Array.isArray(stored) ? stored.slice(-19) : [];
+          pending.push(['cta_click', payload]);
+          window.sessionStorage.setItem(key, JSON.stringify(pending));
+        } catch {}
+      }
+    };
+    document.addEventListener('click', onContentClick, { capture: true });
+    return () => document.removeEventListener('click', onContentClick, { capture: true });
+  }, []);
 
   useEffect(() => {
     if (!hasAnyAnalytics) return;
-    
+
+    // İlk sayfa görüntüleme platformların kendi init'i ile gönderilir
+    // (GA4: gtag config send_page_view:true; GTM: gtm.js; FB: fbq init).
+    // GAViewPages yalnızca sonraki SPA route değişimlerini raporlar → çift sayım olmaz.
+    if (firstRunRef.current) {
+      firstRunRef.current = false;
+      lastAbsUrlRef.current =
+        typeof window !== 'undefined'
+          ? window.location.origin + (pathname || '/')
+          : '';
+      return;
+    }
+
     // Simulate current URL
     const nextUrl = searchParams.toString() ? `${pathname}?${searchParams.toString()}` : pathname;
 
     const send = (url: string) => {
       try {
         if (typeof window === 'undefined') return;
-        if (window.__analyticsConsentGranted !== true) return;
+        // NOT: page_view'i onaya göre BURADA engellemiyoruz. Consent Mode v2
+        // (AnalyticsScripts'teki gtag consent default 'denied') zaten devrede:
+        // onay yokken gtag cookieless/modellenmiş ping gönderir (KVKK/GDPR uyumlu),
+        // onay verilince tam ölçüm yapar. Sert JS engeli Consent Mode'u bozuyordu
+        // (onaysız sayfalarda etiket hiç ateşlenmiyor → "Etiketli değil").
 
         const path = (url || '/').split(/[?#]/)[0] || '/';
         const abs = window.location.origin + path;

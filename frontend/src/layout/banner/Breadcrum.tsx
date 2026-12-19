@@ -5,9 +5,19 @@ import Link from 'next/link';
 import { useResolvedLocale, useUiSection } from '@/i18n';
 import { localizePath } from '@/integrations/shared';
 
-type Props = { title: string };
+type BannerVariant = 'default' | 'legal';
 
-const Banner: React.FC<Props> = ({ title }) => {
+type Props = {
+  title: string;
+  variant?: BannerVariant;
+};
+
+const BANNER_SPACING: Record<BannerVariant, string> = {
+  default: 'py-32 md:py-40',
+  legal: 'pt-20 pb-10 md:py-16',
+};
+
+const Banner: React.FC<Props> = ({ title, variant = 'default' }) => {
   const locale = useResolvedLocale();
   const { ui } = useUiSection('ui_banner', locale);
   const homeHref = localizePath(locale, '/');
@@ -15,7 +25,8 @@ const Banner: React.FC<Props> = ({ title }) => {
   return (
     <section
       data-header-overlay="true"
-      className="relative py-32 md:py-40 overflow-hidden bg-background"
+      data-banner-variant={variant}
+      className={`relative overflow-hidden bg-background ${BANNER_SPACING[variant]}`}
     >
       {/* Grain texture */}
       <div
@@ -43,7 +54,7 @@ const Banner: React.FC<Props> = ({ title }) => {
           </div>
 
           {/* Title — theme-aware (dark/light contrast) */}
-          <h1 className="font-serif text-[clamp(2.4rem,5vw,4rem)] font-light leading-[1.1] tracking-[-0.01em] text-foreground">
+          <h1 className="font-display text-[clamp(2.4rem,5vw,4rem)] font-bold leading-[1.1] tracking-[-0.01em] text-foreground">
             {title}
           </h1>
         </div>

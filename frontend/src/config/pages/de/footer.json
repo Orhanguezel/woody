@@ -1,0 +1,42 @@
+{
+  "brand": "{{appName}}",
+  "description": "Ein spielbasiertes und systematisches Lernmodell für die Englischausbildung im Vorschulalter.",
+  "columns": {
+    "corporate": {
+      "title": "Unternehmen",
+      "links": [
+        {
+          "label": "Preise & Pakete",
+          "href": "/store"
+        },
+        {
+          "label": "Kostenlose Demo anfragen",
+          "href": "/contact"
+        },
+        {
+          "label": "Häufig gestellte Fragen",
+          "href": "/sss"
+        },
+        {
+          "label": "Leitfaden Vorschul-Englisch",
+          "href": "/anaokulu-ingilizce-egitimi-kapsamli-rehber"
+        },
+        {
+          "label": "Blog",
+          "href": "/blog"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Kontakt"
+    },
+    "follow": {
+      "title": "Folgen Sie uns"
+    }
+  },
+  "career": {
+    "label": "{{appName}} Academy Karriere",
+    "cta": "Bewerbung als Lehrkraft"
+  },
+  "copyright": "© 2026 {{appName}}. Alle Rechte vorbehalten."
+}

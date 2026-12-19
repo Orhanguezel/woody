@@ -1,14 +1,20 @@
-const VERSION = 'pwa-v2';
+const VERSION = 'pwa-v5';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const PAGE = `${VERSION}-page`;
 const OFFLINE = '/offline.html';
-const SHELL_ASSETS = [OFFLINE, '/favicon.svg', '/favicon/apple-touch-icon.svg', '/favicon/icon-192.png', '/favicon/icon-512.png'];
+// Yalnizca var olan dosyalar. (Tek 404 install'u kirmasin diye asagida dayanikli yukleme yapilir.)
+const SHELL_ASSETS = [OFFLINE, '/favicon.svg'];
 const STATIC_RE = /\.(?:avif|webp|png|jpe?g|svg|gif|ico|woff2?|ttf|otf)$/i;
 const SKIP_RE = /\/api\/|\/site_settings|\/_next\//;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(SHELL_ASSETS)));
+  // Dayanikli: addAll yerine tek tek add + allSettled — bir asset 404 olsa bile install cokmesin.
+  event.waitUntil(
+    caches.open(SHELL).then((cache) =>
+      Promise.allSettled(SHELL_ASSETS.map((asset) => cache.add(asset))),
+    ),
+  );
   self.skipWaiting();
 });
 
@@ -36,14 +42,16 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin || SKIP_RE.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
+    // NETWORK-FIRST: deploy sonrasi eski sayfa kabugu (eski menu/chunk) sunulmasin.
+    // Cache yalnizca offline fallback olarak kullanilir.
     event.respondWith(
-      caches.open(PAGE).then(async (cache) => {
-        const cached = await cache.match(request);
-        const fresh = fetch(request)
-          .then((response) => put(PAGE, request, response))
-          .catch(() => cached || caches.match(OFFLINE));
-        return cached || fresh;
-      }),
+      fetch(request)
+        .then((response) => put(PAGE, request, response))
+        .catch(async () => {
+          const cache = await caches.open(PAGE);
+          const cached = await cache.match(request);
+          return cached || caches.match(OFFLINE);
+        }),
     );
     return;
   }

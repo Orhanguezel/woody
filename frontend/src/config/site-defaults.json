@@ -1,23 +1,61 @@
 {
   "rootLayout": {
-    "titleDefault": "{{appName}} — Dijital öğrenme ve içerik",
+    "titleDefault": "{{appName}} — Çocuklar için İngilizce ve dijital öğrenme",
     "titleTemplate": "%s | {{appName}}"
   },
   "brand": {
-    "appName": "Woody ve Arkadaşları",
-    "taglineTr": "Dijital öğrenme ve içerik",
-    "taglineEn": "Digital learning and content",
-    "themeColor": "#15803d",
-    "themeColorDark": "#052e16",
+    "appName": "Woody and Friends",
+    "taglineTr": "Çocuklar için İngilizce, hikaye ve dijital öğrenme deneyimi",
+    "taglineEn": "English, stories, and digital learning for children",
+    "themeColor": "#FF6A00",
+    "themeColorDark": "#0B1F3A",
     "wordMarkLine1": "{{appName}}",
     "wordMarkLine2": "",
     "shortName": "{{appName}}",
     "copyrightHolder": "{{appName}}",
-    "defaultLogoAlt": "Site logo"
+    "defaultLogoAlt": "Woody and Friends logo"
   },
   "site": {
-    "originFallback": "http://localhost:3077",
-    "apiBaseFallback": "http://127.0.0.1:8086/api/v1"
+    "originFallback": "https://woodyvearkadaslari.com",
+    "apiBaseFallback": "http://127.0.0.1:8101/api/v1"
+  },
+  "contact": {
+    "companyName": "Woody and Friends",
+    "legalName": "Mina Yayınevi",
+    "sellerName": "Ayşe Polat Karakuş",
+    "email": "minayayinevi@gmail.com",
+    "phones": [
+      "0324 358 03 73",
+      "0533 157 03 73"
+    ],
+    "whatsapp": "0533 157 03 73",
+    "address": {
+      "streetAddress": "Akkent Mah. 7. Cadde, Bilimkent Sitesi, Balım Apt. altı No: 7",
+      "addressLocality": "Yenişehir",
+      "addressRegion": "Mersin",
+      "postalCode": "33000",
+      "addressCountry": "TR"
+    },
+    "businessHours": []
+  },
+  "socials": {
+    "instagram": "https://www.instagram.com/woodyandfriends_official",
+    "youtube": "https://www.youtube.com/@woodyvearkadaslari",
+    "facebook": "https://www.facebook.com/woodyvearkadaslari"
+  },
+  "analytics": {
+    "ga4MeasurementId": "G-0D7LYLF51K",
+    "gtmContainerId": "",
+    "facebookPixelId": "",
+    "googleSiteVerification": "",
+    "bingSiteVerification": "",
+    "googleAdsConversionId": "AW-17456893817",
+    "googleAdsConversionLabels": {
+      "form": "7Pj-CPXUy8IcEPmejIRB",
+      "whatsapp": "-QLJCPjUy8IcEPmejIRB",
+      "phone": "iienCPvUy8IcEPmejIRB",
+      "purchase": ""
+    }
   },
   "i18n": {
     "defaultLocale": "tr"
@@ -25,9 +63,9 @@
   "seo": {
     "global": {
       "site_name": "{{appName}}",
-      "title_default": "{{appName}} — Dijital öğrenme ve içerik",
+      "title_default": "{{appName}} — Çocuklar için İngilizce ve dijital öğrenme",
       "title_template": "%s | {{appName}}",
-      "description": "{{appName}} ile eğitim içeriklerine, içeriklere ve güvenilir kaynaklara erişin.",
+      "description": "{{appName}} okul öncesi İngilizce, atölye, ev öğretmeni ve dijital içerik deneyimlerini sunar.",
       "open_graph": {
         "type": "website",
         "images": [
@@ -47,42 +85,58 @@
     },
     "siteMetaByLocale": {
       "tr": {
-        "title": "{{appName}} — Dijital öğrenme ve içerik platformu",
-        "description": "Konu bazlı içerikler, ilerleme takibi ve güvenilir kaynaklarla öğrenmeyi sürdürün.",
-        "keywords": "{{appName}}, eğitim, dijital öğrenme, içerik, online"
+        "title": "{{appName}} — Çocuklar için İngilizce ve dijital öğrenme",
+        "description": "Okul öncesi İngilizce, atölyeler, ev öğretmeni, akademi, kütüphane ve dijital içeriklerle çocuklar için öğrenme deneyimi.",
+        "keywords": "{{appName}}, okul öncesi İngilizce, çocuk İngilizce, dijital içerik, hikaye"
       },
       "en": {
-        "title": "{{appName}} — Digital learning and content",
-        "description": "Structured topics, progress tracking, and trusted educational content.",
-        "keywords": "{{appName}}, education, digital learning, online content"
+        "title": "{{appName}} — English and digital learning for children",
+        "description": "Preschool English, workshops, home tutoring, academy, library, and digital learning content for children.",
+        "keywords": "{{appName}}, preschool English, children English, digital content, story"
       },
       "de": {
-        "title": "{{appName}} — Digitales Lernen und Inhalte",
-        "description": "Themenbasierte Inhalte, Fortschritt und vertrauenswürdige Lernressourcen.",
-        "keywords": "{{appName}}, bildung, digitales lernen, online-inhalte"
+        "title": "{{appName}} — Englisch und digitales Lernen für Kinder",
+        "description": "Vorschulenglisch, Workshops, Nachhilfe, Akademie, Bibliothek und digitale Lerninhalte für Kinder.",
+        "keywords": "{{appName}}, vorschulenglisch, kinder englisch, digitale inhalte"
       }
     },
     "localeDescriptionFallback": {
-      "tr": "{{appName}} — Eğitim içerikleri ve güvenilir dijital öğrenme deneyimi.",
-      "en": "{{appName}} — Educational content and a trusted digital learning experience.",
-      "de": "{{appName}} — Bildungsinhalte und ein vertrauenswürdiges digitales Lernerlebnis."
+      "tr": "{{appName}} — Çocuklar için İngilizce ve güvenilir dijital öğrenme deneyimi.",
+      "en": "{{appName}} — English and trusted digital learning for children.",
+      "de": "{{appName}} — Englisch und vertrauenswürdiges digitales Lernen für Kinder."
     },
     "htmlMetaDescriptionByLocale": {
-      "tr": "{{appName}} — Dijital öğrenme, içerik ve kullanıcı odaklı deneyim.",
-      "en": "{{appName}} — Digital learning, content, and a user-focused experience.",
-      "de": "{{appName}} — Digitales Lernen, Inhalte und nutzerzentrierte Erfahrung."
+      "tr": "{{appName}} — Okul öncesi İngilizce, atölye ve dijital içerik deneyimi.",
+      "en": "{{appName}} — Preschool English, workshops, and digital content.",
+      "de": "{{appName}} — Vorschulenglisch, Workshops und digitale Inhalte."
     }
   },
   "jsonLd": {
     "organizationDescription": {
-      "tr": "Dijital öğrenme ve içerik platformu.",
-      "en": "Digital learning and content platform.",
-      "de": "Digitale Lern- und Inhaltsplattform."
+      "tr": "Çocuklar için İngilizce ve dijital öğrenme platformu.",
+      "en": "English and digital learning platform for children.",
+      "de": "Englisch- und digitale Lernplattform für Kinder."
     },
     "placeholderSameAs": []
   },
   "editorial": {
     "teamNameTemplate": "{{appName}} Editorial Team"
+  },
+  "author": {
+    "name": "Ayşe Polat Karakuş",
+    "jobTitle": "Kurucu & Okul Öncesi İngilizce Eğitim İçerik Geliştiricisi",
+    "url": "/about",
+    "image": "",
+    "sameAs": [],
+    "bioTr": "Ayşe Polat Karakuş, çocukların İngilizceyle erken yaşta doğal ve keyifli bir şekilde tanışması hedefiyle {{appName}} okul öncesi İngilizce eğitim setini geliştiren Mina Yayınevi'nin kurucusudur. Okul öncesi dönemde dil edinimi, hikâye temelli öğrenme ve dijital eğitim içerikleri üzerine çalışıyor; öğretmenler ve ebeveynler için yaşa uygun, oyunla öğreten materyaller tasarlıyor.",
+    "bioEn": "Ayşe Polat Karakuş is the founder of Mina Yayınevi, the publisher behind the {{appName}} preschool English learning system, dedicated to introducing children to English early, naturally and joyfully. She works on early-age language acquisition, story-based learning and digital educational content, designing age-appropriate, play-based materials for teachers and parents.",
+    "knowsAbout": [
+      "Okul öncesi İngilizce eğitimi",
+      "Erken yaşta dil edinimi",
+      "Hikâye temelli öğrenme",
+      "Dijital eğitim içerikleri",
+      "Çocuk yayıncılığı"
+    ]
   },
   "manifest": {
     "nameKey": "manifest.name",
@@ -90,7 +144,7 @@
     "descriptionKey": "manifest.description",
     "name": "{{appName}}",
     "shortName": "{{appName}}",
-    "description": "Dijital öğrenme ve içerik platformu.",
+    "description": "Çocuklar için İngilizce ve dijital öğrenme platformu.",
     "startLocalePath": "/tr"
   },
   "navigation": {
@@ -99,73 +153,146 @@
         "id": "fb-home",
         "url": "/",
         "label": {
-          "tr": "Ana Sayfa",
-          "en": "Home",
-          "de": "Startseite"
+          "tr": "HOME",
+          "en": "HOME",
+          "de": "HOME"
         }
       },
       {
-        "id": "fb-learn",
-        "url": "/explore",
+        "id": "fb-store",
+        "url": "/store",
         "label": {
-          "tr": "Keşfet",
-          "en": "Explore",
-          "de": "Entdecken"
+          "tr": "WOODY STORE",
+          "en": "WOODY STORE",
+          "de": "WOODY STORE"
+        }
+      },
+      {
+        "id": "fb-preschool",
+        "url": "/preschool",
+        "label": {
+          "tr": "OKUL",
+          "en": "SCHOOL",
+          "de": "SCHULE"
+        }
+      },
+      {
+        "id": "fb-workshop",
+        "url": "/workshop",
+        "label": {
+          "tr": "ATÖLYE",
+          "en": "WORKSHOP",
+          "de": "WORKSHOP"
+        }
+      },
+      {
+        "id": "fb-home-tutor",
+        "url": "/home-tutor",
+        "label": {
+          "tr": "EV & ÖZEL DERS",
+          "en": "HOME & PRIVATE LESSON",
+          "de": "ZUHAUSE & EINZELUNTERRICHT"
+        }
+      },
+      {
+        "id": "fb-academy",
+        "url": "/woody-academy",
+        "label": {
+          "tr": "WOODY ACADEMY",
+          "en": "WOODY ACADEMY",
+          "de": "WOODY ACADEMY"
         }
       },
       {
         "id": "fb-blog",
         "url": "/blog",
         "label": {
-          "tr": "Blog",
-          "en": "Blog",
-          "de": "Blog"
-        }
-      },
-      {
-        "id": "fb-karne",
-        "url": "/karne",
-        "label": {
-          "tr": "Karne",
-          "en": "Report card",
-          "de": "Zeugnis"
-        }
-      },
-      {
-        "id": "fb-about",
-        "url": "/about",
-        "label": {
-          "tr": "Hakkımızda",
-          "en": "About",
-          "de": "Über uns"
-        }
-      },
-      {
-        "id": "fb-contact",
-        "url": "/contact",
-        "label": {
-          "tr": "İletişim",
-          "en": "Contact",
-          "de": "Kontakt"
+          "tr": "BLOG",
+          "en": "BLOG",
+          "de": "BLOG"
         }
       }
     ],
     "footerFallbackSections": [
       {
-        "id": "fb-learn",
+        "id": "fb-programs",
         "title": {
-          "tr": "Öğren",
-          "en": "Learn",
-          "de": "Lernen"
+          "tr": "Programlar",
+          "en": "Programs",
+          "de": "Programme"
         },
         "items": [
           {
-            "id": "fb-explore",
-            "url": "/explore",
+            "id": "fb-preschool",
+            "url": "/preschool",
             "label": {
-              "tr": "Keşfet",
-              "en": "Explore",
-              "de": "Entdecken"
+              "tr": "Anaokulu",
+              "en": "Preschool",
+              "de": "Vorschule"
+            }
+          },
+          {
+            "id": "fb-workshop",
+            "url": "/workshop",
+            "label": {
+              "tr": "Atölye",
+              "en": "Workshop",
+              "de": "Workshop"
+            }
+          },
+          {
+            "id": "fb-home-tutor",
+            "url": "/home-tutor",
+            "label": {
+              "tr": "Ev Öğretmeni",
+              "en": "Home Tutor",
+              "de": "Hauslehrer"
+            }
+          },
+          {
+            "id": "fb-academy",
+            "url": "/woody-academy",
+            "label": {
+              "tr": "Woody Academy",
+              "en": "Woody Academy",
+              "de": "Woody Academy"
+            }
+          }
+        ]
+      },
+      {
+        "id": "fb-content",
+        "title": {
+          "tr": "İçerik",
+          "en": "Content",
+          "de": "Inhalt"
+        },
+        "items": [
+          {
+            "id": "fb-library",
+            "url": "/library",
+            "label": {
+              "tr": "Kütüphane",
+              "en": "Library",
+              "de": "Bibliothek"
+            }
+          },
+          {
+            "id": "fb-digital",
+            "url": "/digital-content",
+            "label": {
+              "tr": "Dijital İçerik",
+              "en": "Digital Content",
+              "de": "Digitale Inhalte"
+            }
+          },
+          {
+            "id": "fb-store",
+            "url": "/store",
+            "label": {
+              "tr": "Mağaza",
+              "en": "Store",
+              "de": "Shop"
             }
           },
           {
@@ -175,6 +302,34 @@
               "tr": "Blog",
               "en": "Blog",
               "de": "Blog"
+            }
+          }
+        ]
+      },
+      {
+        "id": "fb-company",
+        "title": {
+          "tr": "Kurumsal",
+          "en": "Company",
+          "de": "Unternehmen"
+        },
+        "items": [
+          {
+            "id": "fb-local",
+            "url": "/lokal/istanbul-anaokulu-ingilizce-egitimi",
+            "label": {
+              "tr": "İstanbul Anaokulu İngilizce",
+              "en": "Istanbul Preschool English",
+              "de": "Istanbul Vorschulenglisch"
+            }
+          },
+          {
+            "id": "fb-contact",
+            "url": "/contact",
+            "label": {
+              "tr": "İletişim",
+              "en": "Contact",
+              "de": "Kontakt"
             }
           },
           {
@@ -189,52 +344,6 @@
         ]
       },
       {
-        "id": "fb-company",
-        "title": {
-          "tr": "Şirket",
-          "en": "Company",
-          "de": "Unternehmen"
-        },
-        "items": [
-          {
-            "id": "fb-about",
-            "url": "/about",
-            "label": {
-              "tr": "Hakkımızda",
-              "en": "About",
-              "de": "Über uns"
-            }
-          },
-          {
-            "id": "fb-editorial",
-            "url": "/editorial-policy",
-            "label": {
-              "tr": "Editoryal Politika",
-              "en": "Editorial Policy",
-              "de": "Redaktionelle Richtlinie"
-            }
-          },
-          {
-            "id": "fb-karne",
-            "url": "/karne",
-            "label": {
-              "tr": "Karne",
-              "en": "Report card",
-              "de": "Zeugnis"
-            }
-          },
-          {
-            "id": "fb-contact",
-            "url": "/contact",
-            "label": {
-              "tr": "İletişim",
-              "en": "Contact",
-              "de": "Kontakt"
-            }
-          }
-        ]
-      },
-      {
         "id": "fb-legal",
         "title": {
           "tr": "Yasal",
@@ -243,12 +352,12 @@
         },
         "items": [
           {
-            "id": "fb-kvkk",
-            "url": "/kvkk",
+            "id": "fb-terms",
+            "url": "/kullanim-sartlari",
             "label": {
-              "tr": "KVKK",
-              "en": "Privacy (TR)",
-              "de": "Datenschutz (TR)"
+              "tr": "Kullanım Şartları",
+              "en": "Terms",
+              "de": "Nutzungsbedingungen"
             }
           },
           {
@@ -258,15 +367,6 @@
               "tr": "Gizlilik Politikası",
               "en": "Privacy Policy",
               "de": "Datenschutz"
-            }
-          },
-          {
-            "id": "fb-terms",
-            "url": "/kullanim-sartlari",
-            "label": {
-              "tr": "Kullanım Şartları",
-              "en": "Terms of Use",
-              "de": "Nutzungsbedingungen"
             }
           },
           {

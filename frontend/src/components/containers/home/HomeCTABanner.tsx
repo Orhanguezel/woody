@@ -13,10 +13,16 @@ type CtaBannerCopy = {
   secondary: string;
 };
 
-export default function HomeCTABanner({ locale: explicitLocale }: { locale?: string }) {
+export default function HomeCTABanner({
+  locale: explicitLocale,
+  copy: copyOverride,
+}: {
+  locale?: string;
+  copy?: CtaBannerCopy;
+}) {
   const locale = useLocaleShort(explicitLocale) || 'tr';
   const raw = homeCtaBanner as Record<string, CtaBannerCopy>;
-  const copy = raw[locale] || raw[locale.split('-')[0]] || raw.tr;
+  const copy = copyOverride || raw[locale] || raw[locale.split('-')[0]] || raw.tr;
 
   return (
     <section
@@ -38,10 +44,10 @@ export default function HomeCTABanner({ locale: explicitLocale }: { locale?: str
           {copy.desc}
         </p>
         <div className="flex gap-4 justify-center flex-wrap">
-          <Link href={localizePath(locale, '/consultants')} className="btn-premium">
+          <Link href={localizePath(locale, '/contact')} className="btn-premium">
             <span>{copy.cta}</span>
           </Link>
-          <Link href={localizePath(locale, '/how-it-works')} className="btn-outline-premium">
+          <Link href={localizePath(locale, '/faqs')} className="btn-outline-premium">
             {copy.secondary}
           </Link>
         </div>

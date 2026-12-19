@@ -8,6 +8,7 @@
 
 'use client';
 
+import BlogSalesNextStep from '@/components/woody/BlogSalesNextStep';
 import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,13 +26,13 @@ import { safeStr,toCdnSrc, stripPresentationAttrs, extractImgSrcListFromHtml} fr
 // i18n
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { localizePath } from '@/integrations/shared';
+import { FOCUS_RING } from '@/lib/a11y';
+import { wrapRichContentTables } from '@/lib/rich-content';
 
 // Lightbox
 import ImageLightboxModal, {
   type LightboxImage,
 } from '@/components/common/public/ImageLightboxModal';
-import ReviewForm from '@/components/common/public/ReviewForm';
-import ReviewList from '@/components/common/public/ReviewList';
 import ContactCtaCard from '@/components/common/public/ContactCtaCard';
 import SocialShare from '@/components/common/public/SocialShare';
 
@@ -111,7 +112,7 @@ export default function BlogDetails() {
         commentLabel: 'Yorumunuz',
         commentSubmit: 'Yorum gönder',
         contactCtaTitle: 'Sorunuz mu var?',
-        contactCtaDesc: 'Seanslar veya randevu ile ilgili sorularınız için bize ulaşabilirsiniz.',
+        contactCtaDesc: 'Sorularınız veya talepleriniz için bize ulaşabilirsiniz.',
         contactPhone: 'Telefon',
         contactWhatsapp: 'WhatsApp',
         contactForm: 'İletişim formu',
@@ -134,7 +135,7 @@ export default function BlogDetails() {
         commentSubmit: 'Kommentar senden',
         contactCtaTitle: 'Noch Fragen?',
         contactCtaDesc:
-          'Wenn Sie Fragen zur Sitzung oder zur Terminvereinbarung haben, kontaktieren Sie uns gern.',
+          'Wenn Sie Fragen haben, kontaktieren Sie uns gern.',
         contactPhone: 'Telefon',
         contactWhatsapp: 'WhatsApp',
         contactForm: 'Kontaktformular',
@@ -156,7 +157,7 @@ export default function BlogDetails() {
       commentSubmit: 'Post comment',
       contactCtaTitle: 'Have a question?',
       contactCtaDesc:
-        'If you have questions about a session or scheduling, feel free to contact us.',
+        'If you have any questions, feel free to contact us.',
       contactPhone: 'Phone',
       contactWhatsapp: 'WhatsApp',
       contactForm: 'Contact form',
@@ -238,7 +239,10 @@ export default function BlogDetails() {
     return '';
   }, [post]);
 
-  const contentHtml = useMemo(() => stripPresentationAttrs(rawHtml), [rawHtml]);
+  const contentHtml = useMemo(
+    () => wrapRichContentTables(stripPresentationAttrs(rawHtml)),
+    [rawHtml],
+  );
 
   // Gallery
   const galleryImages = useMemo(() => buildGalleryImages(post, title), [post, title]);
@@ -315,7 +319,7 @@ export default function BlogDetails() {
     return (
       <div className="py-20 text-center bg-bg-primary min-h-[50vh] flex flex-col items-center justify-center">
         <h3 className="text-xl font-bold text-text-primary mb-4">{t.notFound}</h3>
-        <Link href={blogListHref} className="text-brand-primary font-bold hover:underline">
+        <Link href={blogListHref} className={`rounded-sm font-bold text-brand-primary hover:underline ${FOCUS_RING}`}>
           {t.backToList}
         </Link>
       </div>
@@ -332,7 +336,7 @@ export default function BlogDetails() {
               <div className="sticky top-24 space-y-8">
                 {otherBlogs.length > 0 && (
                   <div className="bg-bg-secondary p-6 shadow-soft border border-border-light">
-                    <h3 className="text-xl font-light font-serif text-text-primary mb-6 border-b border-border-light pb-2">
+                    <h3 className="text-xl font-light font-display text-text-primary mb-6 border-b border-border-light pb-2">
                       {t.otherBlogsTitle}
                     </h3>
                     <ul className="space-y-4">
@@ -340,7 +344,7 @@ export default function BlogDetails() {
                         const href = localizePath(locale, `/blog/${b.slug}`);
                         return (
                           <li key={b.id}>
-                            <Link href={href} className="group block">
+                            <Link href={href} className={`group block rounded-sm ${FOCUS_RING}`}>
                               <h4 className="font-medium text-text-primary group-hover:text-brand-primary transition-colors leading-snug mb-1">
                                 {b.title}
                               </h4>
@@ -364,13 +368,13 @@ export default function BlogDetails() {
               <div className="mb-8">
                 <Link
                   href={blogListHref}
-                  className="inline-flex items-center text-text-muted hover:text-brand-primary transition-colors text-sm font-normal uppercase tracking-[0.15em] group mb-6"
+                  className={`group mb-6 inline-flex items-center rounded-sm text-sm font-normal uppercase tracking-[0.15em] text-text-muted transition-colors hover:text-brand-primary ${FOCUS_RING}`}
                 >
                   <span className="mr-2 group-hover:-translate-x-1 transition-transform">←</span>{' '}
                   {t.backToList}
                 </Link>
 
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-light text-text-primary leading-tight mb-6">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-light text-text-primary leading-tight mb-6">
                   {title}
                 </h1>
               </div>
@@ -406,9 +410,10 @@ export default function BlogDetails() {
                     onClick={toggleLike}
                     className={[
                       'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                      FOCUS_RING,
                       liked
-                        ? 'bg-brand-primary text-white border-brand-primary'
-                        : 'bg-bg-secondary text-text-primary border-border-light hover:bg-bg-card-hover',
+                        ? 'border-brand-primary bg-brand-primary text-white'
+                        : 'border-border-light bg-bg-secondary text-text-primary hover:bg-bg-card-hover',
                     ].join(' ')}
                     aria-pressed={liked}
                   >
@@ -418,7 +423,7 @@ export default function BlogDetails() {
 
                   <a
                     href="#comments"
-                    className="inline-flex items-center gap-2 rounded-full border border-border-light bg-bg-secondary px-4 py-2 text-sm font-semibold text-text-primary hover:bg-bg-card-hover transition-colors"
+                    className={`inline-flex items-center gap-2 rounded-full border border-border-light bg-bg-secondary px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-card-hover ${FOCUS_RING}`}
                   >
                     <span aria-hidden="true">💬</span>
                     <span>{t.commentsTitle}</span>
@@ -444,16 +449,19 @@ export default function BlogDetails() {
                         setActiveIdx(i);
                         setLightboxOpen(true);
                       }}
-                      className={`relative w-24 h-16 rounded-md overflow-hidden shrink-0 border-2 transition-all ${
+                      className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 transition-all ${FOCUS_RING} ${
                         i === activeIdx
                           ? 'border-brand-primary'
                           : 'border-transparent opacity-70 hover:opacity-100'
                       }`}
                       type="button"
+                      aria-label={`${t.galleryTitle} ${i + 1}`}
+                      aria-current={i === activeIdx ? 'true' : undefined}
                     >
                       <Image
                         src={(img.thumb || img.raw) as any}
-                        alt="thumb"
+                        alt=""
+                        aria-hidden
                         fill
                         className="object-cover"
                       />
@@ -464,7 +472,7 @@ export default function BlogDetails() {
 
               {/* Content */}
               <div className="bg-bg-secondary p-8 md:p-10 shadow-soft border border-border-light">
-                <div className="prose prose-lg prose-invert max-w-none prose-headings:font-serif prose-headings:font-light prose-headings:text-text-primary prose-a:text-brand-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[1.8] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[1.8] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/80">
+                <div className="blog-rich-content prose prose-lg prose-invert max-w-none prose-headings:font-display prose-headings:font-light prose-headings:text-text-primary prose-a:text-brand-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[1.8] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[1.8] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/80">
                   {contentHtml ? (
                     <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
                   ) : (
@@ -473,31 +481,11 @@ export default function BlogDetails() {
                 </div>
               </div>
 
+              <BlogSalesNextStep slug={slug} locale={locale} />
+
               {/* Comments */}
               <div id="comments" className="mt-12">
-                <ReviewList
-                  targetType="blog"
-                  targetId={post.id}
-                  locale={locale}
-                  variant="comments"
-                  titleOverride={t.commentsTitle}
-                />
-
-                <div className="mt-8">
-                  <ReviewForm
-                    targetType="blog"
-                    targetId={post.id}
-                    locale={locale}
-                    initialOpen={false}
-                    showToggle
-                    titleOverride={t.leaveComment}
-                    hideRating
-                    commentLabelOverride={t.commentLabel}
-                    submitTextOverride={t.commentSubmit}
-                  />
-                </div>
-
-                <div className="mt-10">
+                <div>
                   <ContactCtaCard
                     title={t.contactCtaTitle}
                     description={t.contactCtaDesc}

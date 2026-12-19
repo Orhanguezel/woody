@@ -1,0 +1,36 @@
+{
+  "eyebrow": "Acerca de {{appName}}",
+  "title": "Un sistema educativo que combina el inglés preescolar con juegos, cuentos y contenidos digitales.",
+  "lead": "{{appName}} es un modelo completo que hace que el aprendizaje del inglés preescolar sea planificado y sostenible para jardines de infantes, maestros y familias.",
+  "founderTitle": "Punto de partida",
+  "founderParagraphs": [
+    "{{appName}} tiene como objetivo que los niños no sólo escuchen inglés, sino que lo experimenten a través del juego, el movimiento, las canciones y los cuentos.",
+    "Brinda a las instituciones un flujo de docentes, materiales para estudiantes, contenido digital y proceso académico en un solo modelo."
+  ],
+  "methodologyTitle": "Enfoque de aprendizaje",
+  "methodologyParagraphs": [
+    "Los niveles Básico, Junior, Senior y PRO progresan con repeticiones, apoyo visual y actividades en el aula apropiadas para la edad.",
+    "Las series Preescolar, Mini School y Tutor en el hogar brindan flujos separados para diferentes escenarios institucionales y de uso."
+  ],
+  "experienceTitle": "Alcance",
+  "experienceParagraphs": [
+    "Los conjuntos físicos, la biblioteca digital, la cuenta escolar y el contenido de la academia respaldan el aprendizaje sostenible.",
+    "El objetivo es crear una experiencia de inglés que los profesores puedan aplicar, los niños puedan unirse y las instituciones puedan realizar un seguimiento."
+  ],
+  "differentiatorsTitle": "¿Por qué {{appName}}?",
+  "differentiators": [
+    {
+      "title": "Contenido apropiado para la edad",
+      "body": "Ofrece niveles estructurados en torno a la capacidad de atención y el ritmo de aprendizaje de niños de 3 a 6 años."
+    },
+    {
+      "title": "Un flujo que apoya a los docentes",
+      "body": "Los conjuntos de profesores y las actividades en el aula hacen que las lecciones sean más estándar y prácticas."
+    },
+    {
+      "title": "Continuidad digital",
+      "body": "Los libros, las canciones, los vídeos y los flujos de cuentas escolares llevan el aprendizaje más allá del aula."
+    }
+  ],
+  "authorBio": "El contenido de {{appName}} está preparado para brindarles a los niños una experiencia de inglés segura, alegre y práctica."
+}

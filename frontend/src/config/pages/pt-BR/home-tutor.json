@@ -1,0 +1,99 @@
+{
+  "title": "Tutor doméstico de {{appName}}",
+  "description": "Seja em casa ou na escola, comece a jornada de inglês do seu filho com confiança. Desfrute de uma experiência de aprendizagem divertida e eficaz com {{appName}}.",
+  "eyebrow": "SÉRIE PRÉ-ESCOLAR {{appName}}",
+  "hero": {
+    "eyebrow": "SÉRIE PRÉ-ESCOLAR {{appName}}",
+    "title": "Casa e Tutor",
+    "description": "Seja em casa ou na escola, comece a jornada de inglês do seu filho com confiança. Desfrute de uma experiência de aprendizagem divertida e eficaz com {{appName}}.",
+    "primaryCTA": "Solicite uma demonstração",
+    "primaryHref": "/contact",
+    "secondaryCTA": "Encontre o seu nível",
+    "secondaryHref": "/level-finder"
+  },
+  "sections": [
+    {
+      "eyebrow": "Níveis",
+      "title": "Descubra o conteúdo da série por meio de vídeos passo a passo",
+      "description": "A série Home & Tutor é adequada para uso individual por 1–2 pessoas. O conteúdo e os jogos são totalmente adaptados para o aprendizado individual. A série tem quatro níveis: Básico, Júnior, Sênior e PRO.",
+      "items": [
+        {
+          "badge": "BASIC",
+          "title": "Nível Básico",
+          "description": "Fornece um forte início de inglês com palavras básicas e frases simples."
+        },
+        {
+          "badge": "JUNIOR",
+          "title": "Nível Júnior",
+          "description": "Desenvolve a capacidade das crianças de construir frases e se expressar."
+        },
+        {
+          "badge": "SENIOR",
+          "title": "Nível Sênior",
+          "description": "Desenvolve a capacidade de usar e compreender o inglês com mais fluência."
+        },
+        {
+          "badge": "PRO",
+          "title": "Nível PRO",
+          "description": "Constrói uma base em leitura, escrita e inglês acadêmico."
+        }
+      ]
+    },
+    {
+      "eyebrow": "Explorar",
+      "title": "Dê uma olhada mais de perto no sistema",
+      "items": [
+        {
+          "title": "Sistema de avaliação de nível",
+          "description": "Determina com rapidez e precisão o nível {{appName}} mais adequado, avaliando a idade, o nível de inglês e o status de aprendizagem do aluno. Recomenda em qual nível o aluno deve começar com base em algumas perguntas curtas.",
+          "href": "/level-finder"
+        },
+        {
+          "title": "Biblioteca Digital {{appName}}",
+          "description": "Uma biblioteca digital onde você pode navegar pelos livros {{appName}}. Veja todos os conjuntos em detalhes e visualize o conteúdo para obter uma compreensão clara do sistema.",
+          "href": "/library"
+        },
+        {
+          "title": "Loja",
+          "description": "Uma área onde você pode verificar os preços atuais dos conjuntos {{appName}} e fazer pedidos online.",
+          "href": "/store"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Conjunto de Inglês para Tutor Inicial | Aulas domiciliares e particulares Educação pré-escolar de inglês",
+    "description": "{{appName}} Home Tutor: um conjunto de aprendizagem de inglês pré-escolar para aulas em casa ou particulares. Um currículo de 4 níveis (Básico/Júnior/Sênior/PRO) para uso de pais e filhos, conteúdo digital incluído.",
+    "keywords": "tutor doméstico de inglês, aula particular de inglês em casa, conjunto doméstico de inglês pré-escolar, tutor doméstico woody, aula particular de inglês para crianças"
+  },
+  "pageUi": {
+    "teacherSet": "Conjunto do Professor",
+    "studentSet": "Conjunto do Aluno",
+    "closeVideo": "Fechar vídeo",
+    "playHero": "Reproduzir vídeo do Tutor em Casa",
+    "videoCaptionBasic": "Vídeo de conteúdo da série Home Basic",
+    "videoCaptionJunior": "Vídeo de conteúdo da série Home Junior",
+    "videoCaptionSenior": "Vídeo de conteúdo da série Home Senior",
+    "videoWatch": "Assistir ao Vídeo",
+    "buyCta": "Comprar"
+  },
+  "media": {
+    "contentVideos": [
+      {
+        "level": "basic",
+        "src": "/media/woody/revize-2026-08/home-tutor-basic.mp4",
+        "poster": "/media/woody/revize-2026-08/home-tutor-basic-poster.jpg"
+      },
+      {
+        "level": "junior",
+        "src": "/media/woody/revize-2026-08/home-tutor-junior.mp4",
+        "poster": "/media/woody/revize-2026-08/home-tutor-junior-poster.jpg"
+      },
+      {
+        "level": "senior",
+        "src": "/media/woody/revize-2026-08/home-tutor-senior.mp4",
+        "poster": "/media/woody/revize-2026-08/home-tutor-senior-poster.jpg"
+      }
+    ]
+  }
+}

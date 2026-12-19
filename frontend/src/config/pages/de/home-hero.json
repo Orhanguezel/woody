@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Spielbasiertes Englisch",
+  "title": "{{appName}}",
+  "subtitle": "VORSCHULE · CAMBRIDGE-REISE",
+  "heroTitleLine1": "{{appName}}",
+  "heroTitleGradient": "Welt.",
+  "headline": "<em>Englisch durch Spielen</em>, Selbstvertrauen durch Geschichten und Kontinuität durch digitale Inhalte<br/>— <strong>ein komplettes Lernsystem für Vorschulkinder</strong>.",
+  "lead": "{{appName}} vereint physische Materialien, englischsprachige Charaktere, digitale Inhalte und den Cambridge-Ansatz in einem System.",
+  "tagline": "Ein nachverfolgbares Vorschul-Englischmodell für Schulen, Lehrer und Familien.",
+  "socialProof": "Vorschule, Mini School, Heimlehrer, digitale Bibliothek und Akademie sind unter einem Dach vereint.",
+  "metrics": [
+    {
+      "value": "3-6",
+      "label": "Altersspanne"
+    },
+    {
+      "value": "4",
+      "label": "Ebenen"
+    },
+    {
+      "value": "Cambridge",
+      "label": "Vorbereitungsansatz"
+    }
+  ],
+  "showcaseTopic": "Level-Reise",
+  "showcaseProgress": "Basic → Junior → Senior → PRO",
+  "showcaseQuestion": "Welche Serie passt zu Ihrer Institution?",
+  "showcaseOptionA": "A) Vorschule",
+  "showcaseOptionB": "B) Mini School",
+  "showcaseOptionC": "C) Heimlehrer",
+  "showcaseOptionD": "D) Akademie",
+  "showcaseXpLabel": "Lernen",
+  "showcaseXpValue": "Aktiv",
+  "showcaseStreak": "4",
+  "showcaseStreakSuffix": "Ebenen",
+  "showcaseStreakSub": "Basic, Junior, Senior, PRO",
+  "showcaseBadgeTitle": "Demo bereit",
+  "showcaseBadgeSub": "Für Institutionen",
+  "showcaseXpGain": "Start",
+  "primaryCTA": "Entdecken Sie die Vorschulserie",
+  "secondaryCTA": "Fordern Sie eine Demo an",
+  "scrollHint": "Scrollen Sie nach unten"
+}

@@ -6,13 +6,10 @@
 // =============================================================
 
 import {
-  BarChart,
   Bell,
   Bot,
-  Calendar,
-  Image as ImageIcon,
+  BookOpenText,
   Tag,
-  Clock,
   CreditCard,
   Database,
   FileSearch,
@@ -23,12 +20,13 @@ import {
   MessageCircle,
   MessageSquare,
   Package,
+  Layers,
   Receipt,
+  FileText,
+  School,
   Send,
   Settings,
   Trash2,
-  Star,
-  UserCheck,
   Users,
   Menu as MenuIcon,
   type LucideIcon,
@@ -77,18 +75,26 @@ export type AdminNavItemKey =
   | 'chat'
   | 'wallet'
   | 'orders'
+  | 'paytr_logs'
+  | 'quote_requests'
+  | 'contacts'
+  | 'products'
+  | 'series'
+  | 'levels'
+  | 'entitlements'
+  | 'blog'
+  | 'schools'
   | 'payment_settings'
   | 'announcements'
   | 'subscriptions'
   | 'subscription_plans'
   | 'cache'
   | 'llm_prompts'
-  | 'banners'
-  | 'campaigns'
   | 'navigation'
-  | 'home_layout';
+  | 'home_layout'
+  | 'docs';
 
-export type AdminNavGroupKey = 'general' | 'content' | 'marketing' | 'communication' | 'system';
+export type AdminNavGroupKey = 'general' | 'content' | 'communication' | 'system';
 
 export type AdminNavConfigItem = {
   key: AdminNavItemKey;
@@ -110,7 +116,15 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     items: [
       { key: 'dashboard', url: '/admin/dashboard', icon: LayoutDashboard },
       { key: 'users', url: '/admin/users', icon: Users },
+      { key: 'schools', url: '/admin/schools', icon: School },
+      { key: 'products', url: '/admin/products', icon: Package },
+      { key: 'series', url: '/admin/series', icon: Layers },
+      { key: 'levels', url: '/admin/levels', icon: Tag },
+      { key: 'entitlements', url: '/admin/entitlements', icon: CreditCard },
+      { key: 'blog', url: '/admin/blog', icon: BookOpenText },
       { key: 'orders', url: '/admin/orders', icon: Package },
+      { key: 'paytr_logs', url: '/admin/paytr-logs', icon: CreditCard },
+      { key: 'quote_requests', url: '/admin/quote-requests', icon: FileText },
       { key: 'subscriptions', url: '/admin/subscriptions', icon: CreditCard },
       { key: 'subscription_plans', url: '/admin/subscription-plans', icon: Receipt },
     ],
@@ -119,6 +133,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     id: 2,
     key: 'communication',
     items: [
+      { key: 'contacts', url: '/admin/contacts', icon: Mail },
       { key: 'reviews', url: '/admin/reviews', icon: MessageSquare },
       { key: 'support', url: '/admin/support', icon: MessageCircle },
       { key: 'announcements', url: '/admin/announcements', icon: Megaphone },
@@ -128,28 +143,21 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     ],
   },
   {
-    id: 3,
-    key: 'marketing',
-    items: [
-      { key: 'banners', url: '/admin/banners', icon: ImageIcon },
-      { key: 'campaigns', url: '/admin/campaigns', icon: Tag },
-    ],
-  },
-  {
     id: 4,
     key: 'system',
     items: [
       { key: 'site_settings', url: '/admin/site-settings', icon: Settings },
+      { key: 'payment_settings', url: '/admin/payment-settings', icon: CreditCard },
       { key: 'navigation', url: '/admin/navigation', icon: MenuIcon },
       { key: 'home_layout', url: '/admin/home-layout', icon: LayoutDashboard },
       { key: 'cache', url: '/admin/cache', icon: Trash2 },
       { key: 'wallet', url: '/admin/wallet', icon: Receipt },
-      { key: 'payment_settings', url: '/admin/payment-settings', icon: CreditCard },
       { key: 'mail', url: '/admin/mail', icon: Send },
       { key: 'storage', url: '/admin/storage', icon: HardDrive },
       { key: 'db', url: '/admin/db', icon: Database },
       { key: 'audit', url: '/admin/audit', icon: FileSearch },
       { key: 'llm_prompts', url: '/admin/llm-prompts', icon: Bot },
+      { key: 'docs', url: '/admin/docs', icon: BookOpenText },
     ],
   },
 ];
@@ -174,6 +182,15 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   support: 'Destek',
   chat: 'Chat & AI',
   orders: 'Siparişler',
+  paytr_logs: 'PayTR Kayıtları',
+  quote_requests: 'Teklif Talepleri',
+  contacts: 'İletişim Mesajları',
+  products: 'Ürünler',
+  series: 'Seriler',
+  levels: 'Seviyeler',
+  entitlements: 'Erişim Hakları',
+  blog: 'Blog',
+  schools: 'Okullar',
   wallet: 'Cüzdan',
   payment_settings: 'Ödeme Ayarları',
   announcements: 'Duyurular',
@@ -181,11 +198,29 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   subscription_plans: 'Abonelik Planları',
   cache: 'Cache Yönetimi',
   llm_prompts: 'AI Promptları',
-  banners: 'Banner Yönetimi',
-  campaigns: 'Kampanyalar',
   navigation: 'Menü & Footer',
   home_layout: 'Anasayfa Düzeni',
+  docs: 'Dokümantasyon',
 };
+
+// woody backend'inde KARSILIGI OLMAYAN admin ozellikleri — menude gizlenir
+// (ilgili endpoint'ler 404 + RTK retry dongusu uretiyordu). Backend modulu eklenince
+// buradan cikarilir. Backend'i olan/stub'lanan tum diger anahtarlar gorunur kalir
+// (dashboard, users, schools, products, blog, orders, subscriptions, subscription_plans,
+//  support, notifications, site_settings, navigation, home_layout, storage).
+const HIDDEN_NAV_KEYS = new Set<AdminNavItemKey>([
+  'reviews',
+  'announcements',
+  'email_templates',
+  'chat',
+  'wallet',
+  'mail',
+  'db',
+  'audit',
+  'llm_prompts',
+  // NOT: 'payment_settings' bir zamanlar burada gizliydi (Iyzipay-only donemi, ayrı sayfa
+  // gereksiz sayilmisti). 2026-08-31'de PayTR magaza ayarlari ekrani oldu — gorunur olmali.
+]);
 
 export function buildAdminSidebarItems(
   copy?: Partial<AdminNavCopy> | null,
@@ -194,11 +229,14 @@ export function buildAdminSidebarItems(
   const labels = copy?.labels ?? ({} as AdminNavCopy['labels']);
   const items = copy?.items ?? ({} as AdminNavCopy['items']);
 
-  return adminNavConfig.map((group) => {
+  return adminNavConfig
+    .map((group) => ({ ...group, items: group.items.filter((it) => !HIDDEN_NAV_KEYS.has(it.key)) }))
+    .filter((group) => group.items.length > 0)
+    .map((group) => {
     // 1. Try copy.labels[group.key]
     // 2. Try t(`admin.sidebar.groups.${group.key}`)
     // 3. Fallback to empty (or key)
-    const tGroup = t ? t(`admin.sidebar.groups.${group.key}` as any) : '';
+    const tGroup = t ? t(`admin.sidebar.groups.${group.key}`) : '';
     const label =
       labels[group.key] || (tGroup && !tGroup.includes('admin.sidebar') ? tGroup : '') || '';
 
@@ -210,7 +248,7 @@ export function buildAdminSidebarItems(
         // 2. Try t(`admin.dashboard.items.${item.key}`)
         // 3. Fallback to FALLBACK_TITLES
         // 4. Fallback to key
-        const tItem = t ? t(`admin.dashboard.items.${item.key}` as any) : '';
+        const tItem = t ? t(`admin.dashboard.items.${item.key}`) : '';
         const title =
           items[item.key] ||
           (tItem && !tItem.includes('admin.dashboard') ? tItem : '') ||

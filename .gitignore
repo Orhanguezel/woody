@@ -155,9 +155,34 @@ _referans/
 # lokalde bulunur ama woody reposunda tracklenmez. Kurulum: bu repoyu packages/ olarak klonla.
 packages/
 
+# Referans medya (video/ses/görsel) — 1.2GB, GitHub 100MB dosya limitini aşar.
+# Git'te DEĞİL; VPS'e deploy/deploy.sh rsync'i ile gider (dosya sisteminden). storage_assets seed URL'leri map'li.
+frontend/public/media/
+
 # Deploy sirlari — VPS credentials, SSH bilgileri (asla commit edilmez)
 .secrets/
 
 # Backend yuklemeleri — runtime icerigi, repoya girmez (.gitkeep haric)
 backend/uploads/*
 !backend/uploads/.gitkeep
+docs/
+
+# Claude Code lokal ayar
+.claude/
+
+# Worktree paylasim symlinkleri (kok)
+/node_modules
+/packages
+/docs
+/reports
+
+# GZL private project manifest
+project.portfolio.private.json
+
+# musteri kaynak materyali (ham video/gorsel — repoya girmez)
+/website/
+/mini school.mp4/
+/ev serisi tanıtım video/
+
+# Local browser audit artifacts
+.playwright-cli/

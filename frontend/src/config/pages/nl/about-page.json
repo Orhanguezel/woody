@@ -1,0 +1,36 @@
+{
+  "eyebrow": "Over {{appName}}",
+  "title": "Een onderwijssysteem dat voorschools Engels combineert met spel, verhalen en digitale inhoud.",
+  "lead": "{{appName}} is een compleet model dat het leren van Engels in de kleuterklas gepland en duurzaam maakt voor kleuterscholen, leraren en gezinnen.",
+  "founderTitle": "Uitgangspunt",
+  "founderParagraphs": [
+    "{{appName}} streeft ernaar dat kinderen niet alleen Engels horen, maar het ook ervaren door middel van spel, beweging, liedjes en verhalen.",
+    "Het geeft instellingen een lerarenstroom, studentenmateriaal, digitale inhoud en academieproces in één model."
+  ],
+  "methodologyTitle": "Leren aanpak",
+  "methodologyParagraphs": [
+    "Basis-, Junior-, Senior- en PRO-niveaus vorderen met voor de leeftijd geschikte herhaling, visuele ondersteuning en klassikale activiteiten.",
+    "De Preschool-, Mini School- en Home Tutor-series bieden afzonderlijke stromen voor verschillende institutionele en gebruiksscenario's."
+  ],
+  "experienceTitle": "Domein",
+  "experienceParagraphs": [
+    "Fysieke sets, de digitale bibliotheek, het schoolaccount en de inhoud van de academie ondersteunen duurzaam leren.",
+    "Het doel is om een ​​Engelse ervaring op te bouwen die leraren kunnen toepassen, kinderen kunnen meedoen en instellingen kunnen volgen."
+  ],
+  "differentiatorsTitle": "Waarom {{appName}}?",
+  "differentiators": [
+    {
+      "title": "Voor de leeftijd geschikte inhoud",
+      "body": "Het biedt niveaus die zijn gestructureerd rond de aandachtsspanne en het leerritme van kinderen van 3 tot 6 jaar."
+    },
+    {
+      "title": "Een stroom die leraren ondersteunt",
+      "body": "Lerarensets en klassikale activiteiten maken de lessen standaarder en praktischer."
+    },
+    {
+      "title": "Digitale continuïteit",
+      "body": "Boeken, liedjes, video's en schoolaccountstromen zorgen ervoor dat leren ook buiten het klaslokaal plaatsvindt."
+    }
+  ],
+  "authorBio": "De inhoud van {{appName}} is samengesteld om kinderen een veilige, vrolijke en praktische Engelse ervaring te bieden."
+}

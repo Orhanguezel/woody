@@ -532,8 +532,7 @@ export default function Layout({
         url: cleanString(effectiveBrand.website) || base,
         logo: siteLogoUrl || undefined,
         sameAs: sameAs.length ? sameAs : placeholderSameAs,
-        description: getOrgJsonLdDescription(String(locale)),
-        priceRange: '₺149-₺3500',
+        description: getOrgJsonLdDescription(String(locale)),
         areaServed: 'TR',
       }),
       website({
@@ -541,7 +540,7 @@ export default function Layout({
         name: effectiveBrand.name || getPublicAppName(),
         url: base,
         publisherId: orgId,
-        searchUrlTemplate: `${base}/tr/consultants?q={q}`,
+        searchUrlTemplate: `${base}/tr/blog?q={q}`,
       }),
     ]);
   }, [effectiveBrand.name, effectiveBrand.website, effectiveBrand.socials, siteLogoUrl, locale]);

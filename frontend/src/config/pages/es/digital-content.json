@@ -1,0 +1,334 @@
+{
+  "title": "{{appName}} Mundo Digital",
+  "description": "Bienvenido a {{appName}} Digital World: contenido de Storyland, Movieland, Musicland y Biblioteca por nivel.",
+  "eyebrow": "CONTENIDO DIGITAL",
+  "hero": {
+    "eyebrow": "CONTENIDO DIGITAL",
+    "title": "Bienvenido al mundo digital {{appName}}",
+    "description": "Elija su nivel y luego explore las secciones Storyland, Movieland, Musicland y Biblioteca."
+  },
+  "sections": [
+    {
+      "eyebrow": "Nivel 1",
+      "title": "BASIC",
+      "items": [
+        {
+          "title": "tierra de cuentos",
+          "description": "16 historias en vídeo interactivas",
+          "href": "/digital-content/basic/storyland"
+        },
+        {
+          "title": "Tierra de cine",
+          "description": "8 vídeos",
+          "href": "/digital-content/basic/movieland"
+        },
+        {
+          "title": "Tierra de la música",
+          "description": "8 canciones",
+          "href": "/digital-content/basic/musicland"
+        },
+        {
+          "title": "Biblioteca",
+          "description": "Contenido del libro próximamente",
+          "href": "/digital-content/basic/library"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Nivel 2",
+      "title": "JUNIOR",
+      "items": [
+        {
+          "title": "tierra de cuentos",
+          "description": "16 historias en vídeo interactivas",
+          "href": "/digital-content/junior/storyland"
+        },
+        {
+          "title": "Tierra de cine",
+          "description": "8 vídeos",
+          "href": "/digital-content/junior/movieland"
+        },
+        {
+          "title": "Tierra de la música",
+          "description": "8 canciones",
+          "href": "/digital-content/junior/musicland"
+        },
+        {
+          "title": "Biblioteca",
+          "description": "Contenido del libro próximamente",
+          "href": "/digital-content/junior/library"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Nivel 3",
+      "title": "SENIOR",
+      "items": [
+        {
+          "title": "tierra de cuentos",
+          "description": "16 historias en vídeo interactivas",
+          "href": "/digital-content/senior/storyland"
+        },
+        {
+          "title": "Tierra de cine",
+          "description": "8 vídeos",
+          "href": "/digital-content/senior/movieland"
+        },
+        {
+          "title": "Tierra de la música",
+          "description": "8 canciones",
+          "href": "/digital-content/senior/musicland"
+        },
+        {
+          "title": "Biblioteca",
+          "description": "Contenido del libro próximamente",
+          "href": "/digital-content/senior/library"
+        }
+      ]
+    }
+  ],
+  "footnote": "Esta es una aplicación digital de Editorial Mina. Reservados todos los derechos.",
+  "seo": {
+    "title": "Biblioteca digital | {{appName}}",
+    "description": "Mundo de contenido digital {{appName}}: secciones Storyland, Movieland, Musicland y Library para los niveles Básico, Junior y Senior.",
+    "keywords": "woody digital, contenido digital, storyland, movieland, musicland, video en inglés para niños"
+  },
+  "levelLabels": {
+    "basic": {
+      "title": "BASIC",
+      "subtitle": "Nivel 1",
+      "detailTitle": "BASIC Nivel 1"
+    },
+    "junior": {
+      "title": "JUNIOR",
+      "subtitle": "Nivel 2",
+      "detailTitle": "JUNIOR Nivel 2"
+    },
+    "senior": {
+      "title": "SENIOR",
+      "subtitle": "Nivel 3",
+      "detailTitle": "SENIOR Nivel 3"
+    }
+  },
+  "sectionLabels": {
+    "storyland": {
+      "title": "Storyland",
+      "description": "16 historias de video interactivas"
+    },
+    "movieland": {
+      "title": "Movieland",
+      "description": "8 videos"
+    },
+    "musicland": {
+      "title": "Musicland",
+      "description": "8 canciones"
+    },
+    "library": {
+      "title": "Biblioteca",
+      "description": "El contenido del libro se abrirá con la membresía"
+    }
+  },
+  "library": {
+    "badge": "Pronto",
+    "title": "La biblioteca estará disponible pronto",
+    "description": "El contenido de la biblioteca se abrirá con el sistema de membresía. Por ahora, las portadas se muestran como vistas previas en gris.",
+    "modalTitle": "Se requiere membresía para la Biblioteca",
+    "modalDescription": "Esta área se desbloqueará cuando se active el sistema de membresía. Crea una cuenta o inicia sesión para estar listo.",
+    "registerCta": "Registrarse",
+    "loginCta": "Iniciar sesión"
+  },
+  "ui": {
+    "hubTitle": "Contenido digital",
+    "publicBadge": "Público",
+    "close": "Cerrar",
+    "back": "Volver al contenido digital",
+    "nowPlaying": "Reproduciendo ahora",
+    "stop": "Detener",
+    "protectedTitle": "Contenido protegido",
+    "protectedDescription": "Introduce tu contraseña de 4 dígitos para ver este contenido.",
+    "passwordLabel": "Contraseña de cuatro dígitos",
+    "enter": "Entrar",
+    "passwordHelp": "Introduce tu contraseña una vez; no se volverá a solicitar durante esta sesión.",
+    "passwordError": "Contraseña no válida. Por favor, inténtalo de nuevo.",
+    "videoMissing": "El enlace del video aún no se ha añadido."
+  },
+  "musicland": {
+    "tracks": {
+      "basic": [
+        {
+          "id": 1,
+          "title": "Tema 1 – Saludos y comunicación en el aula",
+          "topic": "Saludos y comunicación en el aula",
+          "audioUrl": "/media/woody/reference/iccoy0mm_theme%201%20.mp3",
+          "thumbnail": "/media/woody/reference/pxj6okjj_1.png"
+        },
+        {
+          "id": 2,
+          "title": "Tema 2 – Vida y objetos del aula",
+          "topic": "Vida y objetos del aula",
+          "audioUrl": "/media/woody/reference/y3dz0w3v_theme%202.mp3",
+          "thumbnail": "/media/woody/reference/3r3f6uwx_2.png"
+        },
+        {
+          "id": 3,
+          "title": "Tema 3 – Números y colores",
+          "topic": "Números y colores",
+          "audioUrl": "/media/woody/reference/lfgctcef_theme%203%20.mp3",
+          "thumbnail": "/media/woody/reference/fvlxvwww_3.png"
+        },
+        {
+          "id": 4,
+          "title": "Tema 4 – Animales",
+          "topic": "Animales",
+          "audioUrl": "/media/woody/reference/6pfdm5c0_theme%204%20.mp3",
+          "thumbnail": "/media/woody/reference/5ukkudwy_4.png"
+        },
+        {
+          "id": 5,
+          "title": "Tema 5 – Verduras y frutas",
+          "topic": "Verduras y frutas",
+          "audioUrl": "/media/woody/reference/w4djc170_Theme%205.mp3",
+          "thumbnail": "/media/woody/reference/9bh5jjnf_5.png"
+        },
+        {
+          "id": 6,
+          "title": "Tema 6 – Las partes de mi cuerpo y los 5 sentidos",
+          "topic": "Las partes de mi cuerpo y los 5 sentidos",
+          "audioUrl": "/media/woody/reference/g2sj2m65_theme%206.mp3",
+          "thumbnail": "/media/woody/reference/9vonr43z_6.png"
+        },
+        {
+          "id": 7,
+          "title": "Tema 7 – Ropa",
+          "topic": "Ropa",
+          "audioUrl": "/media/woody/reference/2sncgdds_theme%207.mp3",
+          "thumbnail": "/media/woody/reference/73lilv7l_7.png"
+        },
+        {
+          "id": 8,
+          "title": "Tema 8 – Vehículos",
+          "topic": "Vehículos",
+          "audioUrl": "/media/woody/reference/726lj4d9_theme%208.mp3",
+          "thumbnail": "/media/woody/reference/8ontm0a3_8.png"
+        }
+      ],
+      "junior": [
+        {
+          "id": 1,
+          "title": "Tema 1",
+          "topic": "Tema 1",
+          "audioUrl": "/media/woody/reference/r6xwf4fx_Theme%201.mp3",
+          "thumbnail": "/media/woody/reference/rn4hl66d_1.png"
+        },
+        {
+          "id": 2,
+          "title": "Tema 2",
+          "topic": "Tema 2",
+          "audioUrl": "/media/woody/reference/ypzzvi5i_theme%202.mp3",
+          "thumbnail": "/media/woody/reference/68recr7x_2.png"
+        },
+        {
+          "id": 3,
+          "title": "Tema 3",
+          "topic": "Tema 3",
+          "audioUrl": "/media/woody/reference/07v23187_theme%203%20.mp3",
+          "thumbnail": "/media/woody/reference/ex1xgfa1_3.png"
+        },
+        {
+          "id": 4,
+          "title": "Tema 4",
+          "topic": "Tema 4",
+          "audioUrl": "/media/woody/reference/kbi01h0d_theme%204%20.mp3",
+          "thumbnail": "/media/woody/reference/0skbimng_4.png"
+        },
+        {
+          "id": 5,
+          "title": "Tema 5",
+          "topic": "Tema 5",
+          "audioUrl": "/media/woody/reference/fqeyspb4_theme%205.mp3",
+          "thumbnail": "/media/woody/reference/uj8it9vz_5.png"
+        },
+        {
+          "id": 6,
+          "title": "Tema 6",
+          "topic": "Tema 6",
+          "audioUrl": "/media/woody/reference/c2eihyip_theme%206.mp3",
+          "thumbnail": "/media/woody/reference/22qudlvp_11.png"
+        },
+        {
+          "id": 7,
+          "title": "Tema 7",
+          "topic": "Tema 7",
+          "audioUrl": "/media/woody/reference/ttak76ty_theme%207.mp3",
+          "thumbnail": "/media/woody/reference/xvg3m6sd_13.png"
+        },
+        {
+          "id": 8,
+          "title": "Tema 8",
+          "topic": "Tema 8",
+          "audioUrl": "/media/woody/reference/hj56hh9t_theme%208%20.mp3",
+          "thumbnail": "/media/woody/reference/cnuuucdz_15.png"
+        }
+      ],
+      "senior": [
+        {
+          "id": 1,
+          "title": "Tema 1",
+          "topic": "Tema 1",
+          "audioUrl": "/media/woody/reference/9uqnvd3a_theme%201.mp3",
+          "thumbnail": "/media/woody/reference/ejpqg9mg_I%CC%87lk%20sayfa%20theme%201_Sayfa_1.jpg"
+        },
+        {
+          "id": 2,
+          "title": "Tema 2",
+          "topic": "Tema 2",
+          "audioUrl": "/media/woody/reference/ymbcni8l_theme%202%20.mp3",
+          "thumbnail": "/media/woody/reference/pxbe6piu_I%CC%87lk%20sayfa%20theme%201_Sayfa_2.jpg"
+        },
+        {
+          "id": 3,
+          "title": "Tema 3",
+          "topic": "Tema 3",
+          "audioUrl": "/media/woody/reference/k7dc3mmg_theme%203.mp3",
+          "thumbnail": "/media/woody/reference/uoftphsc_I%CC%87lk%20sayfa%20theme%201_Sayfa_3.jpg"
+        },
+        {
+          "id": 4,
+          "title": "Tema 4",
+          "topic": "Tema 4",
+          "audioUrl": "/media/woody/reference/87azrhhk_theme%204.mp3",
+          "thumbnail": "/media/woody/reference/kbd06i5m_I%CC%87lk%20sayfa%20theme%201_Sayfa_4.jpg"
+        },
+        {
+          "id": 5,
+          "title": "Tema 5",
+          "topic": "Tema 5",
+          "audioUrl": "/media/woody/reference/tuf69tq4_theme%205%20.mp3",
+          "thumbnail": "/media/woody/reference/bbn6tpbx_I%CC%87lk%20sayfa%20theme%201_Sayfa_5.jpg"
+        },
+        {
+          "id": 6,
+          "title": "Tema 6",
+          "topic": "Tema 6",
+          "audioUrl": "/media/woody/reference/u633wm8u_THEME%206.mp3",
+          "thumbnail": "/media/woody/reference/wh47lcep_I%CC%87lk%20sayfa%20theme%201_Sayfa_6.jpg"
+        },
+        {
+          "id": 7,
+          "title": "Tema 7",
+          "topic": "Tema 7",
+          "audioUrl": "/media/woody/reference/8620pn8i_THEME%207.mp3",
+          "thumbnail": "/media/woody/reference/w6y5frsb_I%CC%87lk%20sayfa%20theme%201_Sayfa_7.jpg"
+        },
+        {
+          "id": 8,
+          "title": "Tema 8",
+          "topic": "Tema 8",
+          "audioUrl": "/media/woody/reference/y64ptt3d_theme%208%20.mp3",
+          "thumbnail": "/media/woody/reference/ymtca4bt_I%CC%87lk%20sayfa%20theme%201_Sayfa_8.jpg"
+        }
+      ]
+    },
+    "intro": "Musicland es el espacio de Woody and Friends con canciones en inglés para niños: una canción original para cada tema, desde saludos y números hasta animales y ropa."
+  }
+}

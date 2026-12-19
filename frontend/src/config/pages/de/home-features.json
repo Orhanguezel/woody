@@ -1,0 +1,48 @@
+{
+  "eyebrow": "Warum {{appName}}?",
+  "title": "Es macht Englisch im Vorschulalter <em>strukturiert</em> und praktisch.",
+  "features": [
+    {
+      "num": "I",
+      "title": "Spielbasierter <em>Lektionsablauf</em>",
+      "body": "Geschichten, Lieder, Bewegungen und Wiederholungen helfen Kindern, Englisch im Unterricht auf natürliche Weise zu verwenden.",
+      "meta": [
+        "Geschichten",
+        "Lieder",
+        "Spielen"
+      ],
+      "settingKey": "ui_feature_structure_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Unterrichtsablauf",
+      "imageAlt": "Spielerischer Englischunterricht"
+    },
+    {
+      "num": "II",
+      "title": "Materialset, das Lehrer <em>unterstützt</em>",
+      "body": "Lehrer- und Schülersätze schaffen eine Standardanwendungssprache innerhalb der Institution.",
+      "meta": [
+        "Lehrer",
+        "Schüler",
+        "Satz"
+      ],
+      "settingKey": "ui_feature_content_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Material",
+      "imageAlt": "Materialien für Lehrer und Schüler"
+    },
+    {
+      "num": "III",
+      "title": "Kontinuität durch <em>digitale Inhalte</em>",
+      "body": "Bücher, Lieder, Videos und Schulkontoabläufe tragen zum Lernen über das Klassenzimmer hinaus bei.",
+      "meta": [
+        "Bibliothek",
+        "Schulkonto",
+        "Nachverfolgen"
+      ],
+      "settingKey": "ui_feature_pages_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Digital",
+      "imageAlt": "Digitale Lerninhalte"
+    }
+  ]
+}

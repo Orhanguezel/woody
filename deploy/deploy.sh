@@ -60,23 +60,39 @@ has() { for t in "${TARGETS[@]}"; do [[ "$t" == "$1" ]] && return 0; done; retur
 echo "Proje: $SLUG → $SSH_TARGET:$DEPLOY_PATH  (hedefler: ${TARGETS[*]})"
 
 # ─── 1. Repo → VPS rsync ─────────────────────────────────────────────────────────
+# --delete sunucuda yerelde olmayan her şeyi siler. Sunucuda üretilen yedekler (/backups)
+# ve yerel araç çıktıları (/output, /.playwright-cli) hariç tutulur: 2026-09-26'da bir
+# deploy, sunucudaki .next geri dönüş yedeklerini sildi.
 say "Repo senkronizasyonu (rsync → $DEPLOY_PATH)"
 remote "mkdir -p '$DEPLOY_PATH'"
 rsync -avz --delete \
   --exclude='.git/' \
   --exclude='node_modules/' \
+  --exclude='/node_modules' \
+  --exclude='/packages' \
+  --exclude='/docs' \
+  --exclude='/backups' \
+  --exclude='/output' \
+  --exclude='/.playwright-cli' \
   --exclude='.next/' \
+  --exclude='.next.previous/' \
+  --exclude='.build-*/' \
   --exclude='dist/' \
   --exclude='.env' \
   --exclude='.env.local' \
   --exclude='.secrets/' \
   --exclude='backend/uploads/' \
+  --exclude='frontend/public/media/' \
   --exclude='_referans/' \
   --exclude='*.log' \
   --exclude='*.tsbuildinfo' \
   --exclude='.DS_Store' \
   -e "ssh ${SSH_OPTS[*]}" \
   "$ROOT/" "$SSH_TARGET:$DEPLOY_PATH/"
+# Kaynak calisma dizininin modu (ornegin mktemp worktree 0700) rsync ile hedef
+# kokune tasinabilir. Nginx'in /media ve /uploads aliaslarina ulasabilmesi icin
+# deploy kokunun her senaryoda gecilebilir kalmasini garanti et.
+remote "chmod 755 '$DEPLOY_PATH'"
 ok "Senkronize edildi"
 
 # ─── 2. Bun workspaces install ───────────────────────────────────────────────────
@@ -88,6 +104,15 @@ $BUN_BIN install --frozen-lockfile || $BUN_BIN install
 BASH
 ok "Bagimliliklar kuruldu"
 
+# ─── 2b. Referans medyasını CDN'den DOĞRUDAN sunucuya indir (git/rsync'te yok) ────
+say "Medya cekiliyor (CDN → VPS, fetch-media.sh)"
+remote_sh <<BASH
+set -uo pipefail
+cd "$DEPLOY_PATH"
+bash deploy/fetch-media.sh || echo "UYARI: bazı medya indirilemedi (tekrar deploy ile denenir)"
+BASH
+ok "Medya hazir"
+
 start_app() {
   local suffix="$1" port="$2"
   remote_sh <<BASH
@@ -96,8 +121,16 @@ cd "$DEPLOY_PATH"
 pm2 delete "${SLUG}-${suffix}" 2>/dev/null || true
 BUN_BIN="$BUN_BIN" pm2 start ecosystem.config.cjs --only "${SLUG}-${suffix}" --update-env
 pm2 save
-sleep 3
-ss -ltnp | grep ":${port}" >/dev/null || { echo "❌ ${suffix} portu ${port} acik degil"; pm2 logs "${SLUG}-${suffix}" --lines 40 --nostream; exit 1; }
+# Port acilana kadar ~60sn bekle (buyuk backend/Next build'leri 3sn'de bind etmez — yanlis-negatif onlenir)
+ok_port=0
+for i in \$(seq 1 30); do
+  sleep 2
+  if ss -ltnp 2>/dev/null | grep -q ":${port}"; then ok_port=1; break; fi
+  # PM2 process erkenden cokerse (errored/stopped) beklemeden cik
+  st=\$(pm2 jlist 2>/dev/null | python3 -c "import json,sys;d=json.load(sys.stdin);print(next((a['pm2_env']['status'] for a in d if a['name']=='${SLUG}-${suffix}'),'?'))" 2>/dev/null || echo '?')
+  if [ "\$st" = "errored" ] || [ "\$st" = "stopped" ]; then break; fi
+done
+if [ "\$ok_port" -ne 1 ]; then echo "❌ ${suffix} portu ${port} 60sn icinde acilmadi (durum: \${st:-?})"; pm2 logs "${SLUG}-${suffix}" --lines 40 --nostream; exit 1; fi
 echo "  → port ${port} OK"
 BASH
 }
@@ -110,6 +143,8 @@ set -euo pipefail
 cd "$DEPLOY_PATH/backend"
 rm -rf dist .tsbuildinfo
 $BUN_BIN run build
+$BUN_BIN scripts/apply-commerce-refund-ledger.ts
+$BUN_BIN scripts/apply-lead-followups.ts
 BASH
   ok "Backend build tamam"
 
@@ -141,9 +176,7 @@ if has admin; then
   say "Admin panel build"
   remote_sh <<BASH
 set -euo pipefail
-cd "$DEPLOY_PATH/admin_panel"
-rm -rf .next
-NODE_ENV=production $BUN_BIN run build
+bash "$DEPLOY_PATH/deploy/build-next.sh" "$DEPLOY_PATH" admin_panel "${SLUG}-admin" "$BUN_BIN"
 BASH
   ok "Admin build tamam"
   say "PM2 (re)start — admin"
@@ -156,9 +189,7 @@ if has frontend; then
   say "Frontend build"
   remote_sh <<BASH
 set -euo pipefail
-cd "$DEPLOY_PATH/frontend"
-rm -rf .next
-NODE_ENV=production $BUN_BIN run build
+bash "$DEPLOY_PATH/deploy/build-next.sh" "$DEPLOY_PATH" frontend "${SLUG}-frontend" "$BUN_BIN"
 BASH
   ok "Frontend build tamam"
   say "PM2 (re)start — frontend"

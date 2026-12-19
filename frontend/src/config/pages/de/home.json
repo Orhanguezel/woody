@@ -1,0 +1,71 @@
+{
+  "title": "Willkommen in der {{appName}}-Welt",
+  "description": "{{appName}} ist ein Englisch-Lernmodell für Vorschulkinder, das physische Materialien, englischsprachige Charaktere, digitale Inhalte und den Cambridge-Ansatz in einem einzigen System vereint.",
+  "eyebrow": "",
+  "hero": {
+    "eyebrow": "",
+    "title": "Willkommen in der {{appName}}-Welt",
+    "description": "{{appName}} ist ein Englisch-Lernmodell für Vorschulkinder, das physische Materialien, englischsprachige Charaktere, digitale Inhalte und den Cambridge-Ansatz in einem einzigen System vereint.",
+    "primaryCTA": "Entdecken Sie die Vorschulserie",
+    "primaryHref": "/preschool",
+    "secondaryCTA": "Fordern Sie eine Demo an",
+    "secondaryHref": "/contact"
+  },
+  "sections": [
+    {
+      "eyebrow": "Sets für alle Altersgruppen",
+      "title": "Welches {{appName}}-Set ist das Richtige für Sie?",
+      "description": "Wählen Sie das {{appName}}-Set, das am besten zu Ihrer Institution oder Ihrem Anwendungsfall passt. Jedes Set ist speziell für unterschiedliche Bedürfnisse strukturiert. Es baut Sprachkenntnisse durch strukturiertes Spielen, spannende Aktivitäten und reichhaltige digitale Inhalte auf.",
+      "items": [
+        {
+          "badge": "Für Klassenzimmer",
+          "title": "Vorschulreihe",
+          "description": "Konzipiert für große Klassenzimmer, Schulen und Kindergärten. Inhalte und Spiele sind für das Klassenzimmermanagement strukturiert und für große Gruppen geeignet. Bietet ein Modell, bei dem die gesamte Klasse gleichzeitig aktiv teilnehmen kann.",
+          "features": [
+            "Für große Klassenzimmer, Schulen und Kindergärten",
+            "Inhalte und Spiele strukturiert für das Klassenzimmermanagement",
+            "Aktive Teilnahme der ganzen Klasse auf einmal"
+          ],
+          "cta": "Entdecken Sie die Vorschulserie",
+          "href": "/preschool"
+        },
+        {
+          "badge": "Für kleine Gruppen",
+          "title": "Mini School",
+          "description": "Konzipiert für kleine Gruppen von 3–5 Personen. Inhalte und Spiele werden für eine intensivere Interaktion und individuelle Beteiligung arrangiert. Bietet eine fokussiertere und schnellere Anwendungsstruktur.",
+          "features": [
+            "Für kleine Gruppen von 3–5 Personen",
+            "Intensive Interaktion und individuelle Beteiligung",
+            "Eine fokussiertere und schnellere Struktur"
+          ],
+          "cta": "Entdecken Sie die Mini School Serie",
+          "href": "/workshop"
+        },
+        {
+          "badge": "Individuelle Nutzung",
+          "title": "Heimlehrer / Heimserie",
+          "description": "Geeignet für die individuelle Nutzung durch 1–2 Personen. Inhalte und Spiele sind vollständig auf das Lernen im Einzelunterricht abgestimmt. Bietet kindgerechten Fortschritt und maximale Aufmerksamkeit.",
+          "features": [
+            "Für die individuelle Nutzung durch 1–2 Personen",
+            "Inhalte abgestimmt auf das Lernen im Einzelunterricht",
+            "Kindgerechter Fortschritt und maximale Aufmerksamkeit"
+          ],
+          "cta": "Entdecken Sie die Heimserie",
+          "href": "/home-tutor"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "{{appName}} | Vorschul-Englisch",
+    "description": "Englisch-Lernsets für Vorschulkinder, digitale Inhalte und eine Support-Plattform für Lehrkräfte.",
+    "keywords": "Vorschul-Englischprogramm Türkei, spielerisches frühkindliches Englisch, Vorschul-Englisch-Lernset, frühkindliche Englischausbildung, Cambridge-Vorbereitungssystem, Englisch für Kinder, Englischprogramm im Alter von 3 bis 6 Jahren"
+  },
+  "digitalEntry": {
+    "eyebrow": "WOODY DIGITAL",
+    "title": "Mit einem Klick zu Woody Digital",
+    "description": "Entdecken Sie Storyland, Movieland, Musicland und die Bibliothek direkt, ohne einen zusätzlichen Level-Schritt.",
+    "cta": "Woody Digital öffnen",
+    "href": "/digital-content"
+  }
+}

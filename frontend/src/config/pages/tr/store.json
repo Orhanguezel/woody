@@ -1,0 +1,150 @@
+{
+  "title": "{{appName}} Store",
+  "description": "Okul öncesi İngilizce eğitim setleri. {{appName}} setlerinin güncel fiyatlarını inceleyebileceğiniz ve online sipariş verebileceğiniz alandır.",
+  "eyebrow": "{{appName}} STORE",
+  "hero": {
+    "eyebrow": "{{appName}} STORE",
+    "title": "{{appName}} Store",
+    "description": "Okul öncesi İngilizce eğitim setleri. {{appName}} setlerinin güncel fiyatlarını inceleyebileceğiniz ve fiyat teklifi alabileceğiniz alandır.",
+    "primaryCTA": "",
+    "primaryHref": "/contact"
+  },
+  "showCart": false,
+  "showQuoteButtons": false,
+  "sections": [
+    {
+      "eyebrow": "Okul Serisi",
+      "title": "Okul Serisi",
+      "items": [
+        {
+          "title": "Basic Level Set Öğrenci Seti",
+          "description": "Başlangıç seviyesi"
+        },
+        {
+          "title": "Junior Level Set Öğrenci Seti",
+          "description": "Gelişim seviyesi"
+        },
+        {
+          "title": "Senior Level Set Öğrenci Seti",
+          "description": "İleri seviye"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Mini School Serisi",
+      "title": "Mini School Serisi",
+      "description": "Atölye ve kurs merkezleri için",
+      "items": [
+        {
+          "title": "Atölye Basic",
+          "description": "Başlangıç paketi",
+          "price": "₺1.999"
+        },
+        {
+          "title": "Atölye Junior",
+          "description": "Orta seviye",
+          "price": "₺2.199"
+        },
+        {
+          "title": "Atölye Senior",
+          "description": "İleri seviye",
+          "price": "₺2.399"
+        },
+        {
+          "title": "Atölye PRO",
+          "description": "Profesyonel",
+          "price": "₺2.699"
+        },
+        {
+          "title": "Atölye Tam Set",
+          "description": "Hepsi bir arada",
+          "price": "₺7.999"
+        },
+        {
+          "title": "Dijital Materyal",
+          "description": "Online erişim",
+          "price": "₺499"
+        }
+      ]
+    },
+    {
+      "eyebrow": "Özel Ders Serisi",
+      "title": "Özel Ders Serisi",
+      "description": "Ev ve özel ders öğretmenleri için",
+      "items": [
+        {
+          "title": "Home Basic",
+          "description": "Bireysel başlangıç",
+          "price": "₺1.499"
+        },
+        {
+          "title": "Home Junior",
+          "description": "Bireysel gelişim",
+          "price": "₺1.699"
+        },
+        {
+          "title": "Home Senior",
+          "description": "Bireysel ileri",
+          "price": "₺1.899"
+        },
+        {
+          "title": "Home PRO",
+          "description": "Bireysel profesyonel",
+          "price": "₺2.099"
+        },
+        {
+          "title": "Özel Ders Paketi",
+          "description": "4 seviye kampanyalı",
+          "price": "₺5.999"
+        },
+        {
+          "title": "Online Kütüphane",
+          "description": "Dijital erişim",
+          "price": "₺399"
+        }
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Store | Yaşa Uygun İngilizce Setleri",
+    "description": "{{appName}} okul öncesi İngilizce eğitim setleri mağazası. Okul Serisi, Mini School Serisi ve Özel Ders Serisi ürünleri için güncel fiyatlar ve teklif.",
+    "keywords": "woody store, anaokulu ingilizce seti satın al, okul öncesi ingilizce eğitim seti fiyat, ingilizce eğitim seti mağaza"
+  },
+  "quoteForm": {
+    "title": "Okulunuz için fiyat teklifi alın",
+    "description": "Kurum bilgilerinizi bırakın; öğrenci sayısı, seviye ve ihtiyaçlarınıza göre size özel teklif hazırlayalım.",
+    "linkLabel": "Teklif Formu",
+    "submit": "Teklif Talebi Gönder",
+    "success": "Talebiniz alındı. Ekibimiz en kısa sürede sizinle iletişime geçecek.",
+    "error": "Talep gönderilemedi. Lütfen bilgileri kontrol edip tekrar deneyin.",
+    "kvkkLabel": "KVKK aydınlatma metnini okudum ve teklif talebi için iletişime geçilmesini kabul ediyorum.",
+    "fields": {
+      "orgName": "Kurum adı",
+      "contactName": "Yetkili adı",
+      "email": "E-posta",
+      "phone": "Telefon",
+      "studentCount": "Öğrenci sayısı",
+      "level": "Seviye",
+      "city": "İl",
+      "district": "İlçe",
+      "message": "Mesaj"
+    },
+    "levels": {
+      "mixed": "Karma seviye",
+      "basic": "Basic",
+      "junior": "Junior",
+      "senior": "Senior"
+    }
+  },
+  "waitlistForm": {
+    "title": "Haberdar olun",
+    "description": "Bu ürün açıldığında size haber verelim.",
+    "emailPlaceholder": "E-posta adresiniz",
+    "submit": "Kaydol",
+    "success": "Bekleme listesine eklendiniz.",
+    "error": "Kayıt alınamadı. Lütfen tekrar deneyin."
+  },
+  "ui": {
+    "answerIntro": "{{appName}} mağazasında hangi setler satılır? Mini School (atölye ve kurs merkezleri) ile Ev & Özel Ders serilerinin Basic, Junior ve Senior seviye setleri burada online satılır; öğretmen seti ve öğrenci seti ayrı ürünlerdir. Anaokulları için Okul serisi mağazada satılmaz, kuruma özel teklifle hazırlanır. Çocuğa uygun seviyeyi seçmek için seviye bulucuyu kullanabilirsiniz."
+  }
+}

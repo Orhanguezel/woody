@@ -1,0 +1,48 @@
+{
+  "eyebrow": "Why {{appName}}?",
+  "title": "It makes preschool English <em>structured</em> and practical.",
+  "features": [
+    {
+      "num": "I",
+      "title": "Play-based <em>lesson flow</em>",
+      "body": "Stories, songs, movement, and repetition help children use English naturally in class.",
+      "meta": [
+        "Stories",
+        "Songs",
+        "Play"
+      ],
+      "settingKey": "ui_feature_structure_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Lesson flow",
+      "imageAlt": "Play-based English lesson"
+    },
+    {
+      "num": "II",
+      "title": "Material set that <em>supports teachers</em>",
+      "body": "Teacher and student sets create a standard application language inside the institution.",
+      "meta": [
+        "Teacher",
+        "Student",
+        "Set"
+      ],
+      "settingKey": "ui_feature_content_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Material",
+      "imageAlt": "Teacher and student materials"
+    },
+    {
+      "num": "III",
+      "title": "Continuity through <em>digital content</em>",
+      "body": "Books, songs, videos, and school account flows carry learning beyond the classroom.",
+      "meta": [
+        "Library",
+        "School account",
+        "Follow-up"
+      ],
+      "settingKey": "ui_feature_pages_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Digital",
+      "imageAlt": "Digital learning content"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "eyebrow": "Sobre {{appName}}",
+  "title": "Um sistema educacional que combina inglês pré-escolar com brincadeiras, histórias e conteúdo digital.",
+  "lead": "{{appName}} é um modelo completo que torna o aprendizado de inglês pré-escolar planejado e sustentável para creches, professores e famílias.",
+  "founderTitle": "Ponto de partida",
+  "founderParagraphs": [
+    "{{appName}} visa que as crianças não apenas ouçam inglês, mas também o vivenciem por meio de brincadeiras, movimentos, músicas e histórias.",
+    "Ele oferece às instituições fluxo de professores, materiais estudantis, conteúdo digital e processo acadêmico em um único modelo."
+  ],
+  "methodologyTitle": "Abordagem de aprendizagem",
+  "methodologyParagraphs": [
+    "Os níveis Básico, Júnior, Sênior e PRO progridem com repetição apropriada à idade, suporte visual e atividades em sala de aula.",
+    "As séries Pré-escolar, Mini School e Home Tutor fornecem fluxos separados para diferentes cenários institucionais e de uso."
+  ],
+  "experienceTitle": "Escopo",
+  "experienceParagraphs": [
+    "Os conjuntos físicos, a biblioteca digital, a conta escolar e o conteúdo da academia apoiam a aprendizagem sustentável.",
+    "O objetivo é construir uma experiência de inglês que os professores possam aplicar, as crianças possam ingressar e as instituições possam acompanhar."
+  ],
+  "differentiatorsTitle": "Por que {{appName}}?",
+  "differentiators": [
+    {
+      "title": "Conteúdo apropriado para a idade",
+      "body": "Oferece níveis estruturados em torno da capacidade de atenção e do ritmo de aprendizagem de crianças de 3 a 6 anos."
+    },
+    {
+      "title": "Um fluxo que apoia professores",
+      "body": "Conjuntos de professores e atividades em sala de aula tornam as aulas mais padronizadas e práticas."
+    },
+    {
+      "title": "Continuidade digital",
+      "body": "Livros, músicas, vídeos e fluxos de contas escolares levam o aprendizado para além da sala de aula."
+    }
+  ],
+  "authorBio": "O conteúdo do {{appName}} é preparado para proporcionar às crianças uma experiência de inglês segura, alegre e prática."
+}

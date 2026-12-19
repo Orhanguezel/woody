@@ -1,21 +1,14 @@
+// Anasayfa section secenekleri — WoodyHomePage.tsx renderers map'i ile BIREBIR ayni olmali.
+// (Listede olmayan component_key frontend'de SESSIZCE atlanir — admin'de uyari rozeti gosterilir.)
 export const HOME_LAYOUT_COMPONENT_OPTIONS = [
-  { key: 'HeroNew', label: 'Hero (üst vitrin)' },
-  { key: 'BannerSlot', label: 'Banner alanı' },
-  { key: 'PromisesSection', label: 'Özet / vaatler (HomeIntro benzeri)' },
-  { key: 'FeaturesNew', label: 'Özellikler (3 sütun)' },
-  { key: 'HybridModelSection', label: 'Hibrit model' },
-  { key: 'TransparencySection', label: 'Şeffaflık' },
-  { key: 'WaitlistSection', label: 'Bekleyen / CTA banner' },
-  { key: 'ZodiacGridSection', label: 'Kategori ızgarası (öne çıkanlar)' },
-  { key: 'ConsultantsSection', label: 'Danışman listesi' },
-  { key: 'HomeIntroSection', label: 'Nasıl çalışır (adımlar)' },
-  { key: 'WelcomeBannerSection', label: 'Karşılama bandı' },
-  { key: 'HomeTestimonialsSection', label: 'Yorumlar' },
-  { key: 'HomeBecomeConsultantBanner', label: 'Danışman ol CTA' },
-  { key: 'PremiumMembershipBanner', label: 'Premium üyelik' },
-  { key: 'FirstSessionDiscountBanner', label: 'İlk seans indirim' },
-  { key: 'WelcomePremiumBanner', label: 'Premium hoş geldin' },
-  { key: 'AppDownloadSection', label: 'Mobil uygulama indir' },
+  { key: 'WoodyHomeHero', label: 'Woody Hero (üst vitrin)' },
+  { key: 'WoodyGrayBanner', label: 'Öğrenme vurguları (Her Yaş İçin Setler)' },
+  { key: 'ZodiacGridSection', label: 'Öne çıkan kategoriler' },
+  { key: 'WoodySetZigzag', label: 'Woody setleri' },
+  { key: 'WoodyDigitalEntry', label: 'Woody Dijital girişi' },
+  { key: 'CertificationSection', label: 'Sertifikalar (Cambridge)' },
+  { key: 'WoodyWhyCambridge', label: 'Neden Woody' },
+  { key: 'WoodyNewsCarousel', label: 'Woody yenilikler' },
 ] as const;
 
 export const HOME_LAYOUT_COMPONENT_KEYS = HOME_LAYOUT_COMPONENT_OPTIONS.map((o) => o.key);

@@ -1,0 +1,23 @@
+{
+  "eyebrow": "Learning Flow",
+  "titleBefore": "How children ",
+  "titleAccent": "move forward",
+  "lead": "Each series progresses with age-appropriate materials, play, repetition, and digital support.",
+  "steps": [
+    {
+      "icon": "bookOpen",
+      "title": "Choose the level",
+      "desc": "Basic, Junior, Senior, or PRO is selected according to age, classroom structure, and learning goals."
+    },
+    {
+      "icon": "playCircle",
+      "title": "Apply through play",
+      "desc": "Teacher sets, student materials, songs, and stories are used together in the classroom."
+    },
+    {
+      "icon": "chartColumn",
+      "title": "Continue digitally",
+      "desc": "The library, digital content, and academy flow carry learning into after-school processes."
+    }
+  ]
+}

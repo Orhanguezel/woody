@@ -17,18 +17,25 @@ import { requestLoggerPlugin } from '@shared/shared-backend/modules/audit/reques
 import { getStorageSettings } from '@shared/shared-backend/modules/siteSettings';
 import { registerAllRoutes } from './routes';
 import { parseCorsOrigins, pickUploadsRoot, pickUploadsPrefix } from './app.helpers';
+import { startCommerceMeasurementWorker } from '@/modules/checkout/commerceMeasurement';
 
 export async function createApp() {
   const { default: buildFastify } =
     (await import('fastify')) as unknown as { default: typeof import('fastify').default };
 
-  const app = buildFastify({ logger: loggerConfig }) as FastifyInstance;
+  // trustProxy: nginx/Cloudflare arkasinda gercek istemci IP'si (X-Forwarded-For) kullanilsin.
+  // Yoksa req.ip her zaman 127.0.0.1 (nginx) olur ve tum istemciler tek rate-limit kovasini paylasir → 429.
+  const app = buildFastify({ logger: loggerConfig, trustProxy: true }) as FastifyInstance;
 
   await app.register(cors, {
     origin: parseCorsOrigins(env.CORS_ORIGIN),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Prefer', 'Accept', 'Accept-Language', 'x-skip-auth', 'Range'],
+    allowedHeaders: [
+      'Content-Type', 'Authorization', 'Prefer', 'Accept', 'Accept-Language', 'x-skip-auth', 'Range',
+      'X-Api-Key', 'X-Tanitio-Key-Id', 'X-Tanitio-Timestamp', 'X-Tanitio-Nonce', 'X-Tanitio-Signature',
+      'X-Tanitio-Content-Sha256',
+    ],
     exposedHeaders: ['x-total-count', 'content-range', 'range'],
   });
 
@@ -46,7 +53,7 @@ export async function createApp() {
     cookie: { cookieName: 'access_token', signed: false },
   });
 
-  await app.register(rateLimit, { max: 100, timeWindow: '1 minute' });
+  await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
 
   await app.register(authPlugin);
   await app.register(mysqlPlugin);
@@ -78,6 +85,7 @@ export async function createApp() {
 
   await app.register(requestLoggerPlugin);
   await registerAllRoutes(app);
+  startCommerceMeasurementWorker(app);
   registerErrorHandlers(app);
 
   return app;

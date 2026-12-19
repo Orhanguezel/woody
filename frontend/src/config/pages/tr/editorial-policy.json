@@ -1,0 +1,45 @@
+{
+  "title": "Editoryal politika",
+  "description": "{{appName}} rehberlerinin kim tarafından, hangi kaynaklarla ve nasıl güncellenerek hazırlandığı.",
+  "back": "Hakkımızda sayfasına dön",
+  "authorRoleTitle": "Editoryal sorumluluk",
+  "authorExpertiseLabels": [
+    "Okul öncesi İngilizce",
+    "Sınıf uygulaması",
+    "Yaşa uygun içerik"
+  ],
+  "credentialsNote": "Kaynak, güncelleme ve düzeltme ilkeleri",
+  "sections": [
+    {
+      "title": "Sorumluluk",
+      "paragraphs": [
+        "{{appName}} rehberleri, markanın yayıncısı adına bu sayfada tanıtılan kurucunun editoryal sorumluluğunda yayımlanır. Her yazının altındaki yazar adı bu profile bağlanır."
+      ]
+    },
+    {
+      "title": "Kaynaklar ve yöntem",
+      "paragraphs": [
+        "Yaş, süre ve konu önerileri; okul öncesi sınıf uygulaması, {{appName}} öğretmen planları ve resmî çerçeveler (Millî Eğitim Bakanlığı okul öncesi eğitim programı, Avrupa Dilleri Ortak Çerçevesi gibi) dikkate alınarak hazırlanır.",
+        "Bir kaynağa bağlantı vermek, o kurumun {{appName}} yaklaşımını onayladığı anlamına gelmez."
+      ]
+    },
+    {
+      "title": "Yapay zekâ desteği",
+      "paragraphs": [
+        "Bazı taslaklarda başlık düzeni, dil sadeleştirme ve çeviri için yapay zekâ araçları kullanılabilir. Yayından önce her metin insan editör tarafından doğruluk, yaşa uygunluk ve sınıfta uygulanabilirlik açısından kontrol edilir."
+      ]
+    },
+    {
+      "title": "Güncelleme ve düzeltme",
+      "paragraphs": [
+        "Yazılar anlamlı bir içerik değişikliği olduğunda güncellenir; güncelleme tarihi yazının altında gösterilir. Hata bildirmek için iletişim sayfasındaki kanalları kullanabilirsiniz; doğrulanan düzeltmeler yazıya işlenir."
+      ]
+    },
+    {
+      "title": "Sınırlar",
+      "paragraphs": [
+        "Rehberler genel bilgilendirme amaçlıdır. Süre ve kelime sayısı gibi öneriler sınıfın düzeyine, grup büyüklüğüne ve çocuğun gelişimine göre değişebilir. Ölçülmemiş öğrenme sonucu veya başarı oranı yazılmaz."
+      ]
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useCallback, useMemo } from 'react';
+import { tUi } from '@/i18n/staticUi';
+
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -8,8 +10,10 @@ import { useListCustomPagesPublicQuery } from '@/integrations/rtk/hooks';
 import { safeStr, toCdnSrc, excerpt } from '@/integrations/shared';
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { localizePath } from '@/integrations/shared';
+import { FOCUS_RING } from '@/lib/a11y';
 import { getPublicAppName } from '@/lib/site-config';
 import blogFallbackPosts from '@/config/pages/blog-fallback-posts.json';
+import type { WoodyFallbackBlogPost } from '@/components/woody/blog-loader.server';
 
 type FallbackBlogPost = {
   id: string;
@@ -21,18 +25,53 @@ type FallbackBlogPost = {
 };
 
 const BLOG_IMAGE_FALLBACKS: Record<string, string> = {
-  '/img/numerology_chart.png': '/img/hero-bg.png',
-  '/img/moon_phase.png': '/img/daily_reading.png',
-  '/img/retrograde_guide.png': '/img/hero-bg.png',
-  '/img/consultant_session.png': '/support_ai.webp',
-  '/img/ritual_journal.png': '/img/daily_reading.png',
+  '/img/module-chart.png': '/img/placeholder.svg',
+  '/img/guide-cover.png': '/img/placeholder.svg',
+  '/img/session-cover.png': '/img/placeholder.svg',
+};
+
+const BLOG_CATEGORY_LABELS: Record<string, Record<string, string>> = {
+  tr: {
+    genel: 'Genel',
+    haber: 'Haberler',
+    'okul-oncesi': 'Okul Öncesi',
+    aile: 'Aile',
+    'dijital-icerik': 'Dijital İçerik',
+    ogretmen: 'Öğretmen',
+    okul: 'Okul',
+    etkinlik: 'Etkinlik',
+    mevsimsel: 'Mevsimsel',
+  },
+  en: {
+    genel: 'General',
+    haber: 'News',
+    'okul-oncesi': 'Preschool',
+    aile: 'Family',
+    'dijital-icerik': 'Digital Content',
+    ogretmen: 'Teacher',
+    okul: 'School',
+    etkinlik: 'Event',
+    mevsimsel: 'Seasonal',
+  },
 };
 
 function normalizeBlogImage(src: string): string {
   return BLOG_IMAGE_FALLBACKS[src] || src;
 }
 
-const BlogPageContent: React.FC = () => {
+function blogCategoryLabel(category: string, locale: string) {
+  return BLOG_CATEGORY_LABELS[locale]?.[category] || BLOG_CATEGORY_LABELS.en[category] || category;
+}
+
+const BlogPageContent: React.FC<{
+  activeCategory?: string;
+  forceInitialPosts?: boolean;
+  initialPosts?: WoodyFallbackBlogPost[];
+}> = ({
+  activeCategory,
+  forceInitialPosts = false,
+  initialPosts = [],
+}) => {
   const app = getPublicAppName();
   const locale = useLocaleShort();
   const { ui } = useUiSection('ui_blog', locale as any);
@@ -48,15 +87,27 @@ const BlogPageContent: React.FC = () => {
   }, [data]);
 
   const renderedItems = useMemo(() => {
+    if (forceInitialPosts) return initialPosts;
+    if (initialPosts.length > 0) return initialPosts;
     if (items.length > 0) return items;
     const raw = blogFallbackPosts as Record<string, FallbackBlogPost[]>;
     return raw[locale] || raw[locale.split('-')[0]] || raw.en || [];
-  }, [items, locale]);
+  }, [forceInitialPosts, initialPosts, items, locale]);
 
   const blogListHref = useMemo(() => localizePath(locale, '/blog'), [locale]);
+  const categoryFilters = useMemo(() => {
+    const categories = new Set<string>();
+    const raw = blogFallbackPosts as Record<string, FallbackBlogPost[]>;
+    const fallbackPosts = raw[locale] || raw[locale.split('-')[0]] || raw.en || [];
+    [...renderedItems, ...fallbackPosts].forEach((post: any) => {
+      const category = safeStr(post.category);
+      if (category) categories.add(category);
+    });
+    return Array.from(categories);
+  }, [locale, renderedItems]);
 
   const readMore = t('ui_blog_read_more',
-    locale === 'de' ? 'Weiterlesen' : locale === 'tr' ? 'Devamini oku' : 'Read more'
+    tUi(locale, 'Read more')
   );
 
   return (
@@ -88,20 +139,20 @@ const BlogPageContent: React.FC = () => {
             {t(
               'ui_blog_hero_title',
               locale === 'tr'
-                ? 'Öğrenme, sembolik okumalar ve danışmanlık üzerine yazılar'
+                ? 'Şablon, içerik ve ürün notları'
                 : locale === 'de'
-                  ? 'Artikel zu Lernen, symbolischen Lesungen und Beratung'
-                  : 'Articles on learning, symbolic readings and consultation',
+                  ? 'Artikel zu Vorlage, Inhalt und Produkt'
+                  : 'Articles on templates, content, and product',
             )}
           </h1>
           <p className="text-base md:text-lg text-[var(--gm-text-dim)] max-w-2xl mx-auto leading-relaxed font-serif italic">
             {t(
               'ui_blog_hero_lead',
               locale === 'tr'
-                ? 'Uzman danışmanlardan ipuçları, rehberler ve sembolik bir dilden farkındalık notları.'
+                ? 'Yeni projenin içerik yapısını kurmaya yardımcı kısa notlar ve rehberler.'
                 : locale === 'de'
-                  ? 'Tipps, Anleitungen und reflektierende Notizen unserer Expertenberater.'
-                  : 'Tips, guides and reflective notes from our expert consultants.',
+                  ? 'Kurze Hinweise und Leitfäden für die Inhaltsstruktur neuer Projekte.'
+                  : 'Short notes and guides for shaping a new project content structure.',
             )}
           </p>
           <div className="mt-8 inline-flex items-center gap-3">
@@ -109,6 +160,33 @@ const BlogPageContent: React.FC = () => {
             <span className="text-[var(--gm-primary)] text-xs">✦</span>
             <span className="h-px w-12 bg-[var(--gm-primary)]/40" />
           </div>
+          {categoryFilters.length > 0 ? (
+            <nav aria-label="Blog categories" className="mt-8 flex flex-wrap justify-center gap-2">
+              <Link
+                href={blogListHref}
+                className={`rounded-md border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                  activeCategory
+                    ? 'border-[var(--gm-border-soft)] bg-[var(--gm-surface)] text-[var(--gm-text-dim)] hover:border-[var(--gm-primary)]'
+                    : 'border-[var(--gm-primary)] bg-[var(--gm-primary)] text-[var(--gm-surface)]'
+                }`}
+              >
+                {tUi(locale, 'All')}
+              </Link>
+              {categoryFilters.map((category) => (
+                <Link
+                  key={category}
+                  href={localizePath(locale, `/blog/category/${category}`)}
+                  className={`rounded-md border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                    activeCategory === category
+                      ? 'border-[var(--gm-primary)] bg-[var(--gm-primary)] text-[var(--gm-surface)]'
+                      : 'border-[var(--gm-border-soft)] bg-[var(--gm-surface)] text-[var(--gm-text-dim)] hover:border-[var(--gm-primary)]'
+                  }`}
+                >
+                  {blogCategoryLabel(category, locale)}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
         </header>
 
         {/* Loading */}
@@ -132,13 +210,17 @@ const BlogPageContent: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {renderedItems.map((post: any, i: number) => {
               const title = safeStr(post.title) || t('ui_blog_untitled', 'Untitled');
-              const summary = excerpt(safeStr(post.summary) || safeStr(post.content_html) || '', 120);
+              const summary = excerpt(
+                safeStr(post.summary) || safeStr(post.excerpt) || safeStr(post.content_html) || '',
+                120,
+              );
               const slug = safeStr(post.slug);
               const href = slug ? localizePath(locale, `/blog/${slug}`) : blogListHref;
-              const imgRaw = normalizeBlogImage(safeStr(post.featured_image));
+              const imgRaw = normalizeBlogImage(safeStr(post.featured_image) || safeStr(post.image_url));
               const imgSrc = imgRaw ? toCdnSrc(imgRaw, 600, 400, 'fill') || imgRaw : '';
-              const dateStr = post.created_at
-                ? new Date(post.created_at).toLocaleDateString(locale === 'de' ? 'de-DE' : locale === 'tr' ? 'tr-TR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+              const rawDate = safeStr(post.published_at) || safeStr(post.created_at);
+              const dateStr = rawDate
+                ? new Date(rawDate).toLocaleDateString(locale === 'de' ? 'de-DE' : locale === 'tr' ? 'tr-TR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })
                 : '';
 
               return (
@@ -147,7 +229,7 @@ const BlogPageContent: React.FC = () => {
                   className={`group bg-[var(--gm-surface)] border border-[var(--gm-border-soft)] rounded-2xl overflow-hidden transition-all duration-500 hover:border-[var(--gm-primary)]/40 hover:shadow-[var(--gm-shadow-card)] hover:-translate-y-1 flex flex-col reveal reveal-delay-${(i % 3) + 1}`}
                 >
                   {/* Image */}
-                  <Link href={href} className="relative h-56 overflow-hidden bg-[var(--gm-bg-deep)] block no-underline">
+                  <Link href={href} className={`relative block h-56 overflow-hidden bg-[var(--gm-bg-deep)] no-underline ${FOCUS_RING}`} aria-label={title}>
                     {imgSrc ? (
                       <Image
                         src={imgSrc as any}
@@ -178,7 +260,7 @@ const BlogPageContent: React.FC = () => {
                     )}
 
                     <h2 className="font-serif text-xl font-light leading-[1.3] mb-3 text-[var(--gm-text)] group-hover:text-[var(--gm-primary)] transition-colors">
-                      <Link href={href} className="no-underline">{title}</Link>
+                      <Link href={href} className={`no-underline rounded-sm ${FOCUS_RING}`}>{title}</Link>
                     </h2>
 
                     {summary && (
@@ -188,7 +270,7 @@ const BlogPageContent: React.FC = () => {
                     <div className="pt-4 border-t border-[var(--gm-border-soft)] mt-auto">
                       <Link
                         href={href}
-                        className="text-[0.78rem] tracking-[0.15em] uppercase text-[var(--gm-primary)] hover:text-[var(--gm-primary-dark)] transition-colors inline-flex items-center gap-2 no-underline font-bold"
+                        className={`inline-flex items-center gap-2 rounded-sm text-[0.78rem] font-bold uppercase tracking-[0.15em] text-[var(--gm-primary)] no-underline transition-colors hover:text-[var(--gm-primary-dark)] ${FOCUS_RING}`}
                       >
                         {readMore}
                         <span className="sr-only">: {title}</span>
@@ -203,6 +285,16 @@ const BlogPageContent: React.FC = () => {
                 </article>
               );
             })}
+          </div>
+        )}
+
+        {!isLoading && renderedItems.length === 0 && (
+          <div className="rounded-lg border border-[var(--gm-border-soft)] bg-[var(--gm-surface)] p-8 text-center text-[var(--gm-text-dim)]">
+            {locale === 'tr'
+              ? 'Bu kategoride henüz yayınlanmış yazı yok.'
+              : locale === 'de'
+                ? 'In dieser Kategorie gibt es noch keine veröffentlichten Beiträge.'
+                : 'There are no published posts in this category yet.'}
           </div>
         )}
       </div>

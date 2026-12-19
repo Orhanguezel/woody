@@ -1,0 +1,48 @@
+{
+  "eyebrow": "Por que {{appName}}?",
+  "title": "Torna o inglês pré-escolar <em> estruturado e prático.",
+  "features": [
+    {
+      "num": "I",
+      "title": "<em>fluxo de aula baseado em brincadeira</em>",
+      "body": "Histórias, músicas, movimentos e repetições ajudam as crianças a usar o inglês naturalmente nas aulas.",
+      "meta": [
+        "Histórias",
+        "Músicas",
+        "Jogar"
+      ],
+      "settingKey": "ui_feature_structure_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Fluxo da aula",
+      "imageAlt": "Aula de inglês baseada em brincadeiras"
+    },
+    {
+      "num": "II",
+      "title": "Conjunto de materiais que <em>apoia professores</em>",
+      "body": "Os conjuntos de professores e alunos criam uma linguagem de aplicação padrão dentro da instituição.",
+      "meta": [
+        "Professor",
+        "Estudante",
+        "Definir"
+      ],
+      "settingKey": "ui_feature_content_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Material",
+      "imageAlt": "Materiais para professores e alunos"
+    },
+    {
+      "num": "III",
+      "title": "Continuidade através de <em>conteúdo digital</em>",
+      "body": "Livros, músicas, vídeos e fluxos de contas escolares levam o aprendizado para além da sala de aula.",
+      "meta": [
+        "Biblioteca",
+        "Conta escolar",
+        "Seguir"
+      ],
+      "settingKey": "ui_feature_pages_image",
+      "imageFallback": "/img/placeholder.svg",
+      "overlayLabel": "Digital",
+      "imageAlt": "Conteúdo de aprendizagem digital"
+    }
+  ]
+}

@@ -29,7 +29,7 @@ import {
   useCreateHomeSectionAdminMutation,
   type AdminHomeSectionDto,
 } from '@/integrations/hooks';
-import { HOME_LAYOUT_COMPONENT_OPTIONS } from '@/config/home-layout-components';
+import { HOME_LAYOUT_COMPONENT_OPTIONS, HOME_LAYOUT_COMPONENT_KEYS } from '@/config/home-layout-components';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +40,20 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+
+async function revalidateHomeCache() {
+  try {
+    const res = await fetch('/admin/api/revalidate-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // Kok '/' + 10 dilin tamami ayri cache girdileri — layout-scope full purge sart
+      body: JSON.stringify({ all: true }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 interface RowProps {
   section: AdminHomeSectionDto;
@@ -105,6 +119,11 @@ function SortableRow({ section, expanded, onToggleExpand, onPatch, onDelete, sav
             <Badge variant="outline" className="text-[10px] uppercase tracking-wider border-gm-border-soft text-gm-muted">
               {section.component_key}
             </Badge>
+            {!(HOME_LAYOUT_COMPONENT_KEYS as readonly string[]).includes(section.component_key) ? (
+              <Badge className="text-[10px] uppercase tracking-wider bg-gm-error/10 text-gm-error border border-gm-error/30">
+                Frontend&apos;de karşılığı yok — render edilmez
+              </Badge>
+            ) : null}
             <code className="text-[10px] text-gm-muted/70 font-mono">{section.slug}</code>
           </div>
           <div className="text-[11px] text-gm-muted mt-1">Sıra: {section.order_index}</div>
@@ -114,9 +133,11 @@ function SortableRow({ section, expanded, onToggleExpand, onPatch, onDelete, sav
           checked={!!section.is_active}
           onCheckedChange={(checked) => onPatch({ is_active: checked ? 1 : 0 })}
           disabled={saving}
-          className="data-[state=checked]:bg-gm-gold"
+          className="border border-gm-border-soft data-[state=checked]:bg-gm-gold data-[state=unchecked]:bg-gray-300"
         />
-        <span className="text-[10px] uppercase tracking-widest text-gm-muted w-10">
+        <span
+          className={`w-10 text-[10px] font-bold uppercase tracking-widest ${section.is_active ? 'text-gm-gold' : 'text-gm-error'}`}
+        >
           {section.is_active ? 'Aktif' : 'Pasif'}
         </span>
 
@@ -197,7 +218,7 @@ export default function HomeLayoutAdminClient() {
   const [items, setItems] = React.useState<AdminHomeSectionDto[]>([]);
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const [showNew, setShowNew] = React.useState(false);
-  const [newRow, setNewRow] = React.useState({ slug: '', label: '', component_key: 'HeroNew' });
+  const [newRow, setNewRow] = React.useState({ slug: '', label: '', component_key: 'WoodyHomeHero' });
 
   React.useEffect(() => {
     if (data) setItems(data);
@@ -213,12 +234,23 @@ export default function HomeLayoutAdminClient() {
     if (!over || active.id === over.id) return;
     const oldIdx = items.findIndex((s) => s.id === active.id);
     const newIdx = items.findIndex((s) => s.id === over.id);
+    if (oldIdx < 0 || newIdx < 0) return;
     const reordered = arrayMove(items, oldIdx, newIdx).map((s, i) => ({ ...s, order_index: (i + 1) * 10 }));
+    // id'ler UUID degil kisa slug olabilir ('home-hero') — uzunluk filtresi reorder'i kiriyordu
+    const payload = reordered
+      .filter((s) => typeof s.id === 'string' && s.id.trim().length > 0)
+      .map((s) => ({ id: s.id, order_index: s.order_index }));
+    if (payload.length !== reordered.length || payload.length === 0) {
+      toast.error('Sıralama kaydedilemedi');
+      refetch();
+      return;
+    }
     setItems(reordered);
 
     try {
-      await reorderSections({ items: reordered.map((s) => ({ id: s.id, order_index: s.order_index })) }).unwrap();
-      toast.success('Sıralama güncellendi');
+      await reorderSections({ items: payload }).unwrap();
+      const revalidated = await revalidateHomeCache();
+      toast.success(revalidated ? 'Sıralama güncellendi ve frontend cache temizlendi' : 'Sıralama güncellendi');
     } catch {
       toast.error('Sıralama kaydedilemedi');
       refetch();
@@ -228,7 +260,8 @@ export default function HomeLayoutAdminClient() {
   const patchRow = async (id: string, patch: Partial<AdminHomeSectionDto>) => {
     try {
       await updateSection({ id, data: patch as any }).unwrap();
-      toast.success('Kaydedildi');
+      const revalidated = await revalidateHomeCache();
+      toast.success(revalidated ? 'Kaydedildi ve frontend cache temizlendi' : 'Kaydedildi');
     } catch {
       toast.error('Kaydedilemedi');
     }
@@ -238,7 +271,8 @@ export default function HomeLayoutAdminClient() {
     if (!confirm(`"${label}" silinsin mi?`)) return;
     try {
       await deleteSection(id).unwrap();
-      toast.success('Silindi');
+      const revalidated = await revalidateHomeCache();
+      toast.success(revalidated ? 'Silindi ve frontend cache temizlendi' : 'Silindi');
     } catch {
       toast.error('Silinemedi');
     }
@@ -259,9 +293,10 @@ export default function HomeLayoutAdminClient() {
         is_active: 1,
         config: null,
       }).unwrap();
-      toast.success('Eklendi');
+      const revalidated = await revalidateHomeCache();
+      toast.success(revalidated ? 'Eklendi ve frontend cache temizlendi' : 'Eklendi');
       setShowNew(false);
-      setNewRow({ slug: '', label: '', component_key: 'HeroNew' });
+      setNewRow({ slug: '', label: '', component_key: 'WoodyHomeHero' });
     } catch (e: any) {
       toast.error(e?.data?.error?.message || 'Eklenemedi');
     }

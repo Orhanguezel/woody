@@ -1,0 +1,45 @@
+{
+  "title": "Redaktionelle Richtlinien",
+  "description": "Wer die {{appName}}-Ratgeber erstellt, auf welche Quellen sie sich stützen und wie sie aktuell gehalten werden.",
+  "back": "Zurück zu Über uns",
+  "authorRoleTitle": "Redaktionelle Verantwortung",
+  "authorExpertiseLabels": [
+    "Englisch im Vorschulalter",
+    "Unterrichtspraxis",
+    "Altersgerechte Inhalte"
+  ],
+  "credentialsNote": "Grundsätze zu Quellen, Aktualisierung und Korrektur",
+  "sections": [
+    {
+      "title": "Verantwortung",
+      "paragraphs": [
+        "Die {{appName}}-Ratgeber werden im Namen des Verlags der Marke veröffentlicht; die redaktionelle Verantwortung liegt bei der Gründungsperson, deren Profil auf dieser Seite steht. Der Autorenname unter jedem Artikel verweist auf dieses Profil."
+      ]
+    },
+    {
+      "title": "Quellen und Methode",
+      "paragraphs": [
+        "Empfehlungen zu Alter, Dauer und Themen beruhen auf der Praxis im Vorschulunterricht, den {{appName}}-Lehrerplänen und offiziellen Rahmenwerken wie dem Vorschulprogramm des türkischen Bildungsministeriums und dem Gemeinsamen Europäischen Referenzrahmen für Sprachen.",
+        "Ein Link auf eine Quelle bedeutet nicht, dass diese Institution den {{appName}}-Ansatz unterstützt."
+      ]
+    },
+    {
+      "title": "KI-Unterstützung",
+      "paragraphs": [
+        "Bei manchen Entwürfen können KI-Werkzeuge für Gliederung, sprachliche Vereinfachung und Übersetzung eingesetzt werden. Vor der Veröffentlichung prüft eine menschliche Redaktion jeden Text auf Richtigkeit, Altersangemessenheit und Umsetzbarkeit im Unterricht."
+      ]
+    },
+    {
+      "title": "Aktualisierung und Korrektur",
+      "paragraphs": [
+        "Artikel werden aktualisiert, wenn sich der Inhalt wesentlich ändert; das Aktualisierungsdatum steht unter dem Artikel. Fehler können Sie über die Kanäle auf der Kontaktseite melden; bestätigte Korrekturen werden eingearbeitet."
+      ]
+    },
+    {
+      "title": "Grenzen",
+      "paragraphs": [
+        "Die Ratgeber dienen der allgemeinen Information. Empfehlungen wie Stundenlänge oder Wortschatzumfang hängen vom Niveau der Gruppe, ihrer Größe und der Entwicklung des Kindes ab. Nicht gemessene Lernergebnisse oder Erfolgsquoten werden nicht angegeben."
+      ]
+    }
+  ]
+}

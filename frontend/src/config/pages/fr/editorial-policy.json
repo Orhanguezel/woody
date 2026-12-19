@@ -1,0 +1,45 @@
+{
+  "title": "Politique éditoriale",
+  "description": "Qui rédige les guides {{appName}}, sur quelles sources ils s'appuient et comment ils sont mis à jour.",
+  "back": "Retour à À propos",
+  "authorRoleTitle": "Responsabilité éditoriale",
+  "authorExpertiseLabels": [
+    "Anglais en maternelle",
+    "Pratique en classe",
+    "Contenu adapté à l'âge"
+  ],
+  "credentialsNote": "Principes de sources, de mise à jour et de correction",
+  "sections": [
+    {
+      "title": "Responsabilité",
+      "paragraphs": [
+        "Les guides {{appName}} sont publiés au nom de l'éditeur de la marque, sous la responsabilité éditoriale de la personne fondatrice présentée sur cette page. Le nom d'auteur sous chaque article renvoie à ce profil."
+      ]
+    },
+    {
+      "title": "Sources et méthode",
+      "paragraphs": [
+        "Les recommandations d'âge, de durée et de thèmes s'appuient sur la pratique en classe maternelle, les plans enseignants {{appName}} et des cadres officiels comme le programme préscolaire du ministère turc de l'Éducation nationale et le Cadre européen commun de référence pour les langues.",
+        "Un lien vers une source ne signifie pas que cette institution approuve l'approche {{appName}}."
+      ]
+    },
+    {
+      "title": "Assistance par IA",
+      "paragraphs": [
+        "Certains brouillons peuvent utiliser des outils d'IA pour la structure, la simplification et la traduction. Avant publication, chaque texte est vérifié par un éditeur humain pour son exactitude, son adéquation à l'âge et sa faisabilité en classe."
+      ]
+    },
+    {
+      "title": "Mises à jour et corrections",
+      "paragraphs": [
+        "Les articles sont mis à jour lorsque le contenu change de manière significative ; la date de mise à jour figure sous l'article. Vous pouvez signaler une erreur via les canaux de la page contact ; les corrections vérifiées sont intégrées."
+      ]
+    },
+    {
+      "title": "Limites",
+      "paragraphs": [
+        "Les guides ont une visée d'information générale. Les recommandations comme la durée d'une séance ou le nombre de mots varient selon le niveau, la taille du groupe et le développement de l'enfant. Aucun résultat d'apprentissage ou taux de réussite non mesuré n'est avancé."
+      ]
+    }
+  ]
+}

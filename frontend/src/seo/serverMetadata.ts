@@ -11,6 +11,10 @@ import 'server-only';
 
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import {
+  getWoodySeoPageDefinition,
+  normalizeWoodyPageSeoConfig,
+} from '@shared/shared-types/woody-seo-catalog';
 
 import { fetchSetting, fetchActiveLocales, getDefaultLocale, type JsonLike } from '@/i18n/server';
 
@@ -28,7 +32,9 @@ import {
   stripTrailingSlash,
   uniq,
 } from '@/integrations/shared';
-import { getLocaleDescriptionFallback, getPublicAppName } from '@/lib/site-config';
+import { getLocaleDescriptionFallback, getPublicAppName, isUnsafePublicOrigin, getPublicSiteOrigin } from '@/lib/site-config';
+
+const WOODY_CANONICAL_LOCALES = ['tr', 'en', 'de', 'ar', 'fr', 'ru', 'es', 'it', 'nl', 'pt-br'] as const;
 
 /**
  * ✅ Server runtime base URL (proxy-safe).
@@ -40,12 +46,16 @@ import { getLocaleDescriptionFallback, getPublicAppName } from '@/lib/site-confi
 async function getRuntimeBaseUrl(): Promise<string> {
   // 1) env (deterministic)
   const env = stripTrailingSlash(String(process.env.NEXT_PUBLIC_SITE_URL || '').trim());
-  if (env) return normalizeLocalhostOrigin(env);
+  if (env && !isUnsafePublicOrigin(env)) return normalizeLocalhostOrigin(env);
 
   // 2) DB (site_settings.public_base_url, locale='*')
   const publicBase = await fetchSetting('public_base_url', '*', { revalidate: 600 });
   const fromDb = stripTrailingSlash(String(publicBase?.value || '').trim());
-  if (fromDb && /^https?:\/\//i.test(fromDb)) return normalizeLocalhostOrigin(fromDb);
+  if (fromDb && /^https?:\/\//i.test(fromDb) && !isUnsafePublicOrigin(fromDb)) return normalizeLocalhostOrigin(fromDb);
+
+  // 3) site-defaults.json originFallback — production'da localhost'a dusmeden once sabit kaynak
+  const fromDefaults = stripTrailingSlash(getPublicSiteOrigin());
+  if (fromDefaults && !isUnsafePublicOrigin(fromDefaults)) return fromDefaults;
 
   const h = await headers();
 
@@ -92,6 +102,9 @@ function toOgLocale(l: string): string {
 async function resolveActiveLocales(provided?: string[]) {
   const list = provided && provided.length ? provided : await fetchActiveLocales();
   const normalized = uniq(list.map((l) => normLocaleShort(l, FALLBACK_LOCALE))).filter(Boolean);
+  if (normalized.length < WOODY_CANONICAL_LOCALES.length) {
+    return [...WOODY_CANONICAL_LOCALES];
+  }
   if (!normalized.length) normalized.push(FALLBACK_LOCALE);
   return normalized;
 }
@@ -169,8 +182,15 @@ export async function fetchSeoPageObject(
     activeLocales,
   });
 
+  // Yalnız istenen dile ait satır kullanılır. Backend başka dile düşerse (eskiden
+  // pt-br → tr) veya dil satırı yoksa {} döner; buildPageMetadata o zaman sayfanın
+  // kendi dilindeki içerik yedeğini kullanır. Türkçe meta başka dilde basılmaz.
+  const wanted = String(locale || '').trim().toLowerCase();
   for (const l of tryLocales) {
+    if (String(l).trim().toLowerCase() !== wanted) continue;
     const row = await fetchSetting('seo_pages', l, { revalidate: 600 });
+    const rowLocale = String((row as { locale?: unknown } | null)?.locale ?? '').trim().toLowerCase();
+    if (rowLocale && rowLocale !== wanted) continue;
     const pages = asObj(row?.value);
     const page = asObj(pages?.[key]);
     if (page) return page;
@@ -186,6 +206,8 @@ export function mergeSeoPageIntoSeo(
   const title = asStr(pageSeo.title);
   const description = asStr(pageSeo.description);
   const ogImage = asStr(pageSeo.og_image);
+  const ogAlt = asStr(pageSeo.og_alt);
+  const keywords = asStr(pageSeo.keywords);
   const noIndex = asBool(pageSeo.no_index);
 
   const openGraph = asObj(seo.open_graph) || {};
@@ -195,15 +217,40 @@ export function mergeSeoPageIntoSeo(
     ...seo,
     ...(title ? { title_default: title } : {}),
     ...(description ? { description } : {}),
+    ...(keywords ? { keywords } : {}),
     open_graph: {
       ...openGraph,
       ...(ogImage ? { images: [ogImage] } : {}),
+      ...(ogAlt ? { image_alt: ogAlt } : {}),
     },
     robots: {
       ...robots,
       ...(typeof noIndex === 'boolean' ? { noindex: noIndex } : {}),
     },
   };
+}
+
+function normalizeSeoTitle(value: string, siteName: string): string {
+  let title = value.trim();
+  if (!title) return '';
+
+  // A stale DB row may repeat the brand suffix. Collapse that before template logic.
+  title = title
+    .replace(/\b(Woody\s+and\s+Friends)\s+and\s+Friends\b/gi, '$1');
+
+  const escapedSite = siteName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const brandSuffix = new RegExp(
+    String.raw`\s*\|\s*(?:${escapedSite}|Woody\s+and\s+Friends)\s*$`,
+    'i',
+  );
+
+  return title.replace(brandSuffix, '').trim();
+}
+
+function titleContainsBrand(value: string, siteName: string): boolean {
+  const normalized = value.toLowerCase();
+  return normalized.includes(siteName.toLowerCase())
+    || /\bwoody\s+and\s+friends\b/i.test(value);
 }
 
 /* -------------------- DRY one-liner helper (FAZ 27 SEO refactor) -------------------- */
@@ -217,8 +264,8 @@ export function mergeSeoPageIntoSeo(
  *   const { locale } = await params;
  *   return buildPageMetadata({
  *     locale,
- *     pageKey: 'pricing',
- *     pathname: '/pricing',
+ *     pageKey: 'terms',
+ *     pathname: '/terms',
  *     fallback: { title: 'Pricing', description: '...' }, // DB boşsa kullanılır
  *   });
  * }
@@ -243,18 +290,51 @@ export async function buildPageMetadata(args: {
     fetchSeoObject(args.locale, args.activeLocales),
     fetchSeoPageObject(args.locale, args.pageKey),
   ]);
+  const definition = getWoodySeoPageDefinition(args.pageKey);
+  const normalized = definition
+    ? normalizeWoodyPageSeoConfig(pageSeoRaw, definition)
+    : null;
+  const interpolate = (value: string, fallback: string) => {
+    if (!definition?.dynamic) return value || fallback;
+    return (value || fallback)
+      .replace(/\{\{\s*title\s*\}\}|\{\s*title\s*\}/gi, args.fallback?.title || '')
+      .replace(
+        /\{\{\s*description\s*\}\}|\{\s*description\s*\}/gi,
+        args.fallback?.description || '',
+      )
+      .trim();
+  };
+  const generatedOgPath = `/og/${encodeURIComponent(args.locale)}/${encodeURIComponent(args.pageKey)}`;
+  const selectedOgImage = normalized
+    ? normalized.og.mode === 'custom'
+      ? normalized.og.custom_image
+      : normalized.og.mode === 'content'
+        ? args.fallback?.ogImage || generatedOgPath
+        : normalized.og.generated_image || generatedOgPath
+    : asStr(pageSeoRaw.og_image) || args.fallback?.ogImage || '';
 
   // DB'de boş olan alanları sayfanın hardcoded fallback'iyle doldur
   const pageSeo: Record<string, any> = {
     ...pageSeoRaw,
-    title: asStr(pageSeoRaw.title) || args.fallback?.title || '',
-    description: asStr(pageSeoRaw.description) || args.fallback?.description || '',
-    og_image: asStr(pageSeoRaw.og_image) || args.fallback?.ogImage || '',
+    title: normalized
+      ? interpolate(normalized.title, args.fallback?.title || '')
+      : asStr(pageSeoRaw.title) || args.fallback?.title || '',
+    description:
+      normalized
+        ? interpolate(normalized.description, args.fallback?.description || '')
+        : asStr(pageSeoRaw.description) || args.fallback?.description || '',
+    keywords: normalized?.keywords || asStr(pageSeoRaw.keywords),
+    canonical_path: normalized?.canonical_path || asStr(pageSeoRaw.canonical_path),
+    no_index: normalized?.no_index ?? asBool(pageSeoRaw.no_index),
+    og_image: selectedOgImage,
+    og_alt: normalized
+      ? interpolate(normalized.og.alt || normalized.og.title || normalized.title, args.fallback?.title || '')
+      : '',
   };
 
   return buildMetadataFromSeo(mergeSeoPageIntoSeo(seo, pageSeo), {
     locale: args.locale,
-    pathname: args.pathname,
+    pathname: asStr(pageSeo.canonical_path) || args.pathname,
     activeLocales: args.activeLocales,
   });
 }
@@ -265,6 +345,10 @@ type BuildMetadataArgs = {
   locale: string;
   pathname?: string; // locale-prefixsiz path: "/" veya "/blog"
   activeLocales?: string[];
+  // Per-locale path override (locale -> "/blog/<o-dilin-slug'i>"). Cevrili slug'li
+  // sayfalar (blog) icin: hreflang/canonical her dilin KENDI slug'ini kullanir.
+  // Verildiginde hreflang yalniz bu map'teki diller icin uretilir.
+  localizedPaths?: Record<string, string>;
 };
 
 export async function buildMetadataFromSeo(
@@ -273,16 +357,24 @@ export async function buildMetadataFromSeo(
 ): Promise<Metadata> {
   const baseUrl = await getRuntimeBaseUrl();
 
+  // Google/Bing Search Console dogrulama meta etiketleri (DB site_settings, locale '*')
+  const googleSiteVerification = String(
+    (await fetchSetting('google_site_verification', '*', { revalidate: 600 }))?.value || '',
+  ).trim();
+  const bingSiteVerification = String(
+    (await fetchSetting('bing_site_verification', '*', { revalidate: 600 }))?.value || '',
+  ).trim();
+
   const active = await resolveActiveLocales(args.activeLocales);
   const defaultLocale = await getDefaultLocale();
   const locale = normLocaleShort(args.locale, FALLBACK_LOCALE);
 
   // Defaults (DB-driven)
   const siteName = asStr(seo.site_name) || getPublicAppName();
-  const titleDefault = asStr(seo.title_default) || siteName;
-  // T31-B7: titleDefault === siteName olduğunda template uygulanırsa marka adı iki kez tekrarlanır; template atlanır.
-  const isDefaultSameAsBrand = titleDefault.trim().toLowerCase() === siteName.trim().toLowerCase();
-  const titleTemplate = asStr(seo.title_template) || (isDefaultSameAsBrand ? '%s' : `%s | ${siteName}`);
+  const titleDefault = normalizeSeoTitle(asStr(seo.title_default) || siteName, siteName) || siteName;
+  const hasBrandInTitle = titleContainsBrand(titleDefault, siteName);
+  const titleTemplate = asStr(seo.title_template) || `%s | ${siteName}`;
+  const finalTitle = hasBrandInTitle ? titleDefault : titleTemplate.replace('%s', titleDefault);
   const rawDescription =
     asStr(seo.description) ||
     asStr(seo.description_default) ||
@@ -290,10 +382,12 @@ export async function buildMetadataFromSeo(
     '';
 
   const description = rawDescription || getLocaleDescriptionFallback(locale);
+  const keywords = asStr(seo.keywords);
 
   // Open Graph
   const og = asObj(seo.open_graph) || {};
   const ogType = (asStr(og.type) || 'website') as any;
+  const ogImageAlt = asStr(og.image_alt);
 
   // ✅ SINGLE SOURCE: og.images[]
   // Legacy support: og.image varsa images[0] gibi davran
@@ -315,16 +409,24 @@ export async function buildMetadataFromSeo(
   const robotsFollow = asBool(rb.follow) ?? true;
 
   const pathname = normPath(args.pathname);
+  // Per-locale path (cevrili slug) override; yoksa generic pathname (locale-swap).
+  const lp = args.localizedPaths;
+  const pathFor = (l: string) => normPath(lp?.[l] ?? args.pathname);
 
-  // ✅ canonical SSR tek kaynak
-  const canonical = absUrlJoin(baseUrl, localizedPath(locale, pathname, defaultLocale));
+  // ✅ canonical SSR tek kaynak — mevcut dilin KENDI slug'i
+  const canonical = absUrlJoin(baseUrl, localizedPath(locale, pathFor(locale), defaultLocale));
 
-  // ✅ hreflang SSR tek kaynak
+  // ✅ hreflang SSR tek kaynak — her dil kendi slug'iyla; override varsa yalniz
+  // ceviri bulunan diller (yoksa olmayan slug'a hreflang uretmeyelim).
+  const hreflangLocales = lp ? active.filter((l) => lp[l]) : active;
   const languages: Record<string, string> = {};
-  for (const l of active) {
-    languages[l] = absUrlJoin(baseUrl, localizedPath(l, pathname, defaultLocale));
+  for (const l of hreflangLocales) {
+    languages[l] = absUrlJoin(baseUrl, localizedPath(l, pathFor(l), defaultLocale));
   }
-  languages['x-default'] = absUrlJoin(baseUrl, localizedPath(defaultLocale, pathname, defaultLocale));
+  const xDefaultLocale = lp ? (lp[defaultLocale] ? defaultLocale : hreflangLocales[0]) : defaultLocale;
+  if (xDefaultLocale) {
+    languages['x-default'] = absUrlJoin(baseUrl, localizedPath(xDefaultLocale, pathFor(xDefaultLocale), defaultLocale));
+  }
 
   const ogLocale = toOgLocale(locale);
   const ogAltLocales = active
@@ -334,8 +436,9 @@ export async function buildMetadataFromSeo(
   const metadata: Metadata = {
     metadataBase: new URL(baseUrl),
 
-    title: { default: titleDefault, template: titleTemplate },
+    title: { absolute: finalTitle },
     ...(description ? { description } : {}),
+    ...(keywords ? { keywords: keywords.split(',').map((item) => item.trim()).filter(Boolean) } : {}),
 
     alternates: {
       canonical,
@@ -347,15 +450,18 @@ export async function buildMetadataFromSeo(
       type: ogType,
       siteName,
       url: canonical,
-      title: titleDefault,
+      title: finalTitle,
       ...(description ? { description } : {}),
       locale: ogLocale,
       ...(ogAltLocales.length ? { alternateLocale: ogAltLocales } : {}),
-      ...(ogImages.length ? { images: ogImages.map((url) => ({ url })) } : {}),
+      ...(ogImages.length
+        ? { images: ogImages.map((url) => ({ url, ...(ogImageAlt ? { alt: ogImageAlt } : {}) })) }
+        : {}),
     },
 
     twitter: {
       card: twitterCard,
+      title: finalTitle,
       ...(twitterSite ? { site: twitterSite } : {}),
       ...(twitterCreator ? { creator: twitterCreator } : {}),
       ...(ogImages[0] ? { images: [ogImages[0]] } : {}),
@@ -364,6 +470,16 @@ export async function buildMetadataFromSeo(
     robots: robotsNoindex
       ? { index: false, follow: false }
       : { index: robotsIndex, follow: robotsFollow },
+
+    // Search Console dogrulama (deger DB'de varsa <meta name="google-site-verification"> basilir)
+    ...(googleSiteVerification || bingSiteVerification
+      ? {
+          verification: {
+            ...(googleSiteVerification ? { google: googleSiteVerification } : {}),
+            ...(bingSiteVerification ? { other: { 'msvalidate.01': bingSiteVerification } } : {}),
+          },
+        }
+      : {}),
   };
 
   return metadata;

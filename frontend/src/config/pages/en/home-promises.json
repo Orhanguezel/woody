@@ -1,0 +1,24 @@
+{
+  "eyebrow": "Our Promise",
+  "title": "<em>Measured</em> and safe learning with {{appName}}",
+  "promises": [
+    {
+      "num": "01",
+      "title": "Age-appropriate",
+      "text": "Each level is designed around the attention span, play needs, and repetition rhythm of children aged 3-6.",
+      "target": "AGE"
+    },
+    {
+      "num": "02",
+      "title": "Practical for teachers",
+      "text": "The lesson flow gives teachers a clear path and reduces quality differences between institutions.",
+      "target": "CLASS"
+    },
+    {
+      "num": "03",
+      "title": "Sustainable for institutions",
+      "text": "Physical materials, digital content, and the academy flow build a long-term education model.",
+      "target": "SCHOOL"
+    }
+  ]
+}

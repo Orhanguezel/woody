@@ -34,9 +34,18 @@ export function org(input: {
   url: string;
   logo?: string;
   sameAs?: string[];
+  telephone?: string;
+  email?: string;
   description?: string;
   priceRange?: string;
   areaServed?: string | string[];
+  contactPoint?: Array<{
+    telephone?: string;
+    email?: string;
+    contactType: string;
+    availableLanguage?: string[];
+  }>;
+  founder?: { id?: string; name: string; url?: string };
 }): Thing {
   return {
     '@type': ['Organization', 'ProfessionalService'],
@@ -45,6 +54,19 @@ export function org(input: {
     url: input.url,
     ...(input.logo ? { logo: input.logo } : {}),
     ...(input.sameAs?.length ? { sameAs: input.sameAs } : {}),
+    ...(input.telephone ? { telephone: input.telephone } : {}),
+    ...(input.email ? { email: input.email } : {}),
+    ...(input.contactPoint?.length
+      ? {
+          contactPoint: input.contactPoint.map((point) => ({
+            '@type': 'ContactPoint',
+            contactType: point.contactType,
+            ...(point.telephone ? { telephone: point.telephone } : {}),
+            ...(point.email ? { email: point.email } : {}),
+            ...(point.availableLanguage?.length ? { availableLanguage: point.availableLanguage } : {}),
+          })),
+        }
+      : {}),
     ...(input.description ? { description: input.description } : {}),
     ...(input.priceRange ? { priceRange: input.priceRange } : {}),
     ...(input.areaServed
@@ -53,6 +75,16 @@ export function org(input: {
             '@type': 'Country',
             name,
           })),
+        }
+      : {}),
+    ...(input.founder?.name
+      ? {
+          founder: {
+            '@type': 'Person',
+            ...(input.founder.id ? { '@id': input.founder.id } : {}),
+            name: input.founder.name,
+            ...(input.founder.url ? { url: input.founder.url } : {}),
+          },
         }
       : {}),
   };
@@ -136,6 +168,8 @@ export function localBusiness(input: {
   id?: string;
   name: string;
   alternateName?: string;
+  /** Fatura ünvanı — marka adından farklı olabilir (mesafeli satış künyesi) */
+  legalName?: string;
   description: string;
   url: string;
   telephone?: string;
@@ -162,6 +196,7 @@ export function localBusiness(input: {
     ...(input.id ? { '@id': input.id } : {}),
     name: input.name,
     ...(input.alternateName ? { alternateName: input.alternateName } : {}),
+    ...(input.legalName ? { legalName: input.legalName } : {}),
     description: input.description,
     url: input.url,
     ...(input.telephone ? { telephone: input.telephone } : {}),
@@ -224,14 +259,14 @@ export function faqPage(items: Array<{ question: string; answer: string }>): Thi
 export const faqSchema = faqPage;
 
 // ─────────────────────────────────────────────────────────────────
-// T31-A3 + T31-B1..B4: danışman / içerik schema helper'ları (marka site-config ile uyumlu)
+// Genel içerik schema helper'ları (marka site-config ile uyumlu)
 // ─────────────────────────────────────────────────────────────────
 
 /**
- * Consultant Person schema — danışman detay sayfası için.
+ * Profile Person schema.
  * Person + makesOffer (services) + aggregateRating birleşimi.
  */
-export function consultantPerson(input: {
+export function profilePerson(input: {
   id?: string;
   name: string;
   url: string;
@@ -304,10 +339,10 @@ export function consultantPerson(input: {
   return node;
 }
 
-export const consultantPersonSchema = consultantPerson;
+export const profilePersonSchema = profilePerson;
 
 /**
- * Service / hizmet paketi schema — bağımsız Service node (consultant detayında veya pricing'de).
+ * Service / hizmet schema — bağımsız Service node.
  */
 export function service(input: {
   id?: string;
@@ -342,7 +377,7 @@ export function service(input: {
 }
 
 /**
- * ItemList schema — /consultants liste sayfası için.
+ * ItemList schema — liste sayfaları için.
  */
 export function itemList(input: {
   url: string;
@@ -395,7 +430,7 @@ export function articleEnhanced(input: {
   image?: string | string[];
   datePublished: string; // ISO
   dateModified?: string; // ISO
-  author?: { name: string; url?: string; jobTitle?: string };
+  author?: { id?: string; name: string; url?: string; jobTitle?: string; sameAs?: string[]; image?: string };
   publisherId?: string; // organization @id
   url?: string;
   speakableSelectors?: string[]; // CSS selectors — örn ["h1","[data-speakable]"]
@@ -415,10 +450,15 @@ export function articleEnhanced(input: {
 
   if (input.author) {
     (node as any).author = {
-      '@type': 'Person',
+      '@type': input.author.name.toLowerCase().includes('editorial team') ? 'Organization' : 'Person',
+      // Yazar profil düğümü (/about#author) ile aynı @id: byline, Article ve
+      // Organization.founder tek kişiye bağlanır.
+      ...(input.author.id ? { '@id': input.author.id } : {}),
       name: input.author.name,
       ...(input.author.url ? { url: input.author.url } : {}),
       ...(input.author.jobTitle ? { jobTitle: input.author.jobTitle } : {}),
+      ...(input.author.image ? { image: input.author.image } : {}),
+      ...(input.author.sameAs?.length ? { sameAs: input.author.sameAs } : {}),
     };
   }
 
@@ -439,7 +479,7 @@ export function articleEnhanced(input: {
 export const articleSchema = articleEnhanced;
 
 /**
- * Review schema — danışman yorum kartları için.
+ * Review schema — kullanıcı yorum kartları için.
  */
 export function review(input: {
   itemReviewedId?: string; // Person/Service @id reference

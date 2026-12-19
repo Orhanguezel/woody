@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState, useRef } from 'react';
 import { toast } from 'sonner';
 
 import { useCreateContactPublicMutation } from '@/integrations/rtk/hooks';
@@ -8,6 +8,8 @@ import type { ContactCreatePayload } from '@/integrations/shared';
 import { safeStr, isValidEmail} from '@/integrations/shared';
 
 import { localizePath } from '@/integrations/shared';
+import { AUTH_FIELD_CLS, FOCUS_RING } from '@/lib/a11y';
+import { reportAdsConversion } from '@/lib/ads-conversion';
 
 type ContactFormTranslations = {
   formTitle: string;
@@ -53,8 +55,7 @@ const TOPIC_MAP: Record<TopicKey, keyof ContactFormTranslations> = {
   other: 'topicOther',
 };
 
-const INPUT_CLS =
-  'w-full px-4 py-3 rounded-lg border bg-bg-primary text-text-primary focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20';
+const INPUT_CLS = `${AUTH_FIELD_CLS} rounded-lg`;
 const INPUT_ERR = 'border-error/60';
 const INPUT_OK = 'border-border-light';
 
@@ -65,6 +66,9 @@ export default function ContactForm({ locale, t }: Props) {
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const submitting = useRef(false);
+  const requestId = useRef<string | null>(null);
+  const requestSignature = useRef('');
   const [topic, setTopic] = useState<TopicKey>('appointment');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -111,11 +115,12 @@ export default function ContactForm({ locale, t }: Props) {
     agree: `${formId}-agree`,
   };
 
-  const privacyHref = useMemo(() => localizePath(locale, '/privacy-policy'), [locale]);
-  const termsHref = useMemo(() => localizePath(locale, '/terms'), [locale]);
+  const privacyHref = useMemo(() => localizePath(locale, '/gizlilik'), [locale]);
+  const termsHref = useMemo(() => localizePath(locale, '/kullanim-sartlari'), [locale]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
     setTouched({ firstName: true, phone: true, email: true, message: true, agree: true });
 
     if (
@@ -128,7 +133,12 @@ export default function ContactForm({ locale, t }: Props) {
       return;
     }
 
+    submitting.current = true;
+    const signature = JSON.stringify([fullName,email,phone,computedSubject,message]);
+    if (signature !== requestSignature.current) {requestId.current = null; requestSignature.current = signature;}
+    requestId.current ||= crypto.randomUUID();
     const payload: ContactCreatePayload = {
+      request_id: requestId.current,
       name: fullName,
       email: safeStr(email),
       phone: safeStr(phone),
@@ -138,7 +148,10 @@ export default function ContactForm({ locale, t }: Props) {
     };
 
     try {
-      await createContact(payload).unwrap();
+      const result = await createContact(payload).unwrap();
+      if (!result.id) throw new Error('contact_unverified');
+      reportAdsConversion('form', undefined, {lead_id: result.id, form_type: 'contact', source: 'website'});
+      requestId.current = null;
       toast.success(t.success || 'Sent');
       setFirstName('');
       setLastName('');
@@ -152,11 +165,11 @@ export default function ContactForm({ locale, t }: Props) {
     } catch (err) {
       console.error('createContact error', err);
       toast.error(t.errorGeneric || 'Failed');
-    }
+    } finally { submitting.current = false; }
   };
 
   const inputCls = (field?: 'firstName' | 'phone' | 'email' | 'message') =>
-    `${INPUT_CLS} ${field && hasError(field) ? INPUT_ERR : INPUT_OK}`;
+    `${INPUT_CLS} ${FOCUS_RING} ${field && hasError(field) ? INPUT_ERR : INPUT_OK}`;
 
   return (
     <div className="bg-bg-secondary shadow-soft border border-border-light p-6 md:p-8">
@@ -303,13 +316,13 @@ export default function ContactForm({ locale, t }: Props) {
             />
             <span>
               {t.termsPrefix}{' '}
-              <a className="text-brand-primary hover:underline" href={privacyHref}>
+              <a className={`rounded-sm text-brand-primary hover:underline ${FOCUS_RING}`} href={privacyHref}>
                 {t.terms}
               </a>
               {t.conditions && (
                 <>
                   {' / '}
-                  <a className="text-brand-primary hover:underline" href={termsHref}>
+                  <a className={`rounded-sm text-brand-primary hover:underline ${FOCUS_RING}`} href={termsHref}>
                     {t.conditions}
                   </a>
                 </>
@@ -325,7 +338,7 @@ export default function ContactForm({ locale, t }: Props) {
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center justify-center w-full md:w-auto px-8 py-4 bg-brand-primary text-text-on-dark font-normal uppercase tracking-[0.2em] hover:bg-brand-hover transition-all duration-300 shadow-soft rounded-sm disabled:opacity-60"
+            className={`inline-flex w-full items-center justify-center rounded-sm bg-brand-primary px-8 py-4 font-normal uppercase tracking-[0.2em] text-text-on-dark shadow-soft transition-all duration-300 hover:bg-brand-hover disabled:opacity-60 md:w-auto ${FOCUS_RING}`}
           >
             {isLoading ? t.sending : t.submit}
           </button>

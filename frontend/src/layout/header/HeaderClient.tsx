@@ -1,26 +1,28 @@
 'use client';
 
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { tUi } from '@/i18n/staticUi';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Languages, Menu, ShoppingBag, X } from 'lucide-react';
 
 import HeaderOffcanvas from './HeaderOffcanvas';
 import MegaMenuPanel from './MegaMenuPanel';
+import { SiteLogo } from '@/layout/SiteLogo';
 import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
-import { useGetMyConsultantStatsQuery } from '@/integrations/rtk/private/consultant_self.endpoints';
-import type { PublicMenuItemDto, User } from '@/integrations/shared';
+import type { PublicMenuItemDto } from '@/integrations/shared';
 import { localizePath } from '@/integrations/shared';
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { IconUser } from '@/components/ui/icons';
-import ThemeToggle from '@/components/system/ThemeToggle';
 import {
   getHeaderFallbackMenu,
   getPublicAppName,
-  getWordMarkLine1,
-  getWordMarkLine2,
 } from '@/lib/site-config';
+import { WOODY_LOCALES } from '@/components/woody/routes';
+import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
+import { FOCUS_RING } from '@/lib/a11y';
 
 // Menu API boş gelirse src/config/site-defaults.json (navigation.headerFallbackMenu)
 type FallbackMenuItem = {
@@ -32,8 +34,26 @@ type FallbackMenuItem = {
 
 const FALLBACK_MENU: FallbackMenuItem[] = getHeaderFallbackMenu() as FallbackMenuItem[];
 
+const REFERENCE_NAV = [
+  { id: 'ref-home', url: '/', labels: { tr: 'HOME', en: 'HOME', de: 'HOME' } },
+  { id: 'ref-store', url: '/store', labels: { tr: 'WOODY STORE', en: 'WOODY STORE', de: 'WOODY STORE' } },
+  { id: 'ref-preschool', url: '/preschool', labels: { tr: 'OKUL', en: 'SCHOOL', de: 'SCHULE' } },
+  { id: 'ref-workshop', url: '/workshop', labels: { tr: 'MINI SCHOOL', en: 'MINI SCHOOL', de: 'MINI SCHOOL' } },
+  { id: 'ref-home-tutor', url: '/home-tutor', labels: { tr: 'EV & ÖZEL DERS', en: 'HOME & PRIVATE LESSON', de: 'ZUHAUSE & EINZELUNTERRICHT' } },
+  { id: 'ref-academy', url: '/woody-academy', labels: { tr: 'WOODY ACADEMY', en: 'WOODY ACADEMY', de: 'WOODY ACADEMY' } },
+  { id: 'ref-blog', url: '/blog', labels: { tr: 'BLOG', en: 'BLOG', de: 'BLOG' } },
+] as const;
+
 type MenuItemWithChildren = PublicMenuItemDto & {
   children?: MenuItemWithChildren[];
+};
+
+const isActivePath = (pathname: string | null, locale: string, rawUrl: string) => {
+  const clean = cleanHashLink(rawUrl || '/');
+  const localized = localizePath(locale, clean);
+  const current = pathname || '/';
+  if (clean === '/') return current === localized || current === `/${locale}`;
+  return current === localized || current.startsWith(`${localized}/`);
 };
 
 const isExternalHref = (href: string) =>
@@ -41,44 +61,45 @@ const isExternalHref = (href: string) =>
 
 const cleanHashLink = (href: string) => {
   if (!href) return href;
-  // Convert #about or /#about to /about
-  if (href.startsWith('#')) return `/${href.substring(1)}`;
-  if (href.startsWith('/#')) return `/${href.substring(2)}`;
-  // Handle case like referanslar#about -> /about (assuming it's a home page section)
-  if (href.includes('#')) return `/${href.split('#')[1]}`;
-  return href;
+  let clean = href;
+  if (clean.startsWith('#')) return `/${clean.substring(1)}`;
+  if (clean.startsWith('/#')) return `/${clean.substring(2)}`;
+  const localePattern = WOODY_LOCALES.map((loc) => loc.replace('-', '\\-')).join('|');
+  clean = clean.replace(new RegExp(`^\\/(${localePattern})(\\/|$)`, 'i'), '/');
+  if (clean.includes('#')) return `/${clean.split('#')[1]}`;
+  return clean === '' ? '/' : clean;
 };
 
-type HeaderMegaMenuKind = 'discover';
-
-function normalizeMenuToken(value: unknown): string {
-  return String(value ?? '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+function flattenMenu(items: MenuItemWithChildren[]): MenuItemWithChildren[] {
+  return items.flatMap((item) => [item, ...flattenMenu(item.children ?? [])]);
 }
 
-function resolveHeaderMegaMenuKind(item: MenuItemWithChildren, children: MenuItemWithChildren[]): HeaderMegaMenuKind | undefined {
-  const parentToken = normalizeMenuToken(`${item.id ?? ''} ${item.title ?? ''} ${item.url ?? ''}`);
+function isPublicAuthMenuItem(item: MenuItemWithChildren): boolean {
+  const rawUrl = cleanHashLink(String(item.url || (item as any).href || '')).toLowerCase();
+  const title = String(item.title || (item as any).label || '').toLowerCase();
+  return /(^|\/)(login|register|logout|auth)(\/|$)/.test(rawUrl)
+    || /\b(login|register|registrieren|anmelden|sign in|sign up)\b/i.test(title)
+    || /\b(giriş|kayıt|çıkış)\b/i.test(title);
+}
 
-  if (
-    parentToken.includes('kesfet') ||
-    parentToken.includes('explore') ||
-    parentToken.includes('discover') ||
-    parentToken.includes('mi-h-discover')
-  ) {
-    return 'discover';
-  }
+function filterPublicMenu(items: MenuItemWithChildren[]): MenuItemWithChildren[] {
+  return items
+    .filter((item) => !isPublicAuthMenuItem(item))
+    .map((item) => ({
+      ...item,
+      children: item.children?.length ? filterPublicMenu(item.children) : undefined,
+    }));
+}
 
-  const childToken = normalizeMenuToken(
-    children.map((child) => `${child.id ?? ''} ${child.title ?? ''} ${child.url ?? ''}`).join(' '),
-  );
-
-  if (childToken.includes('explore') || childToken.includes('kesfet') || childToken.includes('education')) {
-    return 'discover';
-  }
-
-  return undefined;
+function sortMenu(items: MenuItemWithChildren[]): MenuItemWithChildren[] {
+  return items
+    .filter((item) => !isPublicAuthMenuItem(item))
+    .slice()
+    .sort((a, b) => ((a as any)?.order_num ?? 0) - ((b as any)?.order_num ?? 0))
+    .map((item) => ({
+      ...item,
+      children: item.children?.length ? sortMenu(item.children) : undefined,
+    }));
 }
 
 type HeaderClientBrand = {
@@ -95,19 +116,6 @@ function getSettingString(value: unknown, key: string) {
   return typeof raw === 'string' && raw.trim() ? raw : undefined;
 }
 
-function roleToString(role: unknown): string {
-  if (typeof role === 'string') return role.toLowerCase();
-  if (typeof role !== 'object' || role === null) return '';
-  const raw = (role as { name?: unknown; role?: unknown }).name ?? (role as { role?: unknown }).role;
-  return typeof raw === 'string' ? raw.toLowerCase() : '';
-}
-
-function hasUserRole(user: User | null, roleName: string) {
-  const target = roleName.toLowerCase();
-  if (roleToString(user?.role) === target) return true;
-  return Array.isArray(user?.roles) && user.roles.some((role) => roleToString(role) === target);
-}
-
 type HeaderClientProps = {
   brand?: HeaderClientBrand;
   locale?: string;
@@ -120,15 +128,7 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const { isAuthenticated, user } = useAuthStore();
-  const isConsultant = hasUserRole(user, 'consultant');
-
-  // T29-4: Consultant rolündeki kullanıcının bekleyen anlık talep sayısı (header rozet için)
-  const { data: consultantStats } = useGetMyConsultantStatsQuery(undefined, {
-    skip: !isAuthenticated || !isConsultant,
-    pollingInterval: 30_000, // 30sn'de bir taze say
-  });
-  const pendingRequestNow = consultantStats?.requested_now_count ?? 0;
+  const { isAuthenticated } = useAuthStore();
 
   const locale = useLocaleShort(localeProp);
   const { ui } = useUiSection('ui_header', locale);
@@ -149,8 +149,32 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
   // kullanılır. RTK Query çağrısı yok — server/client farkını tamamen ortadan kaldırır.
   // (Menü değişiklikleri admin'den sayfa yenilenmesiyle yansır; revalidate: 60sn.)
   const headerMenuItems: MenuItemWithChildren[] = useMemo(() => {
+    const mapReferenceFallback = (sourceItems: MenuItemWithChildren[]): MenuItemWithChildren[] => {
+      const flat = flattenMenu(filterPublicMenu(sourceItems));
+      return REFERENCE_NAV.map((ref, index) => {
+        const apiItem = flat.find((item) => cleanHashLink(String(item.url || '')) === ref.url);
+        return {
+          id: apiItem?.id || ref.id,
+          url: apiItem?.url || ref.url,
+          title: ref.labels[locale as keyof typeof ref.labels] || ref.labels.en,
+          order_num: apiItem?.order_num ?? (index + 1) * 10,
+        } as MenuItemWithChildren;
+      });
+    };
+
     if (initialMenuItems && initialMenuItems.length > 0) {
-      return initialMenuItems.slice().sort((a, b) => ((a as any)?.order_num ?? 0) - ((b as any)?.order_num ?? 0)) as MenuItemWithChildren[];
+      // DB menusu TEK kaynak: admin'den eklenen ogeler (orn. Woody Dijital) dusurulmez.
+      // REFERENCE_NAV kilidi KALDIRILDI — yalnizca URL bazli dedupe yapilir.
+      const flat = flattenMenu(filterPublicMenu(sortMenu(initialMenuItems as MenuItemWithChildren[])));
+      const seen = new Set<string>();
+      const out: MenuItemWithChildren[] = [];
+      for (const item of flat) {
+        const key = cleanHashLink(String(item.url || ''));
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push(item);
+      }
+      if (out.length > 0) return out;
     }
     // initialMenuItems boş ise (SSR fetch başarısız) — varsayılan linkleri locale'e göre üret
     const mapItem = (m: FallbackMenuItem): MenuItemWithChildren => ({
@@ -161,7 +185,7 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
         ? { children: m.children.map(mapItem) as MenuItemWithChildren[] }
         : {}),
     } as MenuItemWithChildren);
-    return FALLBACK_MENU.map(mapItem);
+    return mapReferenceFallback(FALLBACK_MENU.map(mapItem));
   }, [locale, initialMenuItems]);
 
   useEffect(() => {
@@ -173,36 +197,38 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
   const homeHref = localizePath(locale, '/');
-  const consultantsHref = localizePath(locale, '/consultants');
-  const consultantPanelHref = localizePath(locale, '/me/consultant');
+  const profileHref = localizePath(locale, '/profile');
 
   return (
     <Fragment>
       <HeaderOffcanvas open={open} onClose={() => setOpen(false)} brand={resolvedBrand} locale={locale} />
 
-      <header data-test-marker="antigravity-fix-v1" className="relative z-[1000]">
+      <header className="relative z-[1000]">
         <nav
-          className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between transition-all duration-500 px-6 lg:px-12
+          aria-label={tUi(locale, 'Main navigation')}
+          className={`fixed left-0 right-0 top-0 z-50 border-b border-transparent bg-white transition-all duration-500
             ${scrolled
-              ? 'py-4 bg-[var(--gm-bg)]/92 backdrop-blur-[12px] border-b border-[var(--gm-border-soft)] shadow-sm'
-              : 'py-6 lg:py-8 bg-transparent'
+              ? 'shadow-sm'
+              : ''
             }`}
         >
-          {/* Brand Logo (Branded Text) */}
-          <Link href={homeHref} className="flex flex-col items-center no-underline group">
-            <span className="font-display font-semibold text-[16px] lg:text-[18px] tracking-[0.18em] text-[var(--gm-gold-deep)] transition-colors group-hover:text-[var(--gm-gold)]">
-              {getWordMarkLine1()}
-            </span>
-            {getWordMarkLine2() ? (
-              <span className="font-display text-[9px] lg:text-[10px] tracking-[0.32em] text-[var(--gm-text-dim)] mt-0.5">
-                {getWordMarkLine2()}
-              </span>
-            ) : null}
-          </Link>
+          <div className="mx-auto flex h-[72px] w-full max-w-[1400px] items-center justify-between px-6 md:px-12">
+            <Link
+              href={homeHref}
+              className={`flex shrink-0 items-center no-underline group rounded-md ${FOCUS_RING}`}
+              aria-label={tUi(locale, 'Home')}
+            >
+              <SiteLogo
+                alt={resolvedBrand.name}
+                wrapperClassName="!w-auto h-[56px] md:h-[64px]"
+                className="!w-auto h-full object-contain"
+                priority
+              />
+            </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-12">
-            <ul className="flex gap-8 list-none m-0 p-0 items-center">
+          <div className="hidden md:flex items-center gap-8">
+            <ul className="flex gap-5 lg:gap-7 list-none m-0 p-0 items-center">
               {headerMenuItems.map((item) => {
                 const rawUrl = (item.url || '') as string;
                 const label = item.title || 'Link';
@@ -211,25 +237,16 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
                 const href = rawUrl
                   ? (isExternalHref(rawUrl) ? rawUrl : localizePath(locale, cleanHashLink(rawUrl)))
                   : '#';
+                const cleanUrl = cleanHashLink(rawUrl);
+                const active = isActivePath(pathname, locale, rawUrl);
 
                 if (hasChildren) {
-                  let expertiseFilter: string | undefined;
-                  let panelEyebrow: string | undefined;
-                  const consultantsHeading = locale === 'tr' ? 'Uzman Danışmanlar' : locale === 'de' ? 'Beraterinnen & Berater' : 'Featured Consultants';
-                  let allConsultantsExpertise: string | undefined;
-                  const megaMenuKind = resolveHeaderMegaMenuKind(item, children);
-
-                  if (megaMenuKind === 'discover') {
-                    expertiseFilter = 'education';
-                    allConsultantsExpertise = 'education';
-                    panelEyebrow = label;
-                  }
-
                   return (
                     <li key={item.id} className="static group/dd">
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1.5 font-serif text-[13px] font-normal tracking-[0.05em] text-[var(--gm-text)] hover:text-[var(--gm-primary)] transition-colors cursor-default"
+                        className={`inline-flex items-center gap-1.5 rounded-md font-serif text-[13px] font-normal tracking-[0.05em] text-[var(--gm-text)] hover:text-[var(--gm-primary)] transition-colors cursor-default ${FOCUS_RING}`}
+                        aria-haspopup="true"
                       >
                         {label}
                         <ChevronDown className="w-3 h-3 transition-transform group-hover/dd:rotate-180" />
@@ -238,13 +255,8 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
                         <div className="mx-auto w-fit px-6 lg:px-12 drop-shadow-2xl pt-2">
                           <MegaMenuPanel
                             links={children.map((c) => ({ id: c.id, url: (c as any).url, title: c.title }))}
-                            expertise={expertiseFilter}
                             locale={locale}
-                            consultantsHeading={consultantsHeading}
-                            allConsultantsLabel={locale === 'tr' ? 'Tümünü Gör' : locale === 'de' ? 'Alle ansehen' : 'See All'}
-                            allConsultantsExpertise={allConsultantsExpertise}
-                            panelEyebrow={panelEyebrow || label}
-                            limit={expertiseFilter ? 4 : 0}
+                            panelEyebrow={label}
                           />
                         </div>
                       </div>
@@ -254,100 +266,108 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
 
                 return (
                   <li key={item.id}>
-                    <Link href={href} className="font-serif text-[13px] font-normal tracking-[0.05em] text-[var(--gm-text)] hover:text-[var(--gm-gold-deep)] transition-colors relative group">
+                    <Link
+                      href={href}
+                      className={
+                        cleanUrl === '/store'
+                          ? `inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[var(--gm-primary)] px-4 py-2 text-[11px] font-semibold tracking-[0.10em] text-white shadow-[var(--gm-shadow-soft)] transition hover:-translate-y-0.5 hover:bg-[var(--gm-primary-dark)] lg:text-[12px] ${FOCUS_RING}`
+                          : `relative rounded-md pb-1 text-[11px] lg:text-[12px] font-medium tracking-[0.15em] text-gray-600 transition-colors hover:text-black ${active ? 'border-b-2 border-black text-black' : ''} ${FOCUS_RING}`
+                      }
+                    >
+                      {cleanUrl === '/store' ? <ShoppingBag className="size-3.5" aria-hidden /> : null}
                       {label}
-                      <span className="absolute bottom-[-4px] left-0 w-0 h-[1px] bg-[var(--gm-gold)] transition-all duration-300 group-hover:w-full" />
                     </Link>
                   </li>
                 );
               })}
             </ul>
 
-            <div className="flex items-center gap-6">
-              <ThemeToggle />
+            <div className="flex items-center gap-4">
+              <details className="group/lang relative">
+                <summary
+                  className={`flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/70 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--gm-text)] ${FOCUS_RING}`}
+                  aria-label={ui('ui_header_language', tUi(locale, 'Language selection'))}
+                >
+                  <Languages className="size-4 text-[var(--gm-primary)]" aria-hidden />
+                  {ui('ui_header_language', tUi(locale, 'Language'))}
+                  <ChevronDown className="size-3 transition group-open/lang:rotate-180" aria-hidden />
+                </summary>
+                <div className="absolute right-0 top-full mt-2 min-w-44 rounded-lg border border-[var(--gm-border-soft)] bg-[var(--gm-surface)] p-3 shadow-[var(--gm-shadow-card)]">
+                  <LanguageSwitcher />
+                </div>
+              </details>
               {isAuthenticated && (
                 <Link
-                  href={localizePath(locale, '/dashboard')}
-                  className="inline-flex items-center gap-2 text-[12px] font-bold tracking-[0.18em] uppercase text-[var(--gm-text)] hover:text-[var(--gm-gold-deep)] transition-colors"
-                  title={locale === 'tr' ? 'Panelim' : 'Dashboard'}
+                  href={profileHref}
+                  className={`inline-flex items-center gap-2 rounded-md text-[12px] font-bold uppercase tracking-[0.18em] text-[var(--gm-text)] transition-colors hover:text-[var(--gm-gold-deep)] ${FOCUS_RING}`}
+                  aria-label={tUi(locale, 'My profile')}
                 >
                   <IconUser className="w-4 h-4" />
-                  {locale === 'tr' ? 'Panel' : 'Dashboard'}
+                  {tUi(locale, 'Profile')}
                 </Link>
               )}
-              {isConsultant && (
-                <Link
-                  href={consultantPanelHref}
-                  className="relative inline-flex items-center gap-2 text-[12px] font-bold tracking-[0.18em] uppercase text-[var(--gm-gold)] hover:text-[var(--gm-gold-light)] transition-colors"
-                  title={locale === 'tr' ? 'Danışman Paneli' : 'Consultant Panel'}
-                >
-                  {locale === 'tr' ? 'Danışman Paneli' : 'Consultant Panel'}
-                  {pendingRequestNow > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-bold animate-pulse">
-                      ⚡{pendingRequestNow}
-                    </span>
-                  )}
-                </Link>
-              )}
-              <Link href={consultantsHref} className="btn-premium py-2.5 px-6 text-[12px]">
-                {ui('ui_header_cta', 'DANIŞMAN BUL')}
-              </Link>
-
-              {/* Hamburger Toggle */}
-              <button
-                type="button"
-                aria-label={locale === 'tr' ? 'Menüyü aç' : 'Open menu'}
-                className="flex flex-col gap-1.5 cursor-pointer group"
-                onClick={() => setOpen(true)}
-              >
-                <span className="w-6 h-[1px] bg-[var(--gm-gold)] transition-all group-hover:w-8" />
-                <span className="w-8 h-[1px] bg-[var(--gm-gold)]" />
-                <span className="w-6 h-[1px] bg-[var(--gm-gold)] ml-auto transition-all group-hover:w-8" />
-              </button>
             </div>
           </div>
 
           {/* Mobile Right */}
-          <div className="flex lg:hidden items-center gap-3">
-            <ThemeToggle />
+          <div className="flex md:hidden items-center gap-3">
+            <details className="group/lang relative">
+              <summary
+                className={`flex cursor-pointer list-none items-center rounded-md border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/70 p-2 text-[var(--gm-text)] ${FOCUS_RING}`}
+                aria-label={ui('ui_header_language', tUi(locale, 'Language selection'))}
+              >
+                <Languages className="size-4" aria-hidden />
+              </summary>
+              <div className="absolute right-0 top-full mt-2 min-w-40 rounded-lg border border-[var(--gm-border-soft)] bg-[var(--gm-surface)] p-3 shadow-[var(--gm-shadow-card)]">
+                <LanguageSwitcher />
+              </div>
+            </details>
             {isAuthenticated && (
-              <Link href={localizePath(locale, '/profile')} className="p-2 text-[var(--gm-text)]">
-                <IconUser className="w-5 h-5" />
+              <Link
+                href={localizePath(locale, '/profile')}
+                className={`rounded-md p-2 text-[var(--gm-text)] ${FOCUS_RING}`}
+                aria-label={tUi(locale, 'My profile')}
+              >
+                <IconUser className="w-5 h-5" aria-hidden />
               </Link>
             )}
             <button
               type="button"
               aria-label={
                 mobileOpen
-                  ? (locale === 'tr' ? 'Mobil menüyü kapat' : 'Close mobile menu')
-                  : (locale === 'tr' ? 'Mobil menüyü aç' : 'Open mobile menu')
+                  ? (tUi(locale, 'Close mobile menu'))
+                  : (tUi(locale, 'Open mobile menu'))
               }
               aria-expanded={mobileOpen}
-              className="flex flex-col gap-1.5"
+              aria-controls="header-mobile-nav"
+              className={`rounded-md p-2 text-black ${FOCUS_RING}`}
               onClick={() => setMobileOpen(!mobileOpen)}
             >
-              <span className={`w-6 h-[1px] bg-[var(--gm-gold)] transition-all ${mobileOpen ? 'rotate-45 translate-y-[7.5px]' : ''}`} />
-              <span className={`w-6 h-[1px] bg-[var(--gm-gold)] ${mobileOpen ? 'opacity-0' : ''}`} />
-              <span className={`w-6 h-[1px] bg-[var(--gm-gold)] transition-all ${mobileOpen ? '-rotate-45 -translate-y-[7.5px]' : ''}`} />
+              {mobileOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
             </button>
+          </div>
           </div>
         </nav>
 
         {/* Mobile Menu Dropdown */}
         <div
-          className={`fixed inset-0 z-[40] bg-[var(--gm-bg)]/98 backdrop-blur-xl transition-all duration-500 lg:hidden flex flex-col justify-center items-center px-12 text-center
-            ${mobileOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
+          id="header-mobile-nav"
+          aria-hidden={!mobileOpen}
+          aria-label={tUi(locale, 'Mobile menu')}
+          className={`fixed left-0 right-0 top-[72px] z-[49] border-t border-gray-100 bg-white px-6 py-4 shadow-lg transition-all duration-300 md:hidden
+            ${mobileOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0 pointer-events-none'}`}
         >
-          <ul className="flex flex-col gap-6 list-none m-0 p-0 mb-12 max-h-[70vh] overflow-y-auto">
+          <ul className="m-0 flex max-h-[70vh] list-none flex-col gap-0 overflow-y-auto p-0">
             {headerMenuItems.map((item) => {
               const children = item.children ?? [];
               const hasChildren = children.length > 0;
               const itemUrl = item.url || '';
+              const cleanUrl = cleanHashLink(itemUrl);
               return (
-                <li key={item.id} className="text-center">
+                <li key={item.id} className="text-left">
                   {hasChildren ? (
                     <details className="group/m">
-                      <summary className="flex items-center justify-center gap-2 cursor-pointer font-display text-2xl tracking-widest text-[var(--gm-gold)] list-none">
+                      <summary className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-md py-3 text-[13px] font-medium tracking-[0.15em] text-gray-600 ${FOCUS_RING}`}>
                         {item.title}
                         <ChevronDown className="w-4 h-4 transition-transform group-open/m:rotate-180" />
                       </summary>
@@ -358,7 +378,7 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
                             <li key={c.id}>
                               <Link
                                 href={isExternalHref(cu) ? cu : localizePath(locale, cleanHashLink(cu))}
-                                className="font-serif text-lg italic text-[var(--gm-text-dim)] hover:text-[var(--gm-gold)]"
+                                className={`rounded-md font-serif text-lg italic text-[var(--gm-text-dim)] hover:text-[var(--gm-gold)] ${FOCUS_RING}`}
                                 onClick={() => setMobileOpen(false)}
                               >
                                 {c.title}
@@ -371,9 +391,14 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
                   ) : (
                     <Link
                       href={itemUrl ? (isExternalHref(itemUrl) ? itemUrl : localizePath(locale, cleanHashLink(itemUrl))) : '#'}
-                      className="font-display text-2xl tracking-widest text-[var(--gm-gold)]"
+                      className={
+                        cleanUrl === '/store'
+                          ? `my-2 flex items-center justify-center gap-2 rounded-lg bg-[var(--gm-primary)] px-4 py-3 text-center text-[13px] font-semibold tracking-[0.10em] text-white shadow-[var(--gm-shadow-soft)] ${FOCUS_RING}`
+                          : `block rounded-md py-3 text-[13px] font-medium tracking-[0.15em] text-gray-600 ${FOCUS_RING}`
+                      }
                       onClick={() => setMobileOpen(false)}
                     >
+                      {cleanUrl === '/store' ? <ShoppingBag className="size-4" aria-hidden /> : null}
                       {item.title}
                     </Link>
                   )}
@@ -381,23 +406,6 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
               );
             })}
           </ul>
-          <Link href={consultantsHref} className="btn-premium w-full max-w-xs text-center" onClick={() => setMobileOpen(false)}>
-            {ui('ui_header_cta', 'DANIŞMAN BUL')}
-          </Link>
-          {isConsultant && (
-            <Link
-              href={consultantPanelHref}
-              className="mt-4 inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full border border-[var(--gm-gold)]/40 px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--gm-gold)]"
-              onClick={() => setMobileOpen(false)}
-            >
-              {locale === 'tr' ? 'Danışman Paneli' : 'Consultant Panel'}
-              {pendingRequestNow > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-bold animate-pulse">
-                  ⚡{pendingRequestNow}
-                </span>
-              )}
-            </Link>
-          )}
         </div>
       </header>
     </Fragment>
