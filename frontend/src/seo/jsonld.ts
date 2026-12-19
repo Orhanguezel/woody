@@ -234,7 +234,9 @@ export function localBusiness(input: {
     ...(input.image ? { image: input.image } : {}),
     ...(input.logo ? { logo: input.logo } : {}),
     ...(input.sameAs?.length ? { sameAs: input.sameAs } : {}),
-    ...(input.openingHours?.length ? { openingHoursSpecification: input.openingHours } : {}),
+    // "Mo-Fr 09:00-18:00" biçimindeki metinler schema.org'da openingHours'tur; openingHoursSpecification
+    // nesne ister — metni oraya yazmak saat verisi geldiğinde geçersiz şema üretirdi.
+    ...(input.openingHours?.length ? { openingHours: input.openingHours } : {}),
     ...(input.serviceType
       ? {
           makesOffer: {
