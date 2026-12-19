@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { StoreProduct } from '../store/types';
 import { CheckCircle2, ChevronLeft, ChevronRight, Circle, ShoppingCart } from 'lucide-react';
 
 import { FOCUS_RING } from '@/lib/a11y';
+import { reportFunnelEvent } from '@/lib/analytics-events';
 import { WhatsAppLink } from '@/components/common/WhatsAppLink';
 import { tUi } from '@/i18n/staticUi';
 
@@ -76,6 +77,19 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
   const [currentBlock, setCurrentBlock] = useState<BlockKey>('A');
   const [result, setResult] = useState<LevelKey | null>(null);
   const [transition, setTransition] = useState('');
+  const startedRef = useRef(false);
+  // Huni: ilk cevapta level_finder_start, sonuçta level_finder_complete (yalnız seviye adı).
+  const answer = (id: number, value: boolean) => {
+    if (!startedRef.current) {
+      startedRef.current = true;
+      reportFunnelEvent('level_finder_start', { locale });
+    }
+    setAnswers((prev) => ({ ...prev, [id]: value }));
+  };
+  const finish = (level: LevelKey) => {
+    setResult(level);
+    reportFunnelEvent('level_finder_complete', { locale, level });
+  };
 
   const currentQuestions = useMemo(() => questions.filter((question) => question.block === currentBlock), [currentBlock]);
   const blockIndex = blocks.indexOf(currentBlock);
@@ -87,12 +101,12 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
     const yesCount = currentQuestions.reduce((sum, question) => sum + (answers[question.id] === true ? 1 : 0), 0);
     const calculated = nextResult(currentBlock, yesCount);
     if (calculated) {
-      setResult(calculated);
+      finish(calculated);
       return;
     }
     const nextBlock = blocks[blockIndex + 1];
     if (!nextBlock) {
-      setResult('senior');
+      finish('senior');
       return;
     }
     setTransition(nextBlock === 'B' ? 'Junior seviyeye geçiyoruz!' : 'Senior seviyeye geçiyoruz!');
@@ -148,6 +162,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                   onClick={() => {
                     setResult(null);
                     setAnswers({});
+                    startedRef.current = false;
                     setCurrentBlock('A');
                   }}
                   className={`text-sm text-gray-500 underline hover:text-gray-700 ${FOCUS_RING}`}
@@ -223,7 +238,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                           <button
                             key={option.label}
                             type="button"
-                            onClick={() => setAnswers((prev) => ({ ...prev, [question.id]: option.value }))}
+                            onClick={() => answer(question.id, option.value)}
                             className={`flex items-center gap-2.5 rounded-xl border-2 px-5 py-2.5 text-sm font-semibold transition ${
                               active
                                 ? option.color === 'green'

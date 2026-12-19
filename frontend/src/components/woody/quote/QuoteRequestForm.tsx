@@ -1,9 +1,10 @@
 'use client';
 
-import { FormEvent, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 
 import { FOCUS_RING } from '@/lib/a11y';
 import { reportAdsConversion } from '@/lib/ads-conversion';
+import { reportFunnelEvent } from '@/lib/analytics-events';
 
 export type QuoteFormCopy = {
   title?: string;
@@ -54,6 +55,28 @@ export default function QuoteRequestForm({ copy, source }: Props) {
   const requestId = useRef<string | null>(null);
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const started = useRef(false);
+
+  // Huni: form ekranda göründüğünde bir kez form_view; ilk alana dokunulunca bir kez form_start.
+  useEffect(() => {
+    const node = formRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        reportFunnelEvent('form_view', { form_type: 'quote', source });
+        observer.disconnect();
+      }
+    }, { threshold: 0.4 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [source]);
+
+  function markStarted() {
+    if (started.current) return;
+    started.current = true;
+    reportFunnelEvent('form_start', { form_type: 'quote', source });
+  }
 
   function setField(name: keyof ReturnType<typeof initialForm>, value: string | boolean) {
     requestId.current = null;
@@ -105,7 +128,7 @@ export default function QuoteRequestForm({ copy, source }: Props) {
           ) : null}
         </div>
 
-        <form onSubmit={onSubmit} className="grid gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+        <form ref={formRef} onFocusCapture={markStarted} onSubmit={onSubmit} className="grid gap-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm md:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <input className={`rounded-md border border-gray-200 px-3 py-3 text-sm ${FOCUS_RING}`} required placeholder={fields.orgName} value={form.org_name} onChange={(event) => setField('org_name', event.target.value)} />
             <input className={`rounded-md border border-gray-200 px-3 py-3 text-sm ${FOCUS_RING}`} required placeholder={fields.contactName} value={form.contact_name} onChange={(event) => setField('contact_name', event.target.value)} />
