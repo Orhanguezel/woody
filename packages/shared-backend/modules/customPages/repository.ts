@@ -4,6 +4,7 @@ import { db } from '../../db/client';
 import { normalizeLocaleStr, packContent, toBool } from '../_shared';
 import { customPages, customPagesI18n } from './schema';
 import type { CreateCustomPageInput, ListQueryInput, UpdateCustomPageInput } from './validation';
+import { getRuntimeDefaultLocale } from '../../core/i18n';
 
 type PageRow = {
   id: string;
@@ -42,9 +43,17 @@ function normalizeRow<T extends PageRow>(row: T): T {
   };
 }
 
+/**
+ * Yedek dil KODDA SABIT DEGILDIR: kurulumun varsayilan dili veriden gelir
+ * (site_settings.default_locale). Sabit 'tr' yedegi, varsayilani Ingilizce
+ * olan bir kurulumda kaydin bulunamamasina yol acar — donor kalintisiydi.
+ */
 function pickLocalizedRow<T extends PageRow>(rows: T[], locale: string): T | null {
   if (!rows.length) return null;
-  const row = rows.find((row) => row.locale === locale) ?? rows.find((row) => row.locale === 'tr') ?? rows[0] ?? null;
+  const fallback = getRuntimeDefaultLocale();
+  const row = rows.find((row) => row.locale === locale)
+    ?? rows.find((row) => row.locale === fallback)
+    ?? rows[0] ?? null;
   return row ? (normalizeRow(row) as T) : null;
 }
 
@@ -60,7 +69,7 @@ function buildPageConditions(params: ListQueryInput) {
 }
 
 export async function repoListCustomPages(params: ListQueryInput) {
-  const locale = normalizeLocaleStr(params.locale) || 'tr';
+  const locale = normalizeLocaleStr(params.locale) || getRuntimeDefaultLocale();
   const conditions = buildPageConditions(params);
   const rows = await db
     .select({
@@ -84,7 +93,7 @@ export async function repoListCustomPages(params: ListQueryInput) {
     })
     .from(customPages)
     .innerJoin(customPagesI18n, eq(customPages.id, customPagesI18n.page_id))
-    .where(and(...conditions, inArray(customPagesI18n.locale, [locale, 'tr'])))
+    .where(and(...conditions, inArray(customPagesI18n.locale, [locale, getRuntimeDefaultLocale()])))
     .orderBy(asc(customPages.display_order), asc(customPagesI18n.title));
 
   const picked = new Map<string, PageRow>();
@@ -97,7 +106,7 @@ export async function repoListCustomPages(params: ListQueryInput) {
   return Array.from(picked.values()).slice(params.offset, params.offset + params.limit);
 }
 
-export async function repoGetCustomPageById(id: string, locale = 'tr') {
+export async function repoGetCustomPageById(id: string, locale = getRuntimeDefaultLocale()) {
   const rows = await db
     .select({
       id: customPages.id,
@@ -120,13 +129,13 @@ export async function repoGetCustomPageById(id: string, locale = 'tr') {
     })
     .from(customPages)
     .innerJoin(customPagesI18n, eq(customPages.id, customPagesI18n.page_id))
-    .where(and(eq(customPages.id, id), inArray(customPagesI18n.locale, [locale, 'tr'])))
+    .where(and(eq(customPages.id, id), inArray(customPagesI18n.locale, [locale, getRuntimeDefaultLocale()])))
     .orderBy(desc(customPagesI18n.locale));
 
   return pickLocalizedRow(rows, locale);
 }
 
-export async function repoGetCustomPageBySlug(slug: string, locale = 'tr') {
+export async function repoGetCustomPageBySlug(slug: string, locale = getRuntimeDefaultLocale()) {
   const pageHit = await db
     .select({ page_id: customPagesI18n.page_id })
     .from(customPagesI18n)
@@ -158,7 +167,7 @@ export async function repoGetCustomPageBySlug(slug: string, locale = 'tr') {
     })
     .from(customPages)
     .innerJoin(customPagesI18n, eq(customPages.id, customPagesI18n.page_id))
-    .where(and(eq(customPages.id, pageId), inArray(customPagesI18n.locale, [locale, 'tr'])))
+    .where(and(eq(customPages.id, pageId), inArray(customPagesI18n.locale, [locale, getRuntimeDefaultLocale()])))
     .orderBy(desc(customPagesI18n.locale));
 
   return pickLocalizedRow(rows, locale);

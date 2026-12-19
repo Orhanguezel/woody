@@ -69,3 +69,12 @@ export {
   adminGetAppLocales,
   adminGetDefaultLocale,
 } from './admin.controller';
+
+export {
+  APPEARANCE_KEYS,
+  CUSTOM_CSS_MAX_BYTES,
+  SettingValueError,
+  validateAppearanceSettingValue,
+  validateCustomCss,
+  validateDesignTokens,
+} from './designTokens.validation';

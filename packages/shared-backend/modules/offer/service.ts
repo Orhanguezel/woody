@@ -393,7 +393,13 @@ export async function generateAndAttachOfferPdf(
   offer: OfferRow,
 ): Promise<{ pdf_url: string | null; pdf_asset_id: string | null }> {
   const siteTitleRaw = await getSiteSettingValue('site_title', offer.locale ?? null);
-  const siteName = (typeof siteTitleRaw === 'string' && siteTitleRaw) || 'Bereket Fide';
+  // Marka koddan gelmez: site_settings -> .env -> notr yedek. Onceden baska bir
+  // musterinin adi sabit yaziyordu.
+  const siteName =
+    (typeof siteTitleRaw === 'string' && siteTitleRaw) ||
+    process.env.APP_NAME?.trim() ||
+    process.env.NEXT_PUBLIC_APP_NAME?.trim() ||
+    'Teklif';
 
   const productId = offer.product_id ?? null;
 

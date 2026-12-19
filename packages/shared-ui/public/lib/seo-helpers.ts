@@ -2,8 +2,13 @@ import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/utils';
 import { AVAILABLE_LOCALES, FALLBACK_LOCALE } from '@/i18n/locales';
 
-const DEFAULT_SITE_NAME = 'Bereket Fide';
-const DEFAULT_TITLE_SUFFIX = 'Bereket Fide';
+/**
+ * Marka koddan gelmez. Sira: site_settings (cagiran tarafta) -> .env -> notr.
+ * Burada baska bir musterinin adi sabit yaziyordu ('Bereket Fide'); ayar bos
+ * olan HER kurulumda o firmanin adi baslikta ve OG etiketinde cikardi.
+ */
+const DEFAULT_SITE_NAME = process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'Site';
+const DEFAULT_TITLE_SUFFIX = DEFAULT_SITE_NAME;
 const DEFAULT_OG_IMAGE = '/opengraph-image';
 
 export function stripTrailingSlash(s: string): string {

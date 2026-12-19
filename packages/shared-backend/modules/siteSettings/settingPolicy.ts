@@ -6,6 +6,7 @@
 
 import type { JsonLike } from '../_shared';
 import { STRICT_SEO_KEYS, validateSeoSettingValue, assertSeoLocaleRule } from './seo.validation';
+import { APPEARANCE_KEYS, validateAppearanceSettingValue } from './designTokens.validation';
 
 /**
  * Key policy:
@@ -34,6 +35,10 @@ export const GLOBAL_ONLY_KEYS = new Set<string>([
   // locales
   'app_locales',
   'default_locale',
+
+  // gorunen tasarim (dil bazli tema yok — tek satir, locale '*')
+  'design_tokens',
+  'custom_css',
 
   // base
   'public_base_url',
@@ -80,6 +85,11 @@ export function normalizeValueByKey(key: string, value: JsonLike): JsonLike {
 
   if (STRICT_SEO_KEYS.has(k)) {
     return validateSeoSettingValue(k, value) as unknown as JsonLike;
+  }
+
+  // Gorunen tasarim degerleri: dis yoneticiden de gelse sunucuda dogrulanir.
+  if (APPEARANCE_KEYS.has(k)) {
+    return validateAppearanceSettingValue(k, value);
   }
 
   // Media keys: pass-through (string veya object)

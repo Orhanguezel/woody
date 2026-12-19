@@ -256,6 +256,15 @@ type CompanyBrandSettings = {
   logoHeight: number | null;
 };
 
+/**
+ * Marka koddan gelmez: site_settings -> .env -> notr yedek.
+ * Burada baska bir musterinin adi sabit yaziyordu ('Bereket Fide'); ayar bos
+ * olan her kurulumda teklif PDF'inin antedinde o firmanin adi cikardi.
+ */
+function neutralAppName(): string {
+  return process.env.APP_NAME?.trim() || process.env.NEXT_PUBLIC_APP_NAME?.trim() || 'Teklif';
+}
+
 const companyBrandCache = new Map<string, CompanyBrandSettings>();
 
 async function getCompanyBrandSettings(runtimeLocale: string): Promise<CompanyBrandSettings> {
@@ -266,7 +275,7 @@ async function getCompanyBrandSettings(runtimeLocale: string): Promise<CompanyBr
   const candidateLocales = Array.from(new Set<string>([runtimeLocale, langPart, 'en', 'de', 'tr']));
 
   let brand: CompanyBrandSettings = {
-    name: 'Bereket Fide',
+    name: neutralAppName(),
     shortName: null,
     website: null,
     logoUrl: null,
@@ -477,7 +486,7 @@ export async function renderOfferPdfHtml(ctx: PdfTemplateContext): Promise<strin
   const t = LABELS[labelLocale];
 
   const companyBrand = await getCompanyBrandSettings(runtimeLocale);
-  const siteName = companyBrand.name || ctx.site_name || 'Bereket Fide';
+  const siteName = companyBrand.name || ctx.site_name || neutralAppName();
 
   const offerNo = (ctx as any).offer_no || ctx.id;
   const createdAtStr = formatDate((ctx as any).created_at ?? null, labelLocale);

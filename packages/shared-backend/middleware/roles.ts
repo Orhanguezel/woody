@@ -1,6 +1,18 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
-export type AppRole = 'admin' | 'editor' | 'dealer';
+export type AppRole = 'admin' | 'editor' | 'dealer' | 'integrator';
+
+/**
+ * `integrator`: dis bir yoneticinin (ornegin Ihracat Radari web modulu) servis
+ * hesabi. Icerik ve site ayarlarini yonetir; kullanici, veritabani ve uygulama
+ * anahtari yonetimine ERISEMEZ.
+ *
+ * NOT: rol yalniz `user_roles.role` enum'u `integrator` iceren kurulumlarda
+ * atanabilir (001_auth_schema.sql). Mevcut kurulumlarda enum degeri yoktur;
+ * ALTER yasak oldugu icin taze kurulumla gelir. O zamana kadar servis hesabi
+ * `admin` rolundedir ve sinir karsi taraftaki izin listesiyle korunur.
+ */
+export const INTEGRATOR_ROLE: AppRole = 'integrator';
 
 type RequestUserRoleLike = {
   role?: unknown;
@@ -57,4 +69,23 @@ export async function requireEditor(req: FastifyRequest, reply: FastifyReply) {
 
 export async function requireDealer(req: FastifyRequest, reply: FastifyReply) {
   return requireRoles(req, reply, ['admin', 'dealer']);
+}
+
+/**
+ * Icerik ve site ayari yonetimi: admin, editor ya da integrator.
+ * Kullanici/DB/uygulama yonetimi bu kapiyi KULLANMAZ; onlar requireAdmin'dedir.
+ */
+export async function requireContentManager(
+  req: FastifyRequest,
+  reply: FastifyReply,
+) {
+  return requireRoles(req, reply, ['admin', 'editor', 'integrator']);
+}
+
+/** Site ayarlari/tema gibi kurulum genelinde yonetim: admin ya da integrator. */
+export async function requireSiteManager(
+  req: FastifyRequest,
+  reply: FastifyReply,
+) {
+  return requireRoles(req, reply, ['admin', 'integrator']);
 }

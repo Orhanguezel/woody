@@ -473,9 +473,11 @@ export async function buildMetadataFromSeo(
       ...(ogImages[0] ? { images: [ogImages[0]] } : {}),
     },
 
-    robots: robotsNoindex
-      ? { index: false, follow: false }
-      : { index: robotsIndex, follow: robotsFollow },
+    // index+follow varsayılandır, etiket basılmaz: 404'te Next'in noindex'i ile çelişen ikinci
+    // "index, follow" etiketi oluşmasın (2026-12-19: /fr/lokal iki robots etiketi verdi).
+    ...(robotsNoindex
+      ? { robots: { index: false, follow: false } }
+      : robotsIndex && robotsFollow ? {} : { robots: { index: robotsIndex, follow: robotsFollow } }),
 
     // Search Console dogrulama (deger DB'de varsa <meta name="google-site-verification"> basilir)
     ...(googleSiteVerification || bingSiteVerification
