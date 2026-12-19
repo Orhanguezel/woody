@@ -38,6 +38,7 @@ export * from './chat.types';
 export * from './profiles';
 export * from './auth.types';
 export * from './health.types';
+export * from './orders.types';
 export * from './legal';
 export * from './services';
 export * from './utils';

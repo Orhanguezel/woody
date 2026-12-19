@@ -36,7 +36,7 @@ export function TrustList({ locale, ui }: { locale: string; ui: StoreUiCopy }) {
   const assurance = storeAssurance(locale);
   const hrefs = assuranceHrefs(locale);
   return (
-    <div className="space-y-2.5 text-[12px] font-semibold text-[#5f6871]">
+    <div className="space-y-2.5 text-sm font-semibold text-[#5f6871]">
       <p className="flex items-center gap-2">
         <ShieldCheck className="h-4 w-4 shrink-0 text-[#0c8f74]" aria-hidden />
         {assurance.payment} · 256-bit SSL
@@ -50,9 +50,9 @@ export function TrustList({ locale, ui }: { locale: string; ui: StoreUiCopy }) {
         {assurance.shipping}
       </Link>
       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-        {ui.acceptedCards ? <span className="mr-1 text-[11px] text-[#9a8a74]">{ui.acceptedCards}</span> : null}
+        {ui.acceptedCards ? <span className="mr-1 text-xs text-[#9a8a74]">{ui.acceptedCards}</span> : null}
         {['VISA', 'MASTERCARD', 'TROY'].map((brand) => (
-          <span key={brand} className="rounded-md bg-[#f4efe6] px-2 py-0.5 text-[10px] font-black tracking-wider text-[#24333f]">{brand}</span>
+          <span key={brand} className="rounded-md bg-[#f4efe6] px-2 py-0.5 text-xs font-black tracking-wider text-[#24333f]">{brand}</span>
         ))}
       </div>
     </div>
@@ -113,14 +113,14 @@ export default function CartPageClient({
             <Link href={`/${locale}/store/${product.slug}`} className={`relative block aspect-[4/3] overflow-hidden rounded-xl bg-linear-to-br from-[#fff3e0] to-[#eef6f3] ${FOCUS_RING}`}>
               {product.image ? <Image src={product.image} alt={product.title} fill sizes="(max-width:640px) 90vw, 280px" className="object-contain p-2" /> : null}
             </Link>
-            {product.seriesName ? <p className="mt-3 text-[11px] font-black uppercase tracking-[0.1em] text-[#0c8f74]">{product.seriesName}</p> : null}
-            <p className="mt-1 line-clamp-2 flex-1 text-[14px] font-black">{product.title}</p>
+            {product.seriesName ? <p className="mt-3 text-xs font-black uppercase tracking-[0.1em] text-[#0c8f74]">{product.seriesName}</p> : null}
+            <p className="mt-1 line-clamp-2 flex-1 text-sm font-black">{product.title}</p>
             <div className="mt-3 flex items-center justify-between gap-2">
-              <span className="font-display text-[16px] font-black text-[#d96f12]">{money(product.unitPrice, locale)}</span>
+              <span className="font-display text-base font-black text-[#d96f12]">{money(product.unitPrice, locale)}</span>
               <button
                 type="button"
                 onClick={() => addSuggestion(product)}
-                className={`inline-flex items-center gap-1.5 rounded-full bg-[#fff3e6] px-3 py-1.5 text-[12px] font-black text-[#d96f12] ring-1 ring-[#f58220]/40 hover:bg-[#f58220] hover:text-white ${FOCUS_RING}`}
+                className={`inline-flex items-center gap-1.5 rounded-full bg-[#fff3e6] px-3 py-1.5 text-sm font-black text-[#d96f12] ring-1 ring-[#f58220]/40 hover:bg-[#f58220] hover:text-white ${FOCUS_RING}`}
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden />
                 {ui.addToCart}
@@ -138,7 +138,7 @@ export default function CartPageClient({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href={`/${locale}/store`}
-            className={`inline-flex items-center gap-1.5 text-[13px] font-black text-[#d96f12] transition hover:text-[#b85c0e] ${FOCUS_RING}`}
+            className={`inline-flex items-center gap-1.5 text-sm font-black text-[#d96f12] transition hover:text-[#b85c0e] ${FOCUS_RING}`}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {ui.continueShopping || ui.checkoutReturnToStore || ''}
@@ -149,10 +149,10 @@ export default function CartPageClient({
         <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
           <h1 className="font-display text-3xl font-black md:text-4xl">
             {ui.cartTitle || ui.cart || ''}
-            {count ? <span className="ml-3 align-middle text-[15px] font-bold text-[#9a8a74]">{countLabel}</span> : null}
+            {count ? <span className="ml-3 align-middle text-base font-bold text-[#9a8a74]">{countLabel}</span> : null}
           </h1>
           {items.length ? (
-            <button type="button" onClick={() => cartActions.clear()} className={`text-[13px] font-bold text-[#9a8a74] underline-offset-2 hover:text-red-700 hover:underline ${FOCUS_RING}`}>
+            <button type="button" onClick={() => cartActions.clear()} className={`text-sm font-bold text-[#9a8a74] underline-offset-2 hover:text-red-700 hover:underline ${FOCUS_RING}`}>
               {ui.clearCart}
             </button>
           ) : null}
@@ -167,7 +167,7 @@ export default function CartPageClient({
               <p className="mt-5 font-display text-xl font-black">{ui.cartEmpty || ''}</p>
               <Link
                 href={`/${locale}/store`}
-                className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#f58220] px-6 py-3 text-[14px] font-black text-white transition hover:bg-[#d96f12] ${FOCUS_RING}`}
+                className={`mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#f58220] px-6 py-3 text-sm font-black text-white transition hover:bg-[#d96f12] ${FOCUS_RING}`}
               >
                 {ui.goToStore || ui.checkoutReturnToStore || ''}
                 <ArrowRight className="h-4 w-4" aria-hidden />
@@ -191,19 +191,19 @@ export default function CartPageClient({
                       </Link>
                       <div className="min-w-0">
                         <div className="flex flex-wrap gap-1.5">
-                          {product?.seriesName ? <span className="rounded-full bg-[#eef6f3] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#0c8f74]">{product.seriesName}</span> : null}
-                          {product?.levelName ? <span className="rounded-full bg-[#fff1e2] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#d96f12]">{product.levelName}</span> : null}
+                          {product?.seriesName ? <span className="rounded-full bg-[#eef6f3] px-2 py-0.5 text-xs font-black uppercase tracking-wide text-[#0c8f74]">{product.seriesName}</span> : null}
+                          {product?.levelName ? <span className="rounded-full bg-[#fff1e2] px-2 py-0.5 text-xs font-black uppercase tracking-wide text-[#d96f12]">{product.levelName}</span> : null}
                         </div>
-                        <Link href={`/${locale}/store/${item.slug}`} className={`mt-1.5 line-clamp-2 block text-[15px] font-black leading-snug hover:text-[#d96f12] ${FOCUS_RING}`}>
+                        <Link href={`/${locale}/store/${item.slug}`} className={`mt-1.5 line-clamp-2 block text-base font-black leading-snug hover:text-[#d96f12] ${FOCUS_RING}`}>
                           {item.title}
                         </Link>
                         {product ? (
-                          <p className="mt-1 text-[13px] font-semibold text-[#68727b]">{money(item.unitPrice, locale)}</p>
+                          <p className="mt-1 text-sm font-semibold text-[#68727b]">{money(item.unitPrice, locale)}</p>
                         ) : (
-                          <p className="mt-1 text-[13px] font-semibold text-red-700">{ui.cartUnavailableItems || ''}</p>
+                          <p className="mt-1 text-sm font-semibold text-red-700">{ui.cartUnavailableItems || ''}</p>
                         )}
                         {item.minQuantity > 1 && product ? (
-                          <p className="mt-1 text-[11px] font-semibold text-[#0c8f74]">
+                          <p className="mt-1 text-xs font-semibold text-[#0c8f74]">
                             {(ui.minQuantityBadge || '').replace(/\{\{count\}\}/g, String(item.minQuantity))}
                           </p>
                         ) : null}
@@ -219,7 +219,7 @@ export default function CartPageClient({
                               >
                                 <Minus className="h-3.5 w-3.5" aria-hidden />
                               </button>
-                              <span className="min-w-9 text-center text-[14px] font-black" aria-live="polite">{item.quantity}</span>
+                              <span className="min-w-9 text-center text-sm font-black" aria-live="polite">{item.quantity}</span>
                               <button
                                 type="button"
                                 aria-label="+"
@@ -233,7 +233,7 @@ export default function CartPageClient({
                           <button
                             type="button"
                             onClick={() => cartActions.remove(item.productId)}
-                            className={`inline-flex items-center gap-1 text-[12px] font-bold text-[#9a8a74] hover:text-red-700 ${FOCUS_RING}`}
+                            className={`inline-flex items-center gap-1 text-sm font-bold text-[#9a8a74] hover:text-red-700 ${FOCUS_RING}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden />
                             {ui.removeItem || ''}
@@ -241,7 +241,7 @@ export default function CartPageClient({
                         </div>
                       </div>
                       {product ? (
-                        <p className="col-span-2 text-right font-display text-[18px] font-black text-[#24333f] sm:col-span-1 sm:self-center">
+                        <p className="col-span-2 text-right font-display text-base font-black text-[#24333f] sm:col-span-1 sm:self-center">
                           {money(item.unitPrice * item.quantity, locale)}
                         </p>
                       ) : null}
@@ -251,8 +251,8 @@ export default function CartPageClient({
               </ul>
 
               <aside className="h-fit space-y-5 rounded-3xl bg-white p-6 shadow-[0_18px_48px_rgba(49,64,79,0.10)] ring-1 ring-[#eadfce] lg:sticky lg:top-28">
-                <p className="text-[13px] font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.orderSummary || ''}</p>
-                <div className="space-y-2 text-[14px]">
+                <p className="text-sm font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.orderSummary || ''}</p>
+                <div className="space-y-2 text-sm">
                   {available.map((item) => (
                     <div key={item.productId} className="flex justify-between gap-3 text-[#5f6871]">
                       <span className="line-clamp-1">{item.title} × {item.quantity}</span>
@@ -261,20 +261,20 @@ export default function CartPageClient({
                   ))}
                 </div>
                 <div className="flex items-center justify-between border-t border-[#f0dcb6]/70 pt-4">
-                  <span className="text-[13px] font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.total || ''}</span>
-                  <span className="font-display text-[28px] font-black text-[#d96f12]" data-testid="cart-total">{money(total, locale)}</span>
+                  <span className="text-sm font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.total || ''}</span>
+                  <span className="font-display text-2xl font-black text-[#d96f12]" data-testid="cart-total">{money(total, locale)}</span>
                 </div>
                 <Link
                   href={checkoutHref(locale, isReady && isAuthenticated)}
                   aria-disabled={available.length === 0}
-                  className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f58220] px-5 py-3.5 text-[15px] font-black text-white shadow-[0_10px_24px_rgba(245,130,32,0.35)] transition hover:bg-[#d96f12] aria-disabled:pointer-events-none aria-disabled:opacity-50 ${FOCUS_RING}`}
+                  className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f58220] px-5 py-3.5 text-base font-black text-white shadow-[0_10px_24px_rgba(245,130,32,0.35)] transition hover:bg-[#d96f12] aria-disabled:pointer-events-none aria-disabled:opacity-50 ${FOCUS_RING}`}
                   data-testid="cart-checkout"
                 >
                   {loggedOut ? <LockKeyhole className="h-4 w-4" aria-hidden /> : <ShoppingCart className="h-4 w-4" aria-hidden />}
                   {ctaLabel || ''}
                 </Link>
                 {loggedOut && ui.checkoutLoginNote ? (
-                  <p className="rounded-xl bg-[#fff9ee] p-3 text-[12px] font-semibold leading-5 text-[#68727b] ring-1 ring-[#f0dcb6]/70">{ui.checkoutLoginNote}</p>
+                  <p className="rounded-xl bg-[#fff9ee] p-3 text-sm font-semibold leading-5 text-[#68727b] ring-1 ring-[#f0dcb6]/70">{ui.checkoutLoginNote}</p>
                 ) : null}
                 <TrustList locale={locale} ui={ui} />
               </aside>
@@ -285,13 +285,13 @@ export default function CartPageClient({
             <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#eadfce] bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
               <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.total}</p>
-                  <p className="font-display text-[20px] font-black text-[#d96f12]">{money(total, locale)}</p>
+                  <p className="text-xs font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.total}</p>
+                  <p className="font-display text-lg font-black text-[#d96f12]">{money(total, locale)}</p>
                 </div>
                 <Link
                   href={checkoutHref(locale, isReady && isAuthenticated)}
                   aria-disabled={available.length === 0}
-                  className={`inline-flex items-center gap-2 rounded-full bg-[#f58220] px-5 py-3 text-[14px] font-black text-white aria-disabled:pointer-events-none aria-disabled:opacity-50 ${FOCUS_RING}`}
+                  className={`inline-flex items-center gap-2 rounded-full bg-[#f58220] px-5 py-3 text-sm font-black text-white aria-disabled:pointer-events-none aria-disabled:opacity-50 ${FOCUS_RING}`}
                 >
                   {loggedOut ? <LockKeyhole className="h-4 w-4" aria-hidden /> : <ShoppingCart className="h-4 w-4" aria-hidden />}
                   {ctaLabel || ''}

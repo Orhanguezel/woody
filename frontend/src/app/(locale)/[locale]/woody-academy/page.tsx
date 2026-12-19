@@ -1,4 +1,5 @@
 import JsonLd from '@/seo/JsonLd';
+import RelatedGuides from '@/components/woody/RelatedGuides';
 import WoodyFallback from '@/components/woody/WoodyFallback';
 import WoodyAcademyPageClient from '@/components/woody/academy/WoodyAcademyPageClient';
 import { loadWoodyPageContent } from '@/components/woody/content-loader.server';
@@ -25,6 +26,7 @@ export default async function WoodyAcademyPage({ params }: Props) {
     <>
       <JsonLd id="woody-academy" data={woodyPageGraph({ locale, pathname: PATHNAME, content, schemaType: 'EducationalOrganization' })} />
       <WoodyAcademyPageClient content={content} locale={locale} answerIntro={answerIntro} />
+      <RelatedGuides locale={locale} keys={['cambridge', 'plan']} />
     </>
   );
 }

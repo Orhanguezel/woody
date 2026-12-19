@@ -47,7 +47,7 @@ export default function WoodyPageLogoHeader({
       <div className="mx-auto max-w-[1400px] px-6 pt-2 md:px-16 lg:px-20">
         <Link
           href={`/${locale}`}
-          className={`inline-flex items-center gap-2 text-[13px] font-medium tracking-wide text-gray-600 transition hover:text-black ${FOCUS_RING}`}
+          className={`inline-flex items-center gap-2 text-sm font-medium tracking-wide text-gray-600 transition hover:text-black ${FOCUS_RING}`}
         >
           <ChevronLeft className="size-5" aria-hidden />
           {backLabel}

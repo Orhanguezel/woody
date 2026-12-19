@@ -18,6 +18,51 @@ export type PurchaseMeasurement = {
   session_id?: string;
 };
 
+export type BrowserPurchaseMeasurement = Omit<PurchaseMeasurement, 'client_id' | 'session_id'>;
+
+async function loadItems(orderId: string) {
+  const [items] = await pool.execute<RowDataPacket[]>(
+    `
+      SELECT oi.product_id, oi.quantity, oi.unit_price, COALESCE(pi.title, oi.product_id) AS title
+        FROM order_items oi
+        LEFT JOIN product_i18n pi ON pi.product_id = oi.product_id AND pi.locale = 'tr'
+       WHERE oi.order_id = ?
+       ORDER BY oi.created_at ASC
+    `,
+    [orderId],
+  );
+  return items.map((item) => ({
+    item_id: String(item.product_id),
+    item_name: String(item.title),
+    price: Number(item.unit_price),
+    quantity: Number(item.quantity),
+  }));
+}
+
+/**
+ * Browser fallback still requires a server-verified, non-test successful payment,
+ * but does not require analytics consent/client identifiers. Consent Mode in the
+ * browser decides whether a normal or cookieless purchase ping is sent.
+ */
+export async function loadBrowserPurchaseMeasurement(orderId: string): Promise<BrowserPurchaseMeasurement | null> {
+  const [orders] = await pool.execute<RowDataPacket[]>(
+    `
+      SELECT o.id,o.total
+        FROM orders o
+        JOIN payment_attempts pa ON pa.payment_ref = o.payment_ref
+       WHERE o.id = ? AND o.payment_status IN ('paid','refunded')
+         AND pa.status IN ('succeeded','refunded','partially_refunded')
+         AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(pa.request_payload, '$.testMode')), 'false') NOT IN ('true','1')
+       LIMIT 1
+    `,
+    [orderId],
+  );
+  const order = orders[0];
+  const value = Number(order?.total);
+  if (!order || !Number.isFinite(value) || value <= 0) return null;
+  return { transaction_id: String(order.id), currency: 'TRY', value, items: await loadItems(orderId) };
+}
+
 export async function loadCommerceMeasurement(
   orderId: string,
   eventName: 'purchase' | 'refund' = 'purchase',
@@ -51,16 +96,7 @@ export async function loadCommerceMeasurement(
   }
   if (!Number.isFinite(value) || value <= 0) return null;
 
-  const [items] = await pool.execute<RowDataPacket[]>(
-    `
-      SELECT oi.product_id, oi.quantity, oi.unit_price, COALESCE(pi.title, oi.product_id) AS title
-        FROM order_items oi
-        LEFT JOIN product_i18n pi ON pi.product_id = oi.product_id AND pi.locale = 'tr'
-       WHERE oi.order_id = ?
-       ORDER BY oi.created_at ASC
-    `,
-    [orderId],
-  );
+  const items = await loadItems(orderId);
 
   return {
     transaction_id: String(order.id),
@@ -68,12 +104,7 @@ export async function loadCommerceMeasurement(
     value,
     client_id: String(order.ga_client_id),
     session_id: order.ga_session_id ? String(order.ga_session_id) : undefined,
-    items: eventName === 'refund' ? [] : items.map((item) => ({
-      item_id: String(item.product_id),
-      item_name: String(item.title),
-      price: Number(item.unit_price),
-      quantity: Number(item.quantity),
-    })),
+    items: eventName === 'refund' ? [] : items,
   };
 }
 
@@ -127,6 +158,9 @@ export async function processCommerceMeasurementOutbox(app: FastifyInstance) {
               transaction_id: purchase.transaction_id,
               currency: purchase.currency,
               value: purchase.value,
+              ...(eventName === 'purchase'
+                ? { page_location: `${new URL(env.FRONTEND_URL).origin}/tr/store/checkout` }
+                : {}),
               ...(purchase.items.length ? { items: purchase.items } : {}),
               engagement_time_msec: 1,
               ...(/^\d+$/.test(purchase.session_id || '') ? { session_id: Number(purchase.session_id) } : {}),

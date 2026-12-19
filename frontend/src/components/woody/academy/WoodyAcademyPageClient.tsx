@@ -51,7 +51,7 @@ function FeatureGrid({ features, variant }: { features: string[]; variant: 'chec
         return (
           <div key={feature} className={`rounded-xl border bg-white p-6 shadow-sm ${accent.border}`}>
             <Icon className={`mb-3 size-6 ${accent.icon}`} aria-hidden />
-            <p className="text-[15px] font-medium leading-relaxed text-gray-700">{feature}</p>
+            <p className="text-base font-medium leading-relaxed text-gray-700">{feature}</p>
           </div>
         );
       })}
@@ -91,11 +91,11 @@ export default function WoodyAcademyPageClient({
             priority
             className="h-auto w-full max-w-[450px] object-contain"
           />
-          <h1 className="mt-6 text-[34px] font-black leading-tight text-gray-950 md:text-[48px]">
+          <h1 className="mt-6 text-3xl font-black leading-tight text-gray-950 md:text-5xl">
             {content.hero?.title || content.title}
           </h1>
           {content.hero?.description || content.description ? (
-            <p className="mt-4 max-w-2xl text-[16px] leading-7 text-gray-600 md:text-[18px]">
+            <p className="mt-4 max-w-2xl text-base leading-7 text-gray-600 md:text-base">
               {content.hero?.description || content.description}
             </p>
           ) : null}
@@ -106,7 +106,7 @@ export default function WoodyAcademyPageClient({
       <div className="mx-auto max-w-[1400px] px-6 pt-2 md:px-16 lg:px-20">
         <Link
           href={`/${locale}`}
-          className={`inline-flex items-center gap-2 text-[13px] font-medium tracking-wide text-gray-600 transition hover:text-black ${FOCUS_RING}`}
+          className={`inline-flex items-center gap-2 text-sm font-medium tracking-wide text-gray-600 transition hover:text-black ${FOCUS_RING}`}
         >
           <ChevronLeft className="size-5" aria-hidden />
           {backLabel}
@@ -116,10 +116,10 @@ export default function WoodyAcademyPageClient({
       <section className="bg-white py-10 md:py-14">
         <div className="mx-auto max-w-[1400px] px-6 md:px-16 lg:px-20">
           <div className="mb-12 text-center md:mb-16">
-            <h2 className="text-[32px] font-bold leading-tight text-text-secondary md:text-[42px] lg:text-[48px]">
+            <h2 className="text-3xl font-bold leading-tight text-text-secondary md:text-4xl lg:text-5xl">
               {student.eyebrow}
             </h2>
-            <h3 className="text-[32px] font-bold leading-tight text-text-secondary md:text-[42px] lg:text-[48px]">
+            <h3 className="text-3xl font-bold leading-tight text-text-secondary md:text-4xl lg:text-5xl">
               {student.title}
             </h3>
             <div className="mx-auto mt-4 h-1 w-24 bg-gradient-to-r from-info to-success" />
@@ -134,15 +134,15 @@ export default function WoodyAcademyPageClient({
 
             <div className="w-full space-y-6 lg:w-1/2">
               {studentSentences.slice(0, 3).map((sentence) => (
-                <p key={sentence} className="text-[16px] leading-relaxed text-gray-700 md:text-[17px]">
+                <p key={sentence} className="text-base leading-relaxed text-gray-700 md:text-base">
                   {sentence}
                 </p>
               ))}
               <div className="pt-4">
-                <h3 className="mb-4 text-[22px] font-bold text-text-secondary md:text-[26px]">
+                <h3 className="mb-4 text-lg font-bold text-text-secondary md:text-xl">
                   {tUi(locale, 'Cambridge Certification Journey')}
                 </h3>
-                <p className="mb-4 text-[16px] leading-relaxed text-gray-700 md:text-[17px]">
+                <p className="mb-4 text-base leading-relaxed text-gray-700 md:text-base">
                   {studentSentences[3]}
                 </p>
                 <div className="mb-6 grid grid-cols-2 gap-3">
@@ -151,12 +151,12 @@ export default function WoodyAcademyPageClient({
                     return (
                       <div key={skill.labelEn} className={`flex items-center gap-2 rounded-lg px-4 py-3 ${skill.bgClass}`}>
                         <Icon className={`size-5 ${skill.iconClass}`} aria-hidden />
-                        <span className="text-[15px] font-medium text-gray-700">{tUi(locale, skill.labelEn)}</span>
+                        <span className="text-base font-medium text-gray-700">{tUi(locale, skill.labelEn)}</span>
                       </div>
                     );
                   })}
                 </div>
-                <p className="text-[15px] leading-relaxed text-gray-600 md:text-[16px]">
+                <p className="text-base leading-relaxed text-gray-600 md:text-base">
                   {studentSentences.slice(4).join(' ')}
                 </p>
               </div>
@@ -166,8 +166,8 @@ export default function WoodyAcademyPageClient({
           <div className="mt-12 space-y-12 lg:mt-16">
             {studentModel ? (
               <div className="mx-auto max-w-[1100px] text-center">
-                <h3 className="mb-5 text-[24px] font-bold text-text-secondary md:text-[28px]">{studentModel.title}</h3>
-                <p className="mx-auto max-w-[900px] text-[16px] leading-relaxed text-gray-700 md:text-[17px]">
+                <h3 className="mb-5 text-xl font-bold text-text-secondary md:text-2xl">{studentModel.title}</h3>
+                <p className="mx-auto max-w-[900px] text-base leading-relaxed text-gray-700 md:text-base">
                   {studentModel.description}
                 </p>
                 <FeatureGrid features={studentModel.features ?? []} variant="check" />
@@ -176,8 +176,8 @@ export default function WoodyAcademyPageClient({
 
             {studentCertificate ? (
               <div className="mx-auto max-w-[1000px] rounded-2xl border border-gray-100 bg-white p-8 shadow-sm md:p-12">
-                <h3 className="mb-5 text-center text-[24px] font-bold text-text-secondary md:text-[28px]">{studentCertificate.title}</h3>
-                <p className="text-center text-[16px] leading-relaxed text-gray-700 md:text-[17px]">
+                <h3 className="mb-5 text-center text-xl font-bold text-text-secondary md:text-2xl">{studentCertificate.title}</h3>
+                <p className="text-center text-base leading-relaxed text-gray-700 md:text-base">
                   {studentCertificate.description}
                 </p>
               </div>
@@ -189,10 +189,10 @@ export default function WoodyAcademyPageClient({
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-[1400px] px-6 md:px-16 lg:px-20">
           <div className="mb-12 text-center md:mb-16">
-            <h2 className="text-[32px] font-bold leading-tight text-text-secondary md:text-[42px] lg:text-[48px]">
+            <h2 className="text-3xl font-bold leading-tight text-text-secondary md:text-4xl lg:text-5xl">
               {teacher.eyebrow}
             </h2>
-            <h3 className="text-[32px] font-bold leading-tight text-text-secondary md:text-[42px] lg:text-[48px]">
+            <h3 className="text-3xl font-bold leading-tight text-text-secondary md:text-4xl lg:text-5xl">
               {teacher.title}
             </h3>
             <div className="mx-auto mt-4 h-1 w-24 bg-gradient-to-r from-brand-primary-light to-error" />
@@ -207,19 +207,19 @@ export default function WoodyAcademyPageClient({
 
             <div className="w-full space-y-6 lg:w-1/2">
               {teacherSentences.slice(0, 3).map((sentence) => (
-                <p key={sentence} className="text-[16px] leading-relaxed text-gray-700 md:text-[17px]">
+                <p key={sentence} className="text-base leading-relaxed text-gray-700 md:text-base">
                   {sentence}
                 </p>
               ))}
               {teacherTraining ? (
                 <div className="pt-4">
-                  <h3 className="mb-4 text-[22px] font-bold text-text-secondary md:text-[26px]">{teacherTraining.title}</h3>
-                  <p className="mb-5 text-[16px] leading-relaxed text-gray-700 md:text-[17px]">
+                  <h3 className="mb-4 text-lg font-bold text-text-secondary md:text-xl">{teacherTraining.title}</h3>
+                  <p className="mb-5 text-base leading-relaxed text-gray-700 md:text-base">
                     {teacherTraining.description}
                   </p>
                   <ul className="space-y-3">
                     {(teacherTraining.features ?? []).map((feature) => (
-                      <li key={feature} className="flex items-start gap-3 text-[15px] text-gray-700 md:text-[16px]">
+                      <li key={feature} className="flex items-start gap-3 text-base text-gray-700 md:text-base">
                         <ArrowRight className="mt-1 size-4 shrink-0 text-info" aria-hidden />
                         <span>{feature}</span>
                       </li>
@@ -234,19 +234,19 @@ export default function WoodyAcademyPageClient({
             {teacherAdvantage ? (
               <>
                 <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-md md:p-10">
-                  <h3 className="mb-5 text-[24px] font-bold text-text-secondary md:text-[28px]">
+                  <h3 className="mb-5 text-xl font-bold text-text-secondary md:text-2xl">
                     {tUi(locale, 'Certification Process')}
                   </h3>
-                  <p className="text-[16px] leading-relaxed text-gray-700 md:text-[17px]">{teacherAdvantage.description}</p>
+                  <p className="text-base leading-relaxed text-gray-700 md:text-base">{teacherAdvantage.description}</p>
                 </div>
                 <div>
-                  <h3 className="mb-6 text-center text-[24px] font-bold text-text-secondary md:text-[28px]">{teacherAdvantage.title}</h3>
+                  <h3 className="mb-6 text-center text-xl font-bold text-text-secondary md:text-2xl">{teacherAdvantage.title}</h3>
                   <FeatureGrid features={teacherAdvantage.features ?? []} variant="star" />
                 </div>
               </>
             ) : null}
             <div className="rounded-2xl border border-brand-primary-light/30 bg-white p-8 shadow-sm md:p-10">
-              <p className="text-center text-[16px] leading-relaxed text-gray-800 md:text-[17px]">
+              <p className="text-center text-base leading-relaxed text-gray-800 md:text-base">
                 {tUi(locale, 'The Woody Academy teacher program includes all teachers in a structured development process and supports it with an internationally recognized Cambridge TKT certificate.')}
               </p>
             </div>

@@ -52,5 +52,5 @@ sed -e 's/__DOMAIN_FRONTEND__/.../; s/__BACKEND_PORT__/8101/; ...' \
 - **.env dosyalari rsync edilmez.** Production secret'lari VPS'te yasar (sync drift olmaz).
 - Canlıda genel/fresh seed çalıştırmayın. Backend deploy yalnız idempotent refund ledger CREATE TABLE scriptini çalıştırır; mevcut sipariş ve içerikleri değiştirmez.
 - Next.js ayrı geçici klasörde derlenir. Aktif build derleme boyunca korunur; aktivasyonda önceki build `.next.previous` altında kalır. Derleme hatası çalışan siteyi durdurmaz.
-- `packages/` ayrı depodur ve rsync kapsamı dışındadır; ortak paket değişiklikleri ayrıca doğrulanır.
+- `packages/` (ortak `@shared/*`) 2026-12-19'dan beri bu depodadır: kaynak depo (tarim-dijital-ekosistem) artık bizde değil, tek kopya canlıdaydı. Yayın yalnız temiz `origin/main`'den `git archive` ile yapılır ve sunucuya `REVISION` yazılır.
 - PM2 boot persist: VPS'te bir kere `pm2 startup` + `pm2 save`.

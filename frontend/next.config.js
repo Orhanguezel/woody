@@ -83,6 +83,9 @@ const nextConfig = {
   reactStrictMode: true,
   trailingSlash: false,
   compress: true,
+  // Tanitio ve HTML kaynagini okuyan botlar metadata'yi <head> icinde bekler.
+  // Next 16 varsayilan HTML-limited bot listesini koruyup Tanitio'yu ekleriz.
+  htmlLimitedBots: /[\w-]+-Google|Google-[\w-]+|Googlebot|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|TanitioBot|TanitioSeoAudit/i,
 
   // ✅ Performance optimizations
   compiler: {
@@ -218,17 +221,8 @@ const nextConfig = {
       { source: '/en/blog/anaokulu-ingilizce-nasil-ogretilir', destination: '/tr/blog/anaokulunda-ingilizce-nasil-ogretilir', permanent: true },
       { source: '/woodymagaza/blog/anaokulunda-ingilizce-nasil-ogretilir', destination: '/tr/blog/anaokulunda-ingilizce-nasil-ogretilir', permanent: true },
       { source: '/anaokulu-ingilizce-egitimi-kapsamli-rehber', destination: '/tr/preschool', permanent: true },
-      // Eski numarali magaza adresleri: hedefler 2026-08 revize katalogunun AKTIF slug'lari (10 Eylul: 1/2/3/10/16 olu slug'a gidiyordu).
-      { source: '/:locale/store/1', destination: '/:locale/store/home-basic-000d', permanent: true },
-      { source: '/:locale/store/2', destination: '/:locale/store/home-junior-000e', permanent: true },
-      { source: '/:locale/store/3', destination: '/:locale/store/home-senior-000f', permanent: true },
-      { source: '/:locale/store/7', destination: '/:locale/store/atolye-basic-0007', permanent: true },
-      { source: '/:locale/store/8', destination: '/:locale/store/atolye-junior-0008', permanent: true },
-      { source: '/:locale/store/9', destination: '/:locale/store/atolye-senior-0009', permanent: true },
+      // Katalogdan kaldirilan PRO numaralari dogrudan magazaya gider.
       { source: '/:locale/store/10', destination: '/:locale/store', permanent: true }, // PRO satista degil
-      { source: '/:locale/store/13', destination: '/:locale/store/home-basic-000d', permanent: true },
-      { source: '/:locale/store/14', destination: '/:locale/store/home-junior-000e', permanent: true },
-      { source: '/:locale/store/15', destination: '/:locale/store/home-senior-000f', permanent: true },
       { source: '/:locale/store/16', destination: '/:locale/store', permanent: true }, // PRO satista degil
       { source: '/:locale/gutschein', destination: '/:locale', permanent: true },
       { source: '/:locale/services', destination: '/:locale/consultants', permanent: true },

@@ -139,18 +139,18 @@ export default function HeroNew({ locale = 'tr', copy: copyOverride }: { locale?
 
             <h1
               id="hero-title"
-              className="font-display mt-6 text-[clamp(2.375rem,7vw,5.5rem)] font-extrabold leading-[0.94] tracking-[-0.075em] text-(--gm-text)"
+              className="font-display mt-6 text-hero-title font-extrabold leading-[0.94] tracking-[-0.075em] text-(--gm-text)"
             >
               <span className="block">{copy.titleLine1}</span>
               <span className="text-gradient-brand">{copy.titleGradient}</span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-[640px] text-pretty text-[clamp(1rem,2vw,1.25rem)] leading-[1.75] text-(--gm-text-dim) lg:mx-0">
+            <p className="mx-auto mt-6 max-w-[640px] text-pretty text-lg leading-[1.75] text-(--gm-text-dim) lg:mx-0">
               {copy.lead}
             </p>
 
             <h2
-              className="font-sans mx-auto mt-6 max-w-3xl text-[clamp(1.05rem,2.2vw,1.35rem)] font-semibold leading-snug text-(--gm-text-dim) lg:mx-0 [&>em]:text-(--gm-primary) [&>em]:not-italic [&>strong]:font-semibold [&>strong]:text-(--gm-text)"
+              className="font-sans mx-auto mt-6 max-w-3xl text-lg font-semibold leading-snug text-(--gm-text-dim) lg:mx-0 [&>em]:text-(--gm-primary) [&>em]:not-italic [&>strong]:font-semibold [&>strong]:text-(--gm-text)"
               dangerouslySetInnerHTML={{ __html: copy.headline }}
             />
 
@@ -170,13 +170,13 @@ export default function HeroNew({ locale = 'tr', copy: copyOverride }: { locale?
                 aria-label={copy.socialProof}
               >
                 <div className="flex items-center -space-x-2.5" aria-hidden>
-                  <div className="grid size-[34px] place-items-center rounded-full border-[3px] border-(--gm-surface) bg-gradient-to-br from-(--gm-gold-100) to-(--gm-primary) text-[13px] font-black text-(--gm-sand-900) shadow-md first:ml-0">
+                  <div className="grid size-[34px] place-items-center rounded-full border-[3px] border-(--gm-surface) bg-gradient-to-br from-(--gm-gold-100) to-(--gm-primary) text-sm font-black text-(--gm-sand-900) shadow-md first:ml-0">
                     {copy.showcaseXpLabel}
                   </div>
-                  <div className="grid size-[34px] place-items-center rounded-full border-[3px] border-(--gm-surface) bg-gradient-to-br from-(--gm-gold-100) to-(--gm-primary) text-[13px] font-black text-(--gm-sand-900) shadow-md">
+                  <div className="grid size-[34px] place-items-center rounded-full border-[3px] border-(--gm-surface) bg-gradient-to-br from-(--gm-gold-100) to-(--gm-primary) text-sm font-black text-(--gm-sand-900) shadow-md">
                     {avatarMid}
                   </div>
-                  <div className="grid size-[34px] place-items-center rounded-full border-[3px] border-(--gm-surface) bg-gradient-to-br from-(--gm-gold-100) to-(--gm-primary) text-[13px] font-black text-(--gm-sand-900) shadow-md">
+                  <div className="grid size-[34px] place-items-center rounded-full border-[3px] border-(--gm-surface) bg-gradient-to-br from-(--gm-gold-100) to-(--gm-primary) text-sm font-black text-(--gm-sand-900) shadow-md">
                     ✓
                   </div>
                 </div>
@@ -192,7 +192,7 @@ export default function HeroNew({ locale = 'tr', copy: copyOverride }: { locale?
                 {copy.metrics.map((m) => (
                   <div key={`${m.value}-${m.label}`} className="hero-metric-card text-left">
                     <strong className="block text-3xl tracking-[-0.06em] text-(--gm-text)">{m.value}</strong>
-                    <span className="mt-2 block text-[13px] font-extrabold text-(--gm-muted)">{m.label}</span>
+                    <span className="mt-2 block text-sm font-extrabold text-(--gm-muted)">{m.label}</span>
                   </div>
                 ))}
               </div>
@@ -211,14 +211,14 @@ export default function HeroNew({ locale = 'tr', copy: copyOverride }: { locale?
               </div>
               <div className="mt-1 text-xs font-extrabold leading-tight text-slate-800">
                 {copy.showcaseStreak} {copy.showcaseStreakSuffix}
-                <span className="mt-0.5 block text-[10px] font-bold text-slate-500">{copy.showcaseStreakSub}</span>
+                <span className="mt-0.5 block text-xs font-bold text-slate-500">{copy.showcaseStreakSub}</span>
               </div>
             </div>
 
             <div className="relative z-[2] w-[min(380px,86vw)] rotate-[3deg] rounded-[42px] bg-gradient-to-br from-(--gm-sand-900) to-(--gm-sand-800) p-3.5 shadow-[0_32px_90px_var(--gm-shadow-card)]">
               <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-b from-(--gm-gold-50) to-(--gm-surface) px-4 pb-5 pt-12">
                 <div className="absolute left-1/2 top-5 h-7 w-[92px] -translate-x-1/2 rounded-full bg-(--gm-sand-900)/90" />
-                <div className="mb-3 flex items-center justify-between text-[11px] font-extrabold text-(--gm-text-dim)">
+                <div className="mb-3 flex items-center justify-between text-xs font-extrabold text-(--gm-text-dim)">
                   <span className="rounded-full bg-(--gm-gold-100) px-2.5 py-1 text-(--gm-sand-900)">
                     {copy.showcaseXpLabel} <strong className="tabular-nums">{copy.showcaseXpValue}</strong>
                   </span>
@@ -227,11 +227,11 @@ export default function HeroNew({ locale = 'tr', copy: copyOverride }: { locale?
                 <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-(--gm-gold-100)">
                   <div className="h-full w-[70%] rounded-full bg-(--gm-primary)" />
                 </div>
-                <p className="text-[11px] font-bold text-(--gm-muted)">
+                <p className="text-xs font-bold text-(--gm-muted)">
                   {copy.showcaseTopic} · {copy.showcaseProgress}
                 </p>
                 <p className="mt-2 text-sm font-extrabold leading-snug text-(--gm-text)">{copy.showcaseQuestion}</p>
-                <ul className="mt-3 space-y-1.5 text-[11px] font-bold text-(--gm-text-dim)">
+                <ul className="mt-3 space-y-1.5 text-xs font-bold text-(--gm-text-dim)">
                   <li className="rounded-xl border border-(--gm-border-soft) bg-(--gm-surface)/80 px-2.5 py-2">{copy.showcaseOptionA}</li>
                   <li className="rounded-xl border border-(--gm-primary-light) bg-(--gm-gold-50) px-2.5 py-2 text-(--gm-sand-900)">
                     {copy.showcaseOptionB}{' '}
@@ -254,14 +254,14 @@ export default function HeroNew({ locale = 'tr', copy: copyOverride }: { locale?
               </div>
               <div className="mt-1 text-xs font-extrabold leading-tight text-(--gm-text)">
                 {copy.showcaseBadgeTitle}
-                <span className="mt-0.5 block text-[10px] font-bold text-(--gm-muted)">{copy.showcaseBadgeSub}</span>
+                <span className="mt-0.5 block text-xs font-bold text-(--gm-muted)">{copy.showcaseBadgeSub}</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 font-display text-[10px] uppercase tracking-[0.35em] text-(--gm-muted) opacity-70">
+      <div className="pointer-events-none absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 font-display text-xs uppercase tracking-[0.35em] text-(--gm-muted) opacity-70">
         <span>{copy.scrollHint}</span>
         <div className="relative h-12 w-px bg-gradient-to-b from-(--gm-border) to-transparent">
           <div className="absolute left-0 top-0 h-1/2 w-full origin-top animate-[scrollLine_2s_ease-in-out_infinite] bg-(--gm-primary)" />

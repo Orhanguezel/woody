@@ -49,6 +49,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import type { OrderStatus, PaymentStatus, OrderAdminDetailView } from '@/integrations/shared';
 import type { AdminAddressFields, AdminOrderAddressType } from '@/integrations/hooks';
@@ -85,11 +86,12 @@ function errMsg(err: unknown, fallback: string) {
 const ORDER_STATUSES: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'completed', 'cancelled'];
 const PAYMENT_STATUSES: PaymentStatus[] = ['unpaid', 'pending', 'paid', 'failed', 'refunded'];
 
-export default function AdminOrderDetailClient() {
+export default function AdminOrderDetailClient({ id, embedded = false, onClose }: { id?: string; embedded?: boolean; onClose?: () => void }) {
   const t = useAdminT('admin.orders');
   const params = useParams();
   const router = useRouter();
-  const orderId = params.id as string;
+  const orderId = id ?? (params.id as string);
+  const back = () => embedded ? onClose?.() : router.push('/admin/orders');
 
   const { data: order, isLoading, isError, refetch } = useGetOrderAdminQuery({ id: orderId }, { skip: !orderId });
   const [updateOrder, updateState] = useUpdateOrderAdminMutation();
@@ -181,7 +183,7 @@ export default function AdminOrderDetailClient() {
   if (isError || !order) {
     return (
       <div className="space-y-6 animate-in fade-in duration-500">
-        <Button variant="ghost" onClick={() => router.push('/admin/orders')} className="rounded-full hover:bg-gm-surface transition-all">
+        <Button variant="ghost" onClick={back} className="rounded-full hover:bg-gm-surface transition-all">
           <ArrowLeft className="mr-2 size-4" />
           {t('admin.common.back', null, 'Geri')}
         </Button>
@@ -194,7 +196,7 @@ export default function AdminOrderDetailClient() {
   }
 
   return (
-    <div className="space-y-10 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="min-w-0 space-y-6 pb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
@@ -202,7 +204,7 @@ export default function AdminOrderDetailClient() {
             <Button 
               variant="ghost" 
               size="sm" 
-              onClick={() => router.push('/admin/orders')} 
+              onClick={back}
               className="rounded-full -ml-3 hover:bg-gm-surface group transition-all"
             >
               <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
@@ -213,7 +215,7 @@ export default function AdminOrderDetailClient() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <h1 className="font-serif text-4xl text-gm-text">
+            <h1 className="min-w-0 break-all font-serif text-2xl text-gm-text sm:text-3xl">
               {order.order_number}
             </h1>
             <Badge className={cn(
@@ -260,7 +262,17 @@ export default function AdminOrderDetailClient() {
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <Tabs defaultValue="info" className="min-w-0 space-y-5">
+        <TabsList className="flex h-auto max-w-full justify-start gap-1 overflow-x-auto rounded-2xl border border-gm-border-soft bg-gm-surface/30 p-1">
+          <TabsTrigger value="info">Bilgiler</TabsTrigger>
+          <TabsTrigger value="status">Durum</TabsTrigger>
+          <TabsTrigger value="shipping">Kargo</TabsTrigger>
+          <TabsTrigger value="delivery-address">Teslimat adresi</TabsTrigger>
+          <TabsTrigger value="billing-address">Fatura adresi</TabsTrigger>
+          <TabsTrigger value="items">Ürünler ({order.items.length})</TabsTrigger>
+          <TabsTrigger value="payments">Ödemeler ({order.payments.length})</TabsTrigger>
+        </TabsList>
+        <TabsContent value="info" forceMount className="mt-0 data-[state=inactive]:hidden">
         {/* Order Details Info */}
         <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
           <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
@@ -298,6 +310,8 @@ export default function AdminOrderDetailClient() {
           </CardContent>
         </Card>
 
+        </TabsContent>
+        <TabsContent value="status" forceMount className="mt-0 data-[state=inactive]:hidden">
         {/* Status Management */}
         <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
           <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
@@ -357,8 +371,9 @@ export default function AdminOrderDetailClient() {
             </div>
           </CardContent>
         </Card>
-      </div>
+        </TabsContent>
 
+      <TabsContent value="shipping" forceMount className="mt-0 data-[state=inactive]:hidden">
       <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
         <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
           <CardTitle className="font-serif text-2xl flex items-center gap-3">
@@ -427,9 +442,17 @@ export default function AdminOrderDetailClient() {
           </div>
         </CardContent>
       </Card>
+      </TabsContent>
 
-      <OrderAddressesCard order={order} />
+      <TabsContent value="delivery-address" forceMount className="mt-0 data-[state=inactive]:hidden">
+      <OrderAddressesCard order={order} type="shipping" />
+      </TabsContent>
 
+      <TabsContent value="billing-address" forceMount className="mt-0 data-[state=inactive]:hidden">
+      <OrderAddressesCard order={order} type="billing" />
+      </TabsContent>
+
+      <TabsContent value="items" forceMount className="mt-0 data-[state=inactive]:hidden">
       {/* Order Items Table */}
       <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
         <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
@@ -477,9 +500,11 @@ export default function AdminOrderDetailClient() {
           </Table>
         </CardContent>
       </Card>
+      </TabsContent>
 
+      <TabsContent value="payments" forceMount className="mt-0 data-[state=inactive]:hidden">
       {/* Transaction History / Payments */}
-      {order.payments.length > 0 && (
+      {order.payments.length > 0 ? (
         <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
           <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
             <CardTitle className="font-serif text-2xl flex items-center gap-3">
@@ -517,7 +542,9 @@ export default function AdminOrderDetailClient() {
             </Table>
           </CardContent>
         </Card>
-      )}
+      ) : <p className="rounded-2xl border border-gm-border-soft p-6 text-sm text-gm-muted">Bu sipariş için ödeme kaydı yok.</p>}
+      </TabsContent>
+      </Tabs>
     </div>
   );
 }
@@ -544,7 +571,7 @@ function legacyShipping(order: OrderAdminDetailView): AdminAddressFields | null 
   };
 }
 
-function OrderAddressesCard({ order }: { order: OrderAdminDetailView }) {
+function OrderAddressesCard({ order, type }: { order: OrderAdminDetailView; type: AdminOrderAddressType }) {
   const addrQ = useGetOrderAddressesAdminQuery({ id: order.id });
   const [updateAddress, updateState] = useUpdateOrderAddressAdminMutation();
   const [editing, setEditing] = React.useState<AdminOrderAddressType | null>(null);
@@ -553,7 +580,7 @@ function OrderAddressesCard({ order }: { order: OrderAdminDetailView }) {
   const shipping = addrQ.data?.shipping ?? null;
   const billing = addrQ.data?.billing ?? null;
 
-  const blocks: Array<{
+  const allBlocks: Array<{
     type: AdminOrderAddressType;
     title: string;
     value: AdminAddressFields | null;
@@ -562,6 +589,7 @@ function OrderAddressesCard({ order }: { order: OrderAdminDetailView }) {
     { type: 'shipping', title: 'Teslimat Adresi', value: shipping, fallback: legacy },
     { type: 'billing', title: 'Fatura Adresi', value: billing, fallback: shipping ?? legacy },
   ];
+  const blocks = allBlocks.filter((block) => block.type === type);
 
   async function save(type: AdminOrderAddressType, v: AdminAddressFields) {
     const body: AdminAddressFields = {
@@ -587,15 +615,15 @@ function OrderAddressesCard({ order }: { order: OrderAdminDetailView }) {
     <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
       <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
         <CardTitle className="font-serif text-2xl flex items-center gap-3">
-          <MapPin className="h-5 w-5 text-gm-gold" /> Teslimat ve fatura adresi
+          <MapPin className="h-5 w-5 text-gm-gold" /> {type === 'shipping' ? 'Teslimat adresi' : 'Fatura adresi'}
         </CardTitle>
         <CardDescription className="font-serif italic text-gm-muted opacity-70">
-          Sipariş anında alınan adresler. Teslimat adresi düzeltildiğinde kargo alanları da güncellenir.
+          {type === 'shipping' ? 'Teslimat adresi düzeltildiğinde kargo alanları da güncellenir.' : 'Siparişin fatura bilgileri.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-8">
         {addrQ.isLoading ? (
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="grid gap-8">
             <Skeleton className="h-40 rounded-[24px] bg-gm-surface/20" />
             <Skeleton className="h-40 rounded-[24px] bg-gm-surface/20" />
           </div>
@@ -612,7 +640,7 @@ function OrderAddressesCard({ order }: { order: OrderAdminDetailView }) {
               const shown = block.value ?? (block.type === 'shipping' ? block.fallback : null);
               const isEditing = editing === block.type;
               return (
-                <div key={block.type} className={cn('space-y-4', isEditing && 'lg:col-span-2')}>
+                <div key={block.type} className="space-y-4">
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="text-[10px] font-bold text-gm-muted tracking-[0.2em] uppercase">{block.title}</span>

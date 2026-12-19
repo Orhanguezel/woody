@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useClientSearchParams } from '@/lib/useClientSearchParams';
 import { tUi } from '@/i18n/staticUi';
 
@@ -11,8 +11,9 @@ import { SiteLogo } from '@/layout/SiteLogo';
 import { useLocaleShort, switchLocale, useActiveLocales } from '@/i18n';
 import { normLocaleTag, localizePath, getLanguageLabel, type SupportedLocale } from '@/integrations/shared';
 import SocialLinks from '@/components/common/public/SocialLinks';
-import { IconGlobe, IconLogIn, IconMail, IconPhone, IconUserPlus } from '@/components/ui/icons';
-import { useListMenuItemsQuery, useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
+import { IconGlobe, IconMail, IconPhone } from '@/components/ui/icons';
+import { useListMenuItemsQuery } from '@/integrations/rtk/public/menu_items.endpoints';
+import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import type { PublicMenuItemDto } from '@/integrations/shared';
 import { useUiSection } from '@/i18n';
 import { useAuthStore } from '@/features/auth/auth.store';
@@ -33,6 +34,7 @@ export type HeaderOffcanvasProps = {
   onClose: () => void;
   brand?: SimpleBrand;
   locale?: string;
+  menuItems?: MenuItemWithChildren[];
 };
 
 type MenuItemWithChildren = PublicMenuItemDto & {
@@ -69,13 +71,27 @@ const cleanHashLink = (href: string) => {
   return clean;
 };
 
-const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand, locale: localeProp }) => {
+// Login/register arrangement reused from Konigsmassage HeaderOffcanvas.
+const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand, locale: localeProp, menuItems }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    const previousOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useClientSearchParams();
   const asPath = searchParams.toString() ? `${pathname}?${searchParams.toString()}` : pathname;
 
   const resolvedLocale = useLocaleShort(localeProp);
+  const t = (key: string) => tUi(resolvedLocale, key);
   const { locales: activeLocales, isLoading: localesLoading } = useActiveLocales();
   const { ui } = useUiSection('ui_header', resolvedLocale);
 
@@ -113,9 +129,10 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
 
   const { data: menuData, isLoading: isMenuLoading } = useListMenuItemsQuery({
     location: 'header', is_active: true, locale: resolvedLocale, nested: true,
-  });
+  }, { skip: !!menuItems });
 
   const headerMenuItems: MenuItemWithChildren[] = useMemo(() => {
+    if (menuItems) return menuItems;
     const raw = menuData as any;
     const list: MenuItemWithChildren[] = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
     const isPublicAuthMenuItem = (item: MenuItemWithChildren) => {
@@ -164,7 +181,7 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
         order_num: apiItem?.order_num ?? (index + 1) * 10,
       } as MenuItemWithChildren;
     });
-  }, [menuData, resolvedLocale]);
+  }, [menuData, resolvedLocale, menuItems]);
 
   const [openSubmenus, setOpenSubmenus] = useState<Record<string, boolean>>({});
   useEffect(() => { if (!open) setOpenSubmenus({}); }, [open]);
@@ -189,7 +206,7 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
           <Link
             href={localizePath(resolvedLocale, cleanHashLink(item.url || '#'))}
             onClick={onClose}
-            className={`block rounded-md py-3.5 font-normal text-[0.95rem] text-text-primary transition-colors hover:text-brand-primary ${FOCUS_RING}`}
+            className={`block rounded-md py-3.5 font-normal text-sm text-text-primary transition-colors hover:text-brand-primary ${FOCUS_RING}`}
           >
             {item.title || rawUrl}
           </Link>
@@ -203,7 +220,7 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
           type="button"
           onClick={() => toggleSubmenu(id)}
           aria-expanded={isOpen}
-          className={`flex w-full items-center justify-between rounded-md py-3.5 text-left font-normal text-[0.95rem] transition-colors ${FOCUS_RING} ${isOpen ? 'text-brand-primary' : 'text-text-primary hover:text-brand-primary'}`}
+          className={`flex w-full items-center justify-between rounded-md py-3.5 text-left font-normal text-sm transition-colors ${FOCUS_RING} ${isOpen ? 'text-brand-primary' : 'text-text-primary hover:text-brand-primary'}`}
         >
           <span>{item.title || rawUrl}</span>
           <svg
@@ -226,38 +243,46 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
     );
   };
 
-  const profileHref = localizePath(resolvedLocale, '/profile');
+  const profileHref = localizePath(resolvedLocale, '/me');
   const logoutHref = localizePath(resolvedLocale, '/logout');
   const { isAuthenticated } = useAuthStore();
 
   return (
-    <>
-      {/* Overlay */}
-      <div
-        className={`fixed inset-0 z-[10000] bg-black/70 transition-opacity duration-300 ${open ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'}`}
-        onClick={onClose}
-        aria-hidden={!open}
-      />
-
-      {/* Panel */}
-      <div
-        className={`fixed right-0 top-0 h-full w-full max-w-md bg-bg-primary z-[10001] shadow-medium transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'} overflow-y-auto border-l border-border-light`}
-        tabIndex={-1}
-        aria-modal="true"
-        role="dialog"
-        aria-hidden={!open}
-        aria-label={tUi(resolvedLocale, 'Mobile navigation')}
+      <dialog
+        ref={dialogRef}
+        id="header-offcanvas"
+        onCancel={onClose}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), select:not(:disabled), [tabindex="0"]'))
+            .filter((element) => element.getClientRects().length > 0);
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+        onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+        className="fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-full max-w-md border-0 bg-white p-0 text-[#24333f] shadow-2xl backdrop:bg-black/45 open:animate-[offcanvas-enter_220ms_ease-out] motion-reduce:animate-none"
+        aria-label={t("Menu")}
+        dir={resolvedLocale === 'ar' ? 'rtl' : 'ltr'}
       >
-        <div className="h-full overflow-y-auto p-8">
+        <div className="min-h-full overflow-y-auto p-6 sm:p-8">
           <div className="flex flex-col h-full">
             {/* Header */}
             <div className="flex justify-between items-center mb-10">
-              <SiteLogo variant="light" alt={effectiveBrand.name}
-                wrapperClassName="w-16! h-16! max-w-16!" className="w-16! h-16! max-w-16! rounded-full object-cover border border-brand-primary/60" />
+              <Link href={localizePath(resolvedLocale, '/')} onClick={onClose} aria-label={tUi(resolvedLocale, 'Home')} className={`rounded-md ${FOCUS_RING}`}>
+                <SiteLogo alt={effectiveBrand.name}
+                  wrapperClassName="!w-40 h-12" className="!h-12 !w-full object-contain" />
+              </Link>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={ui('ui_header_close', 'Close')}
+                aria-label={t("Menüyü kapat")}
                 className={`flex h-10 w-10 items-center justify-center rounded-full border border-border-light text-text-muted transition-all hover:border-brand-primary hover:text-brand-primary ${FOCUS_RING}`}
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
@@ -266,9 +291,22 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
               </button>
             </div>
 
+            <div className="mb-6 rounded-2xl border border-orange-100 bg-orange-50 p-5">
+              <p className="font-bold">{isAuthenticated ? t("Hesabım") : t("Hesabınıza hoş geldiniz")}</p>
+              <p className="mt-1 text-sm text-slate-600">{t("Siparişleriniz, dijital içerikleriniz ve hesap bilgileriniz bir arada.")}</p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <Link href={isAuthenticated ? profileHref : `${localizePath(resolvedLocale, '/login')}?next=${encodeURIComponent(profileHref)}`} onClick={onClose} className={`rounded-xl bg-[#d96f12] px-3 py-3 text-center text-sm font-bold text-white ${FOCUS_RING}`}>
+                  {isAuthenticated ? t("Hesabım") : t("Sign in")}
+                </Link>
+                <Link href={isAuthenticated ? logoutHref : localizePath(resolvedLocale, '/register')} onClick={onClose} className={`rounded-xl border border-orange-200 bg-white px-3 py-3 text-center text-sm font-bold ${FOCUS_RING}`}>
+                  {isAuthenticated ? t("Çıkış yap") : t("Üye ol")}
+                </Link>
+              </div>
+            </div>
+
             {/* Language */}
             <div className="flex flex-col gap-2 mb-8">
-              <label htmlFor="lang-offcanvas" className="flex items-center gap-2 text-[0.72rem] tracking-[0.15em] uppercase text-brand-primary font-normal">
+              <label htmlFor="lang-offcanvas" className="flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-brand-primary font-normal">
                 <IconGlobe size={14} />
                 <span>{ui('ui_header_language', tUi(resolvedLocale, 'Language'))}</span>
               </label>
@@ -302,31 +340,9 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
               </ul>
             </nav>
 
-            {/* Auth — yalnızca giriş yapılmış kullanıcıya göster (referans header'da auth linki yok) */}
-            {isAuthenticated && (
-              <div className="grid grid-cols-2 gap-3 mb-8">
-                <Link
-                  href={profileHref}
-                  onClick={onClose}
-                  className={`flex items-center justify-center gap-2 rounded-md border border-border-light px-4 py-3 text-sm font-normal text-text-primary transition-all hover:border-brand-primary hover:text-brand-primary ${FOCUS_RING}`}
-                >
-                  <IconUserPlus size={16} />
-                  <span>{ui('ui_header_profile', 'Profil')}</span>
-                </Link>
-                <Link
-                  href={logoutHref}
-                  onClick={onClose}
-                  className={`flex items-center justify-center gap-2 rounded-md bg-brand-primary px-4 py-3 text-sm font-medium text-bg-primary transition-all hover:bg-brand-hover ${FOCUS_RING}`}
-                >
-                  <IconLogIn size={16} />
-                  <span>{ui('ui_header_logout', tUi(resolvedLocale, 'Sign out'))}</span>
-                </Link>
-              </div>
-            )}
-
             {/* Contact */}
             <div className="mt-auto pt-6 border-t border-border-light">
-              <p className="text-[0.72rem] tracking-[0.15em] uppercase text-brand-primary mb-4">
+              <p className="text-xs tracking-[0.15em] uppercase text-brand-primary mb-4">
                 {ui('ui_header_contact_info', tUi(resolvedLocale, 'Contact'))}
               </p>
               <ul className="space-y-4">
@@ -381,8 +397,7 @@ const HeaderOffcanvas: React.FC<HeaderOffcanvasProps> = ({ open, onClose, brand,
             </div>
           </div>
         </div>
-      </div>
-    </>
+      </dialog>
   );
 };
 

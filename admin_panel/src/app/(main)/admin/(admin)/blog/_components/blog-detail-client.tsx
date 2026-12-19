@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import type { BlogCategory, BlogPostAdminView, BlogPostUpsertBody } from '@/integrations/shared';
@@ -165,12 +166,12 @@ function postToForm(post: BlogPostAdminView): BlogForm {
   };
 }
 
-export default function BlogDetailClient({ id }: { id: string }) {
+export default function BlogDetailClient({ id, embedded = false, initialLocale: embeddedLocale, onClose }: { id: string; embedded?: boolean; initialLocale?: string; onClose?: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isNew = id === 'new';
-  const initialLocale = toFullLocale(searchParams.get('locale') || 'tr');
+  const initialLocale = toFullLocale(embeddedLocale || searchParams.get('locale') || 'tr');
 
   // SEO, blog ve ürün editörleri aynı merkezî app_locales kaynağını kullanır.
   const { codes: LOCALES } = useContentLocales();
@@ -222,12 +223,12 @@ export default function BlogDetailClient({ id }: { id: string }) {
     setForm(postToForm(data));
     setPostId(data.id);
     // Adres çubuğunda id yerine slug göster; locale değişince o dilin slug'ına senkronla.
-    if (data.slug && data.slug !== id) {
+    if (!embedded && data.slug && data.slug !== id) {
       router.replace(`/admin/blog/${encodeURIComponent(data.slug)}?locale=${encodeURIComponent(locale)}`, {
         scroll: false,
       });
     }
-  }, [isNew, id, locale, postQ.currentData, router]);
+  }, [embedded, isNew, id, locale, postQ.currentData, router]);
 
   React.useEffect(() => {
     if (!isNew) return;
@@ -243,7 +244,7 @@ export default function BlogDetailClient({ id }: { id: string }) {
     if (!next || next === locale) return;
     hydratedKey.current = '';
     setLocale(next);
-    router.replace(`${pathname}?locale=${encodeURIComponent(next)}`, { scroll: false });
+    if (!embedded) router.replace(`${pathname}?locale=${encodeURIComponent(next)}`, { scroll: false });
   }
 
   function buildBody(): BlogPostUpsertBody | null {
@@ -302,7 +303,7 @@ export default function BlogDetailClient({ id }: { id: string }) {
       <div className="space-y-6 animate-in fade-in duration-500">
         <Button
           variant="ghost"
-          onClick={() => router.push('/admin/blog')}
+          onClick={() => embedded ? onClose?.() : router.push('/admin/blog')}
           className="rounded-full hover:bg-gm-surface transition-all"
         >
           <ArrowLeft className="mr-2 size-4" />
@@ -323,18 +324,21 @@ export default function BlogDetailClient({ id }: { id: string }) {
   }
 
   const loading = !isNew && postQ.isFetching;
-  const published = form.status === 'published' && form.is_active;
+  const scheduled =
+    form.status === 'published' && form.is_active && !!form.published_at &&
+    new Date(form.published_at).getTime() > Date.now();
+  const published = form.status === 'published' && form.is_active && !scheduled;
 
   return (
-    <div className="space-y-10 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="min-w-0 space-y-6 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
+      <div className={cn('flex flex-col gap-4 md:flex-row md:items-center md:justify-between', embedded && 'md:justify-end')}>
+        {!embedded ? <div className="space-y-2">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push('/admin/blog')}
+              onClick={() => embedded ? onClose?.() : router.push('/admin/blog')}
               className="rounded-full -ml-3 hover:bg-gm-surface group transition-all"
             >
               <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
@@ -354,19 +358,21 @@ export default function BlogDetailClient({ id }: { id: string }) {
                   'rounded-full px-4 py-1 text-[10px] font-bold tracking-widest uppercase border',
                   published
                     ? 'bg-gm-success/10 text-gm-success border-gm-success/20'
-                    : form.is_active
+                    : scheduled
+                      ? 'bg-sky-500/10 text-sky-600 border-sky-500/20'
+                      : form.is_active
                       ? 'bg-gm-gold/10 text-gm-gold border-gm-gold/20'
                       : 'bg-gm-error/10 text-gm-error border-gm-error/20',
                 )}
               >
-                {published ? 'Yayında' : form.is_active ? 'Taslak' : 'Pasif'}
+                {published ? 'Yayında' : scheduled ? 'Planlandı' : form.is_active ? 'Taslak' : 'Pasif'}
               </Badge>
             ) : null}
           </div>
           <p className="text-gm-muted text-sm font-serif italic opacity-70">
             {isNew ? 'Yeni bir blog yazısı oluşturun.' : `ID: ${id}`}
           </p>
-        </div>
+        </div> : null}
 
         <div className="flex items-center gap-3">
           <Badge
@@ -396,9 +402,19 @@ export default function BlogDetailClient({ id }: { id: string }) {
           <Skeleton className="h-96 rounded-[32px] bg-gm-surface/20" />
         </div>
       ) : (
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] items-start">
+        <Tabs defaultValue="content" className="min-w-0 gap-5">
+          <div className="min-w-0 overflow-x-auto pb-1">
+            <TabsList className="h-auto min-w-max justify-start border border-gm-border-soft bg-gm-surface/30">
+              <TabsTrigger value="content" className="flex-none">Yazı</TabsTrigger>
+              <TabsTrigger value="publishing" className="flex-none">Görsel ve yayın</TabsTrigger>
+              <TabsTrigger value="seo" className="flex-none">SEO</TabsTrigger>
+              <TabsTrigger value="quality" className="flex-none">Kalite</TabsTrigger>
+              <TabsTrigger value="index" className="flex-none">Google indeks</TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="content" className="min-w-0">
           {/* Yazı bilgileri */}
-          <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
+          <Card className="min-w-0 bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
             <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
               <CardTitle className="font-serif text-2xl flex items-center gap-3">
                 <BookOpenText className="h-5 w-5 text-gm-gold" />
@@ -521,9 +537,9 @@ export default function BlogDetailClient({ id }: { id: string }) {
               </div>
             </CardContent>
           </Card>
+          </TabsContent>
 
-          {/* Görsel & Yayın & SEO */}
-          <div className="space-y-8">
+          <TabsContent value="publishing" className="min-w-0">
             <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
               <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
                 <CardTitle className="font-serif text-2xl flex items-center gap-3">
@@ -591,7 +607,9 @@ export default function BlogDetailClient({ id }: { id: string }) {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
 
+          <TabsContent value="seo" className="min-w-0">
             <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
               <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
                 <CardTitle className="font-serif text-2xl flex items-center gap-3">
@@ -624,19 +642,23 @@ export default function BlogDetailClient({ id }: { id: string }) {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
 
+          <TabsContent value="quality" className="min-w-0">
             <BlogQualityPanel score={quality} />
+          </TabsContent>
 
+          <TabsContent value="index" className="min-w-0">
             <IndexStatusPanel type="blog" locale={locale} slug={form.slug} disabled={isNew} />
-          </div>
-        </div>
+          </TabsContent>
+        </Tabs>
       )}
 
       {/* Actions */}
       <div className="flex justify-end gap-3">
         <Button
           variant="outline"
-          onClick={() => router.push('/admin/blog')}
+          onClick={() => embedded ? onClose?.() : router.push('/admin/blog')}
           className="rounded-full border-gm-border-soft px-8 h-12 hover:bg-gm-surface transition-all text-[10px] font-bold tracking-widest uppercase"
         >
           İptal

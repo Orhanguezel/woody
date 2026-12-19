@@ -25,6 +25,20 @@ function splitAsPath(asPath: string) {
   };
 }
 
+function storeLocalePath(pathname: string, nextLocale: string): string {
+  if (typeof document === 'undefined' || !/^\/[^/]+\/store\/(?!checkout\/?$)[^/]+\/?$/.test(pathname)) {
+    return pathname;
+  }
+
+  const links = document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]');
+  const alternate = Array.from(links).find((link) => normLocaleTag(link.hreflang) === nextLocale);
+  if (alternate) {
+    const destination = new URL(alternate.href);
+    if (destination.pathname.startsWith(`/${nextLocale}/store/`)) return destination.pathname;
+  }
+  return '/store';
+}
+
 /**
  * ✅ Always "/{locale}/..." kuralı:
  * - App Router yapısı `src/app/[locale]/...` olduğu için prefix zorunlu.
@@ -43,7 +57,14 @@ export async function switchLocale(
   const actives = Array.isArray(activeLocales) ? activeLocales : [];
   const defaultLocale = normLocaleTag(actives[0]) || 'tr';
 
-  const finalTarget = localizePath(nextLoc, `${pathname}${query}${hash}`, actives, {
+  const search = new URLSearchParams(query);
+  const returnTo = search.get('next');
+  if (returnTo?.startsWith('/') && !returnTo.startsWith('//') && !/[\\\u0000-\u001f]/.test(returnTo)) {
+    search.set('next', localizePath(nextLoc, returnTo, actives));
+  }
+  const nextQuery = search.toString() ? `?${search.toString()}` : '';
+  const targetPath = storeLocalePath(pathname, nextLoc);
+  const finalTarget = localizePath(nextLoc, `${targetPath}${nextQuery}${hash}`, actives, {
     defaultLocale,
   });
 

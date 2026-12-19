@@ -34,7 +34,7 @@ export default function SchoolAssetsClient() {
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-[var(--gm-primary)]">
               Woody School
             </p>
-            <h1 className="mt-3 font-display text-[clamp(2rem,5vw,4rem)] font-extrabold leading-[1] text-[var(--gm-text)]">
+            <h1 className="mt-3 font-display text-page-title font-extrabold leading-[1] text-[var(--gm-text)]">
               {tUi(locale, 'Assigned digital content')}
             </h1>
             <p className="mt-4 max-w-2xl text-[var(--gm-text-dim)]">

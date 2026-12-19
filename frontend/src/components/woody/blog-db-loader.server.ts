@@ -92,6 +92,103 @@ export async function loadDbBlogPosts(
   }
 }
 
+// Public API sozlesmesi (shared-backend blog validation/controller):
+// page >= 1, limit <= 50, offset = (page - 1) * limit, yanit { data, total, page, limit }.
+export const BLOG_API_MAX_LIMIT = 50;
+// Sonsuz donguye karsi sabit tavan: 50 x 40 = dil basina 2000 yazi.
+export const BLOG_API_MAX_PAGES = 40;
+
+export type BlogApiPage = { rows: unknown[]; total: number | null; limit: number | null };
+export type BlogApiPageFetcher = (page: number, limit: number) => Promise<BlogApiPage>;
+
+export type PagedBlogPosts = {
+  posts: WoodyDbBlogPost[];
+  total: number | null;
+  pagesFetched: number;
+  complete: boolean;
+  issues: string[];
+};
+
+function toCount(value: unknown): number | null {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+/** Saf sayfalama dongusu; fetch hatalari firlatilir ve issues'a yazilir, sessizce yutulmaz. */
+export async function collectPagedBlogPosts(
+  fetchPage: BlogApiPageFetcher,
+  { limit = BLOG_API_MAX_LIMIT, maxPages = BLOG_API_MAX_PAGES } = {},
+): Promise<PagedBlogPosts> {
+  const issues: string[] = [];
+  const byId = new Map<string, WoodyDbBlogPost>();
+  let total: number | null = null;
+  let rawCount = 0;
+  let invalid = 0;
+  let duplicates = 0;
+  let pagesFetched = 0;
+  let exhausted = false;
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    let result: BlogApiPage;
+    try {
+      result = await fetchPage(page, limit);
+    } catch (err) {
+      issues.push(`page ${page} failed: ${err instanceof Error ? err.message : String(err)}`);
+      break;
+    }
+    pagesFetched = page;
+    if (result.total !== null) {
+      if (total !== null && total !== result.total) {
+        issues.push(`total changed during paging (${total} -> ${result.total})`);
+      }
+      total = result.total;
+    }
+    rawCount += result.rows.length;
+    for (const row of result.rows) {
+      const post = normalizeBlogPost(row);
+      if (!post) {
+        invalid += 1;
+        continue;
+      }
+      if (byId.has(post.id)) duplicates += 1;
+      else byId.set(post.id, post);
+    }
+    const pageLimit = result.limit && result.limit > 0 ? result.limit : limit;
+    if (result.rows.length < pageLimit || (total !== null && rawCount >= total)) {
+      exhausted = true;
+      break;
+    }
+  }
+
+  if (!exhausted && issues.length === 0) {
+    issues.push(`page cap reached (${maxPages} pages x ${limit}); remaining posts not loaded`);
+  }
+  if (total === null && exhausted) {
+    issues.push('API response has no total; completeness unverified');
+  }
+  if (total !== null && rawCount !== total) {
+    issues.push(`API total=${total} but received ${rawCount} rows`);
+  }
+  if (invalid > 0) issues.push(`${invalid} rows missing id/title/slug were skipped`);
+  if (duplicates > 0) issues.push(`${duplicates} duplicate rows across pages (offset shift?)`);
+
+  return { posts: Array.from(byId.values()), total, pagesFetched, complete: issues.length === 0, issues };
+}
+
+/** Bir dildeki tum yayinlanmis yazilar (sitemap icin); eksiklik `issues` ile raporlanir. */
+export async function loadAllDbBlogPosts(locale: string): Promise<PagedBlogPosts> {
+  return collectPagedBlogPosts(async (page, limit) => {
+    const params = new URLSearchParams({ locale, page: String(page), limit: String(limit) });
+    const res = await fetch(`${apiBase()}/blog?${params.toString()}`, {
+      next: { revalidate: 60, tags: ['blog_posts'] },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = (await res.json()) as { data?: unknown; total?: unknown; limit?: unknown };
+    if (!Array.isArray(payload?.data)) throw new Error('response has no data array');
+    return { rows: payload.data, total: toCount(payload.total), limit: toCount(payload.limit) };
+  });
+}
+
 export async function loadDbBlogPost(slug: string, locale: string): Promise<WoodyDbBlogPost | null> {
   try {
     const res = await fetch(

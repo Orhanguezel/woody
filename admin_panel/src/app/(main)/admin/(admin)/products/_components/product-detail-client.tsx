@@ -1,5 +1,6 @@
 'use client';
 
+import { WOODY_EDUCATION_FIELDS } from '@shared/shared-types/woody-product-education';
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -192,11 +193,11 @@ function productToForm(product: ProductAdminView): ProductForm {
   };
 }
 
-export default function ProductDetailClient({ id }: { id: string }) {
+export default function ProductDetailClient({ id, embedded = false, initialLocale: embeddedLocale, onClose, onIndexTargetChange }: { id: string; embedded?: boolean; initialLocale?: string; onClose?: () => void; onIndexTargetChange?: (slug: string, locale: string) => void }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isNew = id === 'new';
-  const initialLocale = (searchParams.get('locale') || 'tr').toLowerCase();
+  const initialLocale = (embeddedLocale || searchParams.get('locale') || 'tr').toLowerCase();
 
   const { codes: LOCALES } = useContentLocales();
   const [locale, setLocale] = React.useState(initialLocale || 'tr');
@@ -263,13 +264,14 @@ export default function ProductDetailClient({ id }: { id: string }) {
     hydratedKey.current = key;
     setForm(productToForm(data));
     setProductId(data.id);
+    onIndexTargetChange?.(data.slug, locale);
     // Adres çubuğunda id yerine slug göster; locale değişince o dilin slug'ına senkronla.
-    if (data.slug && data.slug !== id) {
+    if (!embedded && data.slug && data.slug !== id) {
       router.replace(`/admin/products/${encodeURIComponent(data.slug)}?locale=${encodeURIComponent(locale)}`, {
         scroll: false,
       });
     }
-  }, [isNew, id, locale, productQ.data, router]);
+  }, [embedded, isNew, id, locale, productQ.data, router, onIndexTargetChange]);
 
   // New: locale degisince form.locale'i guncelle (girilen veriyi koru)
   React.useEffect(() => {
@@ -345,6 +347,7 @@ export default function ProductDetailClient({ id }: { id: string }) {
       } else {
         await updateProduct({ id: pid, body }).unwrap();
         toast.success('Ürün güncellendi');
+        onIndexTargetChange?.(body.slug, locale);
       }
     } catch (error) {
       toast.error(apiErrorMessage(error));
@@ -405,7 +408,7 @@ export default function ProductDetailClient({ id }: { id: string }) {
       <div className="space-y-6 animate-in fade-in duration-500">
         <Button
           variant="ghost"
-          onClick={() => router.push('/admin/products')}
+          onClick={() => embedded ? onClose?.() : router.push('/admin/products')}
           className="rounded-full hover:bg-gm-surface transition-all"
         >
           <ArrowLeft className="mr-2 size-4" />
@@ -436,7 +439,7 @@ export default function ProductDetailClient({ id }: { id: string }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push('/admin/products')}
+              onClick={() => embedded ? onClose?.() : router.push('/admin/products')}
               className="rounded-full -ml-3 hover:bg-gm-surface group transition-all"
             >
               <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
@@ -831,6 +834,10 @@ export default function ProductDetailClient({ id }: { id: string }) {
                   <Label htmlFor="p-specs" className={LABEL_CLS}>
                     Özellikler
                   </Label>
+                  <p className="text-sm text-gm-muted">
+                    Ürün sayfasında göstermek istediğiniz bilgileri her satıra bir alan gelecek biçimde yazın.
+                    Kullanılabilen alanlar {WOODY_EDUCATION_FIELDS.join(', ')}.
+                  </p>
                   <Textarea
                     id="p-specs"
                     className={cn(AREA_CLS, 'min-h-24')}
@@ -877,7 +884,7 @@ export default function ProductDetailClient({ id }: { id: string }) {
 
             <ProductSeoQualityPanel score={seoQuality} />
 
-            <IndexStatusPanel type="product" locale={locale} slug={form.slug} disabled={isNew} />
+            {!embedded ? <IndexStatusPanel type="product" locale={locale} slug={form.slug} disabled={isNew} /> : null}
           </div>
             </div>
           </TabsContent>
@@ -1112,7 +1119,7 @@ export default function ProductDetailClient({ id }: { id: string }) {
       <div className="flex justify-end gap-3">
         <Button
           variant="outline"
-          onClick={() => router.push('/admin/products')}
+          onClick={() => embedded ? onClose?.() : router.push('/admin/products')}
           className="rounded-full border-gm-border-soft px-8 h-12 hover:bg-gm-surface transition-all text-[10px] font-bold tracking-widest uppercase"
         >
           İptal

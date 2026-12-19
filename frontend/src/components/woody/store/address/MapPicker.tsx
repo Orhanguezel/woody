@@ -174,15 +174,15 @@ export default function MapPicker({ latitude, longitude, onChange, hint, locateL
           type="button"
           onPointerDown={(event) => event.stopPropagation()}
           onClick={locate}
-          className={`absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-black text-[#24333f] shadow ring-1 ring-black/10 hover:bg-[#fff3e6] ${FOCUS_RING}`}
+          className={`absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-black text-[#24333f] shadow ring-1 ring-black/10 hover:bg-[#fff3e6] ${FOCUS_RING}`}
         >
           <LocateFixed className={`h-4 w-4 text-[#f58220] ${locating ? 'animate-pulse' : ''}`} aria-hidden />
           {locating ? locatingLabel || locateLabel : locateLabel}
         </button>
-        <span className="pointer-events-none absolute bottom-1 right-2 rounded bg-white/80 px-1 text-[10px] text-[#5f6871]">© OpenStreetMap</span>
+        <span className="pointer-events-none absolute bottom-1 right-2 rounded bg-white/80 px-1 text-xs text-[#5f6871]">© OpenStreetMap</span>
       </div>
-      {hint ? <p className="mt-1.5 text-[11px] font-semibold text-[#9a8a74]">{hint}</p> : null}
-      {locError ? <p className="mt-1 text-[12px] font-semibold text-red-700" role="alert">{locError}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs font-semibold text-[#9a8a74]">{hint}</p> : null}
+      {locError ? <p className="mt-1 text-sm font-semibold text-red-700" role="alert">{locError}</p> : null}
     </div>
   );
 }

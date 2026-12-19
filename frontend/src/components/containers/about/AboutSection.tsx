@@ -106,7 +106,7 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
         <div className="py-4 reveal reveal-delay-2">
           <span className="section-label">{subLabel}</span>
 
-          <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[1.2] mb-5 tracking-[-0.01em]">
+          <h2 className="font-serif text-section-title font-light leading-[1.2] mb-5 tracking-[-0.01em]">
             {firstTitle}
           </h2>
 

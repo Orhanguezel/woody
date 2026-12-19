@@ -31,6 +31,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
 
 import { pool } from '@/db/client';
+import { selectActivityIdentity } from './identity';
 
 type RangeKey = '7d' | '30d' | '90d' | 'all';
 
@@ -129,15 +130,17 @@ export async function registerUserActivityAdmin(adminApi: FastifyInstance) {
     );
     byUser.forEach((r) => ipSet.add(str(r.ip)));
 
-    for (const o of orders.slice(0, 10)) {
-      if (ipSet.size >= MAX_IPS) break;
-      // ONEK eslesmesi — indeks kullanilabilsin diye '%' yalnizca sonda.
-      const rows = await q<RowDataPacket>(
-        `SELECT DISTINCT ip FROM audit_request_logs
-          WHERE path LIKE ? AND ip IS NOT NULL AND ip <> '' LIMIT 5`,
-        [`/api/v1/checkout/orders/${str(o.id)}%`],
-      );
-      rows.forEach((r) => ipSet.add(str(r.ip)));
+    if (!byUser.length) {
+      for (const o of orders.slice(0, 10)) {
+        if (ipSet.size >= MAX_IPS) break;
+        // ONEK eslesmesi — indeks kullanilabilsin diye '%' yalnizca sonda.
+        const rows = await q<RowDataPacket>(
+          `SELECT DISTINCT ip FROM audit_request_logs
+            WHERE path LIKE ? AND ip IS NOT NULL AND ip <> '' LIMIT 5`,
+          [`/api/v1/checkout/orders/${str(o.id)}%`],
+        );
+        rows.forEach((r) => ipSet.add(str(r.ip)));
+      }
     }
 
     const ips = [...ipSet].filter(Boolean).slice(0, MAX_IPS);
@@ -180,9 +183,9 @@ export async function registerUserActivityAdmin(adminApi: FastifyInstance) {
       };
     }
 
-    const ipPlaceholders = ips.map(() => '?').join(',');
-    const identity = `(user_id = ? OR ip IN (${ipPlaceholders}))`;
-    const identityParams: Array<string | number> = [userId, ...ips];
+    // Girisli hesapta yalniz dogrudan user_id kaniti kullanilir. IP ortak agda
+    // baska kisilere ait olabilir; OR ile katmak gercek kullanici izi gibi gosterir.
+    const { clause: identity, params: identityParams } = selectActivityIdentity(userId, byUser.length, ips);
 
     // --- 3) Ozet ---------------------------------------------------------
     const [summaryRow] = await q<RowDataPacket>(

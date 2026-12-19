@@ -1,1 +1,1 @@
-export { registerOrdersProjectAdmin } from './router';
+export { registerOrdersProjectAdmin, registerOrdersProjectPublic } from './router';

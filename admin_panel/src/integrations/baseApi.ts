@@ -53,6 +53,8 @@ const AUTH_SKIP_REAUTH = new Set<string>([
   '/auth/signup',
   '/auth/google',
   '/auth/google/start',
+  '/auth/admin/google',
+  '/auth/admin/google/config',
   '/auth/token/refresh',
   '/auth/logout',
 ]);

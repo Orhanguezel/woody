@@ -2,6 +2,9 @@ import type { RowDataPacket } from 'mysql2';
 
 import { pool } from '@/db/client';
 
+import { inspectUrl } from './api';
+import { getGoogleConfig } from './google';
+
 export type GscEntityType = 'blog' | 'product';
 export type GscIndexCategory = 'indexed' | 'not_indexed' | 'issue' | 'unknown';
 
@@ -16,7 +19,6 @@ export type GscIndexItem = {
   recommendation: string;
 };
 
-type SettingRow = RowDataPacket & { key: string; value: string };
 type SlugRow = RowDataPacket & { slug: string };
 type IndexRow = RowDataPacket & {
   url: string;
@@ -28,7 +30,7 @@ type IndexRow = RowDataPacket & {
 
 let schemaReady: Promise<void> | null = null;
 
-function ensureGscSchema(): Promise<void> {
+export function ensureGscSchema(): Promise<void> {
   if (!schemaReady) {
     schemaReady = pool
       .execute(
@@ -51,116 +53,46 @@ function ensureGscSchema(): Promise<void> {
   return schemaReady;
 }
 
-const OAUTH_KEYS = [
-  'google_ads_client_id',
-  'google_ads_client_secret',
-  'google_ads_refresh_token',
-  'gsc_site_url',
-  'public_base_url',
-] as const;
+const COVERAGE_TR: Array<[RegExp, string, GscIndexCategory, string]> = [
+  [/submitted and indexed/i, 'Gönderildi ve indexli', 'indexed', 'Düzenli güncelleme ve iç linklerle görünürlüğü koruyun.'],
+  [/indexed, not submitted in sitemap/i, 'İndexli (sitemap’te değil)', 'indexed', 'Sayfa sitemap’te olmalıysa ekleyin; değilse sorun yok.'],
+  [/crawled - currently not indexed/i, 'Tarandı, indexlenmedi', 'not_indexed', 'Google sayfayı gördü ama yetersiz buldu: içeriği derinleştirin, benzersiz değer ekleyin, güçlü sayfalardan iç link verin.'],
+  [/discovered - currently not indexed/i, 'Keşfedildi, henüz taranmadı', 'not_indexed', 'Google adresi biliyor ama taramadı: iç link sayısını artırın, sitemap’in güncel olduğundan emin olun.'],
+  [/url is unknown to google/i, 'Google bu adresi bilmiyor', 'not_indexed', 'Sitemap’e ekleyin, ilgili sayfalardan link verin ve Search Console’da dizine eklenmesini isteyin.'],
+  [/page with redirect/i, 'Yönlendirmeli sayfa', 'issue', 'Sitemap’te yönlendiren adres değil, son (200) adres yer almalı.'],
+  [/excluded by .?noindex.? tag/i, 'noindex ile hariç', 'issue', 'Sayfa aramada çıkmalıysa noindex etiketini kaldırın; çıkmamalıysa sitemap’ten çıkarın.'],
+  [/blocked by robots\.txt/i, 'robots.txt ile engelli', 'issue', 'robots.txt kuralını kontrol edin.'],
+  [/duplicate.*different canonical/i, 'Kopya: Google başka canonical seçti', 'issue', 'Canonical etiketini ve benzer içerikli sayfaları kontrol edin; gerekirse birleştirin.'],
+  [/duplicate without user-selected canonical/i, 'Kopya: canonical yok', 'issue', 'Sayfaya kendi adresini gösteren canonical ekleyin, benzer sayfaları farklılaştırın.'],
+  [/duplicate, submitted url not selected/i, 'Kopya: gönderilen adres seçilmedi', 'issue', 'Google başka bir adresi asıl kabul etti; canonical ve iç linkleri tek adrese toplayın.'],
+  [/alternate page with proper canonical/i, 'Alternatif sayfa (doğru canonical)', 'indexed', 'Dil/varyant sayfası; asıl sayfa indexli olduğu sürece sorun yok.'],
+  [/soft 404/i, 'Soft 404', 'issue', 'Sayfa boş/ince görünüyor: gerçek içerik ekleyin veya doğru 404/301 verin.'],
+  [/not found \(404\)/i, 'Bulunamadı (404)', 'issue', 'Adresi sitemap’ten çıkarın ya da doğru sayfaya 301 verin.'],
+  [/server error/i, 'Sunucu hatası (5xx)', 'issue', 'Sayfanın hata verip vermediğini kontrol edin; geçiciyse yeniden denetleyin.'],
+  [/redirect error/i, 'Yönlendirme hatası', 'issue', 'Yönlendirme zincirini/döngüsünü düzeltin.'],
+];
 
-function settingValue(raw: string | null | undefined): string {
-  if (!raw) return '';
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return typeof parsed === 'string' ? parsed.trim() : raw.trim();
-  } catch {
-    return raw.trim().replace(/^"|"$/g, '');
+export function classify(verdict: string, coverage: string) {
+  for (const [re, label, category, recommendation] of COVERAGE_TR) {
+    if (re.test(coverage)) return { category, label, recommendation };
   }
-}
-
-async function getSettings(): Promise<Map<string, string>> {
-  const placeholders = OAUTH_KEYS.map(() => '?').join(', ');
-  const [rows] = await pool.query<SettingRow[]>(
-    `SELECT \`key\`, value FROM site_settings WHERE locale = '*' AND \`key\` IN (${placeholders})`,
-    [...OAUTH_KEYS],
-  );
-  return new Map(rows.map((row) => [row.key, settingValue(row.value)]));
-}
-
-function siteToOrigin(site: string, publicBaseUrl: string): string {
-  if (publicBaseUrl) return publicBaseUrl.replace(/\/+$/, '');
-  if (site.startsWith('sc-domain:')) return `https://${site.slice('sc-domain:'.length).replace(/\/+$/, '')}`;
-  return site.replace(/\/+$/, '');
-}
-
-async function getGoogleConfig() {
-  const settings = await getSettings();
-  const site = settings.get('gsc_site_url') || 'sc-domain:woodyvearkadaslari.com';
-  return {
-    clientId: settings.get('google_ads_client_id') || '',
-    clientSecret: settings.get('google_ads_client_secret') || '',
-    refreshToken: settings.get('google_ads_refresh_token') || '',
-    site,
-    origin: siteToOrigin(site, settings.get('public_base_url') || ''),
-  };
-}
-
-export async function getGscStatus() {
-  const config = await getGoogleConfig();
-  return {
-    connected: Boolean(config.clientId && config.clientSecret && config.refreshToken),
-    site: config.site,
-  };
-}
-
-async function getGoogleAccessToken(): Promise<string> {
-  const config = await getGoogleConfig();
-  if (!config.clientId || !config.clientSecret || !config.refreshToken) {
-    throw new Error('google_oauth_missing');
-  }
-
-  const response = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'refresh_token',
-      client_id: config.clientId,
-      client_secret: config.clientSecret,
-      refresh_token: config.refreshToken,
-    }),
-  });
-  const body = (await response.json().catch(() => null)) as {
-    access_token?: string;
-    error?: string;
-    error_description?: string;
-  } | null;
-  if (!response.ok || !body?.access_token) {
-    throw new Error(body?.error_description || body?.error || 'google_oauth_failed');
-  }
-  return body.access_token;
-}
-
-function classify(verdict: string, coverage: string) {
-  if (verdict === 'PASS' || /submitted and indexed/i.test(coverage)) {
-    return {
-      category: 'indexed' as const,
-      label: 'İndexli',
-      recommendation: 'Düzenli içerik güncellemesi ve iç linklerle görünürlüğü koruyun.',
-    };
+  if (verdict === 'PASS') {
+    return { category: 'indexed' as const, label: 'İndexli', recommendation: 'Düzenli içerik güncellemesi ve iç linklerle görünürlüğü koruyun.' };
   }
   if (/not indexed|unknown to google|discovered|crawled/i.test(coverage)) {
-    return {
-      category: 'not_indexed' as const,
-      label: 'İndexsiz',
-      recommendation: 'Sitemap’e ekleyin ve iç link verin; URL Inspection’dan “İndexleme iste”.',
-    };
+    return { category: 'not_indexed' as const, label: 'İndexsiz', recommendation: 'Sitemap’e ekleyin ve iç link verin; Search Console’da dizine eklenmesini isteyin.' };
   }
   if (/duplicate|noindex|soft 404|redirect|blocked|error/i.test(`${verdict} ${coverage}`)) {
-    return {
-      category: 'issue' as const,
-      label: 'Sorun',
-      recommendation: 'Canonical, robots/noindex, yönlendirme ve sayfa içerik kalitesini kontrol edin.',
-    };
+    return { category: 'issue' as const, label: 'Sorun', recommendation: 'Canonical, robots/noindex, yönlendirme ve içerik kalitesini kontrol edin.' };
   }
   return {
     category: 'unknown' as const,
     label: coverage || verdict || 'Bilinmiyor',
-    recommendation: 'URL Inspection ayrıntısında canonical, robots ve tarama durumunu kontrol edin.',
+    recommendation: 'URL Denetimi ayrıntısında canonical, robots ve tarama durumunu kontrol edin.',
   };
 }
 
-function itemFromRow(row: IndexRow): GscIndexItem {
+export function itemFromRow(row: IndexRow): GscIndexItem {
   const verdict = row.verdict || '';
   const coverage = row.coverage_state || '';
   return {
@@ -224,7 +156,7 @@ export async function listGscEntityIndex(type: GscEntityType, locale: string) {
   return { type, locale, items, summary };
 }
 
-function toMysqlDateTime(value: string | null | undefined): string | null {
+export function toMysqlDateTime(value: string | null | undefined): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
@@ -237,33 +169,7 @@ export async function inspectGscEntity(type: GscEntityType, locale: string, slug
   const url = context.urls.get(slug);
   if (!url) throw new Error('entity_not_found');
 
-  const accessToken = await getGoogleAccessToken();
-  const response = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ inspectionUrl: url, siteUrl: context.site }),
-  });
-  const body = (await response.json().catch(() => null)) as {
-    inspectionResult?: { indexStatusResult?: Record<string, unknown> };
-    error?: { message?: string };
-  } | null;
-  if (!response.ok) throw new Error(body?.error?.message || 'gsc_inspect_failed');
-
-  const result = body?.inspectionResult?.indexStatusResult || {};
-  const verdict = String(result.verdict || '');
-  const coverage = String(result.coverageState || '');
-  const lastCrawl = toMysqlDateTime(String(result.lastCrawlTime || ''));
-  await pool.execute(
-    `INSERT INTO gsc_url_index (url, verdict, coverage_state, last_crawl, checked_at)
-     VALUES (?, ?, ?, ?, NOW(3))
-     ON DUPLICATE KEY UPDATE verdict = VALUES(verdict), coverage_state = VALUES(coverage_state),
-       last_crawl = VALUES(last_crawl), checked_at = VALUES(checked_at)`,
-    [url, verdict, coverage, lastCrawl],
-  );
-
+  await inspectUrl(url, context.site);
   const [rows] = await pool.query<IndexRow[]>(
     'SELECT url, verdict, coverage_state, last_crawl, checked_at FROM gsc_url_index WHERE url = ? LIMIT 1',
     [url],

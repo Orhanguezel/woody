@@ -1,4 +1,5 @@
 import type { DesignTokens } from './types';
+import { normalizeSiteTypography, SITE_TYPE_SIZES, siteTypeSize } from '@shared/shared-types/site-typography';
 
 function cssValue(value: string | undefined): string {
   return String(value || '').replace(/[;{}]/g, '').trim();
@@ -74,7 +75,7 @@ function pickScale(provided: string | undefined, scale: string[], idx: number): 
  */
 export function tokensToCSS(tokens: DesignTokens): string {
   const c = tokens.colors;
-  const t = tokens.typography;
+  const t = normalizeSiteTypography({ ...tokens.typography });
   const r = tokens.radius;
   const s = tokens.shadows;
 
@@ -133,10 +134,12 @@ export function tokensToCSS(tokens: DesignTokens): string {
 --level-senior:${cssValue(c.level_senior || '#E91E90')};
 --level-pro:${cssValue(c.level_pro || c.error || '#D32F2F')};
 --gm-font-display:${cssValue(t.font_display)};
+--gm-font-family:${cssValue(t.font_display)};
 --gm-font-serif:${cssValue(t.font_serif)};
 --gm-font-sans:${cssValue(t.font_sans)};
 --gm-font-mono:${cssValue(t.font_mono)};
 --gm-font-base-size:${cssValue(t.base_size)};
+${(Object.keys(SITE_TYPE_SIZES) as Array<keyof typeof SITE_TYPE_SIZES>).map((role) => `--gm-text-${role}:${siteTypeSize(role, t.base_size)};`).join('\n')}
 --gm-radius-xs:${cssValue(r.xs)};
 --gm-radius-sm:${cssValue(r.sm)};
 --gm-radius-md:${cssValue(r.md)};

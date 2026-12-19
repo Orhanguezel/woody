@@ -21,10 +21,11 @@ import {
   loadPaytrConfig,
   savePaytrSettings,
 } from './paytrConfig';
-import { loadCommerceMeasurement } from './commerceMeasurement';
+import { loadBrowserPurchaseMeasurement, loadCommerceMeasurement } from './commerceMeasurement';
 import { markPaymentResult } from './paymentResult';
 import { checkoutQuantity } from './quantity';
 import { requireAuth, type JwtUser } from '@shared/shared-backend/middleware/auth';
+import { readWoodyEducationDetails } from '@shared/shared-types/woody-product-education';
 import {
   AddressError,
   normalizeAddress,
@@ -513,7 +514,7 @@ export async function registerCheckoutPublic(app: FastifyInstance) {
                  SELECT 1 FROM product_contents pc
                   WHERE pc.product_id = p.id AND pc.kind = 'physical' AND pc.is_active = 1
                ) AS hasPhysical,
-               pi.locale, pi.title, pi.slug, pi.description, pi.alt,
+               pi.locale, pi.title, pi.slug, pi.description, pi.alt, pi.specifications,
                pi.meta_title AS metaTitle, pi.meta_description AS metaDescription,
                ci.slug AS categorySlug, ci.name AS categoryName,
                psi.slug AS seriesSlug, psi.name AS seriesName,
@@ -545,7 +546,16 @@ export async function registerCheckoutPublic(app: FastifyInstance) {
       `,
       [locale, String(product.id)],
     );
-    return { ...product, contents };
+    const { specifications, ...publicProduct } = product;
+    let raw = specifications;
+    if (typeof specifications === 'string') {
+      try {
+        raw = JSON.parse(specifications) as unknown;
+      } catch {
+        raw = null;
+      }
+    }
+    return { ...publicProduct, contents, educationDetails: readWoodyEducationDetails(raw) };
   });
 
   // Satın alma yalnız üyelere açık (2026-09-26): sipariş token'daki kullanıcıya bağlanır.
@@ -683,16 +693,19 @@ export async function registerCheckoutPublic(app: FastifyInstance) {
   app.get('/checkout/orders/:id/measurement', async (req, reply) => {
     const { id } = req.params as { id: string };
     if (!/^[0-9a-f-]{36}$/i.test(id)) return badRequest(reply, 'invalid_order_id');
-    const purchase = await loadCommerceMeasurement(id);
-    if (!purchase) return reply.code(202).send({ ready: false });
     const [deliveries] = await pool.execute<RowDataPacket[]>(
       `SELECT destination FROM commerce_measurement_outbox WHERE order_id=? AND event_name='purchase' ORDER BY created_at LIMIT 1`, [id],
     );
     if (!deliveries[0]) return reply.code(202).send({ ready: false });
-    const { client_id: _clientId, session_id: _sessionId, ...browserPayload } = purchase;
+    const delivery = deliveries[0].destination === 'ga4' ? 'server' : 'browser';
+    const purchase = delivery === 'server'
+      ? await loadCommerceMeasurement(id)
+      : await loadBrowserPurchaseMeasurement(id);
+    if (!purchase) return reply.code(202).send({ ready: false });
+    const { client_id: _clientId, session_id: _sessionId, ...browserPayload } = purchase as typeof purchase & {client_id?:string;session_id?:string};
     return {
       ready: true,
-      delivery: deliveries[0].destination === 'ga4' ? 'server' : 'browser',
+      delivery,
       purchase: browserPayload,
     };
   });

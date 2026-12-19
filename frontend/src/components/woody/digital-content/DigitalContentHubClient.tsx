@@ -42,12 +42,12 @@ export default function DigitalContentHubClient({
       <section className="w-full bg-white py-8 md:py-10">
         <div className="container max-w-[1100px] text-center">
           {copy?.hero?.eyebrow ? (
-            <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--gm-primary)]">
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[var(--gm-primary)]">
               {copy.hero.eyebrow}
             </p>
           ) : null}
           {description ? (
-            <p className="mx-auto max-w-3xl text-[16px] font-semibold leading-7 text-gray-600">
+            <p className="mx-auto max-w-3xl text-base font-semibold leading-7 text-gray-600">
               {description}
             </p>
           ) : null}
@@ -69,12 +69,12 @@ export default function DigitalContentHubClient({
                     aria-hidden
                   />
                   <h2
-                    className="font-display text-[34px] font-black tracking-wider"
+                    className="font-display text-3xl font-black tracking-wider"
                     style={{ color: level.color }}
                   >
                     {copy?.levelLabels?.[level.id]?.title || level.name}
                   </h2>
-                  <p className="mt-1 text-[13px] font-semibold text-gray-500">
+                  <p className="mt-1 text-sm font-semibold text-gray-500">
                     {copy?.levelLabels?.[level.id]?.subtitle || level.subtitle}
                   </p>
                 </div>
@@ -92,19 +92,19 @@ export default function DigitalContentHubClient({
                     const inner = (
                       <>
                         {!isOpen ? (
-                          <span className="absolute right-3 top-3 rounded-full bg-gray-200 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-gray-700">
+                          <span className="absolute right-3 top-3 rounded-full bg-gray-200 px-2 py-1 text-xs font-bold uppercase tracking-[0.14em] text-gray-700">
                             {comingSoonBadge}
                           </span>
                         ) : null}
                         <Icon className="h-7 w-7" style={{ color }} strokeWidth={2.5} aria-hidden />
-                        <h3 className="mt-3 text-[14px] font-black" style={{ color }}>
+                        <h3 className="mt-3 text-sm font-black" style={{ color }}>
                           {sectionLabel?.title || section.name}
                         </h3>
-                        <p className="mt-2 text-[12px] leading-5 text-gray-500">
+                        <p className="mt-2 text-sm leading-5 text-gray-500">
                           {sectionLabel?.description}
                         </p>
                         {isMusicland ? (
-                          <span className="mt-3 inline-flex rounded-full bg-purple-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-purple-800">
+                          <span className="mt-3 inline-flex rounded-full bg-purple-100 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-purple-800">
                             {copy?.ui?.publicBadge}
                           </span>
                         ) : null}
@@ -145,7 +145,7 @@ export default function DigitalContentHubClient({
       </section>
 
       <section className="w-full bg-gray-50 py-8">
-        <p className="text-center text-[12px] text-gray-500">
+        <p className="text-center text-sm text-gray-500">
           {footnote}
         </p>
       </section>

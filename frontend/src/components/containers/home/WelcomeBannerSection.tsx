@@ -48,11 +48,11 @@ export default function WelcomeBannerSection({
           
           {/* Left Content */}
           <div className="flex flex-col items-start text-left reveal">
-            <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.1] tracking-[0.1em] text-[var(--gm-text)] mb-6">
+            <h2 className="font-display text-section-title leading-[1.1] tracking-[0.1em] text-[var(--gm-text)] mb-6">
               {copy.title}
             </h2>
             <p 
-              className="font-serif text-[clamp(1.1rem,1.5vw,1.4rem)] italic text-[var(--gm-text-dim)] mb-10 max-w-lg leading-relaxed [&>em]:text-[var(--gm-gold)] [&>em]:font-normal [&>em]:not-italic"
+              className="font-serif text-lg italic text-[var(--gm-text-dim)] mb-10 max-w-lg leading-relaxed [&>em]:text-[var(--gm-gold)] [&>em]:font-normal [&>em]:not-italic"
               dangerouslySetInnerHTML={{ __html: copy.subtitle }}
             />
             <Link href={copy.link} className="btn-premium group shadow-soft py-4 px-10">

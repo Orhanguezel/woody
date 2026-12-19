@@ -110,8 +110,7 @@ export function SplashScreen({
           to { opacity: 1; transform: translateY(0); }
         }
         
-        .font-display { font-family: var(--font-display), Cinzel, serif; }
-        .font-serif { font-family: var(--font-serif), Fraunces, serif; }
+        .font-display, .font-serif { font-family: var(--gm-font-family); }
       `}</style>
     </div>
   );

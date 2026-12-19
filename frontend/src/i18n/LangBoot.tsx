@@ -11,10 +11,7 @@ import {
   KNOWN_RTL, FALLBACK_LOCALE,
   normLocaleTag, normalizeLocales, resolveDefaultLocale,
 } from '@/integrations/shared';
-import {
-  useGetAppLocalesPublicQuery,
-  useGetDefaultLocalePublicQuery,
-} from '@/integrations/rtk/hooks';
+import { useGetAppLocalesPublicQuery, useGetDefaultLocalePublicQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 
 function readLocaleFromPath(asPath?: string | null): string {
   const p = String(asPath || '/').trim();

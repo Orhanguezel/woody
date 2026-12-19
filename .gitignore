@@ -151,9 +151,8 @@ vite.config.ts.timestamp-*
 # Referans materyali — projenin parçası değil, salt-okunur (iç içe .git içerir)
 _referans/
 
-# Ortak paketler — ayri repo (Orhanguezel/shared-ecosystem-packages), workspace olarak
-# lokalde bulunur ama woody reposunda tracklenmez. Kurulum: bu repoyu packages/ olarak klonla.
-packages/
+# Ortak paketler (@shared/*) 2026-12-19'dan beri bu depoda: canlıdaki kopya Orhanguezel/shared-ecosystem-packages
+# main'inden ayrışmıştı (116 dosya) ve git'te değildi. Ortak depoyla birleştirme ayrı iş.
 
 # Referans medya (video/ses/görsel) — 1.2GB, GitHub 100MB dosya limitini aşar.
 # Git'te DEĞİL; VPS'e deploy/deploy.sh rsync'i ile gider (dosya sisteminden). storage_assets seed URL'leri map'li.
@@ -161,6 +160,7 @@ frontend/public/media/
 
 # Deploy sirlari — VPS credentials, SSH bilgileri (asla commit edilmez)
 .secrets/
+client_secret_*.json
 
 # Backend yuklemeleri — runtime icerigi, repoya girmez (.gitkeep haric)
 backend/uploads/*
@@ -172,7 +172,6 @@ docs/
 
 # Worktree paylasim symlinkleri (kok)
 /node_modules
-/packages
 /docs
 /reports
 
@@ -185,4 +184,10 @@ project.portfolio.private.json
 /ev serisi tanıtım video/
 
 # Local browser audit artifacts
+.playwright-cli/
+
+# Ajan/araç çalışma klasörleri koda girmez (K-033)
+.agents/
+.codex/
+.claude/
 .playwright-cli/

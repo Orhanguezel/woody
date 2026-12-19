@@ -57,7 +57,20 @@ done
 [[ ${#TARGETS[@]} -eq 0 ]] && TARGETS=(backend admin frontend)
 has() { for t in "${TARGETS[@]}"; do [[ "$t" == "$1" ]] && return 0; done; return 1; }
 
-echo "Proje: $SLUG → $SSH_TARGET:$DEPLOY_PATH  (hedefler: ${TARGETS[*]})"
+# ─── 0. Tek kaynak: yalnız temiz ve GitHub ile aynı origin/main yayınlanır (K-004) ──────
+# Kök neden (2026-12-19): betik yerel çalışma ağacını kopyalıyordu; canlıya git'te olmayan
+# kod (c3db4d4) ve ayrı tutulan packages/ gitti. Artık commit'ten arşiv çıkarılır, REVISION yazılır.
+git -C "$ROOT" fetch -q origin main
+[[ "$(git -C "$ROOT" branch --show-current)" == main ]] || { echo "❌ Yalnız main yayımlanır"; exit 1; }
+[[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]] || { echo "❌ Commit'lenmemiş değişiklik var"; exit 1; }
+SHA="$(git -C "$ROOT" rev-parse HEAD)"
+[[ "$SHA" == "$(git -C "$ROOT" rev-parse origin/main)" ]] || { echo "❌ HEAD origin/main ile aynı değil (önce push)"; exit 1; }
+SRC="$(mktemp -d "${TMPDIR:-/tmp}/woody-yayin.XXXXXX")"
+trap 'rm -rf "$SRC"' EXIT
+git -C "$ROOT" archive "$SHA" | tar -x -C "$SRC"
+echo "$SHA" > "$SRC/REVISION"
+
+echo "Proje: $SLUG → $SSH_TARGET:$DEPLOY_PATH  (hedefler: ${TARGETS[*]}, commit ${SHA:0:12})"
 
 # ─── 1. Repo → VPS rsync ─────────────────────────────────────────────────────────
 # --delete sunucuda yerelde olmayan her şeyi siler. Sunucuda üretilen yedekler (/backups)
@@ -69,7 +82,6 @@ rsync -avz --delete \
   --exclude='.git/' \
   --exclude='node_modules/' \
   --exclude='/node_modules' \
-  --exclude='/packages' \
   --exclude='/docs' \
   --exclude='/backups' \
   --exclude='/output' \
@@ -81,6 +93,7 @@ rsync -avz --delete \
   --exclude='.env' \
   --exclude='.env.local' \
   --exclude='.secrets/' \
+  --exclude='*.private.json' \
   --exclude='backend/uploads/' \
   --exclude='frontend/public/media/' \
   --exclude='_referans/' \
@@ -88,7 +101,7 @@ rsync -avz --delete \
   --exclude='*.tsbuildinfo' \
   --exclude='.DS_Store' \
   -e "ssh ${SSH_OPTS[*]}" \
-  "$ROOT/" "$SSH_TARGET:$DEPLOY_PATH/"
+  "$SRC/" "$SSH_TARGET:$DEPLOY_PATH/"
 # Kaynak calisma dizininin modu (ornegin mktemp worktree 0700) rsync ile hedef
 # kokune tasinabilir. Nginx'in /media ve /uploads aliaslarina ulasabilmesi icin
 # deploy kokunun her senaryoda gecilebilir kalmasini garanti et.

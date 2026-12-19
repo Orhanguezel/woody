@@ -9,9 +9,9 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import Image, { type StaticImageData } from 'next/image';
+import Image, { getImageProps, type StaticImageData } from 'next/image';
 
-import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
+import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import type { SettingValue } from '@/integrations/shared';
 import { safeStr } from '@/integrations/shared';
 import { getDefaultLogoAlt } from '@/lib/site-config';
@@ -146,11 +146,22 @@ export const SiteLogo: React.FC<SiteLogoProps> = ({
 
   // Raster URL -> use native img so aspect ratio is preserved from the actual file.
   if (typeof finalSrc === 'string') {
+    // Let Next provide width-only responsive variants without imposing a guessed
+    // aspect ratio on logos whose DB value is a URL rather than a dimensions object.
+    const { props: responsive } = getImageProps({
+      src: finalSrc,
+      alt,
+      width: mediaWidth || 500,
+      height: mediaHeight || 160,
+      sizes: '(max-width: 768px) 160px, 192px',
+    });
     return (
       <span className={frameClass}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={finalSrc}
+          src={responsive.src}
+          srcSet={responsive.srcSet}
+          sizes={responsive.sizes}
           alt={alt}
           className={cx('w-full h-auto object-contain', className)}
           loading={priority ? 'eager' : 'lazy'}

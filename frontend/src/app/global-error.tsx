@@ -19,7 +19,7 @@ export default function GlobalError({
             display: 'grid',
             placeItems: 'center',
             padding: '2rem',
-            fontFamily: 'var(--gm-font-sans)',
+            fontFamily: 'var(--gm-font-family, sans-serif)',
             background: 'var(--gm-bg)',
             color: 'var(--gm-text)',
           }}

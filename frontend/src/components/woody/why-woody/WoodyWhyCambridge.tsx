@@ -58,13 +58,13 @@ export default function WoodyWhyCambridge({
               alt={imageAlt}
               width={900}
               height={700}
-              sizes="(max-width: 768px) 100vw, 50vw"
+              sizes="(max-width: 768px) calc(100vw - 48px), (max-width: 1400px) calc(50vw - 72px), 628px"
               className="h-auto w-full rounded-xl"
             />
           </div>
 
           <div className="flex w-full flex-col justify-center md:w-1/2">
-            <h2 className="mb-6 text-center text-[24px] font-bold leading-tight text-gray-900 md:text-left md:text-[28px]">
+            <h2 className="mb-6 text-center text-xl font-bold leading-tight text-gray-900 md:text-left md:text-2xl">
               {title}
             </h2>
 
@@ -77,10 +77,10 @@ export default function WoodyWhyCambridge({
                       <Icon className="size-5" aria-hidden />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-[13px] font-bold leading-snug text-gray-900 md:text-[14px]">
+                      <h3 className="text-sm font-bold leading-snug text-gray-900 md:text-sm">
                         {item.title}
                       </h3>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-gray-600 md:text-[12px]">
+                      <p className="mt-0.5 text-xs leading-relaxed text-gray-600 md:text-sm">
                         {item.description}
                       </p>
                     </div>

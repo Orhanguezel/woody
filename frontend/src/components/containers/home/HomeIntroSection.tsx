@@ -43,7 +43,7 @@ export default function HomeIntroSection({ locale = 'tr', copy: copyOverride }: 
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center mb-20">
-          <span className="font-display text-[10px] tracking-[0.5em] text-[var(--gm-gold-deep)] uppercase mb-4 block">
+          <span className="font-display text-xs tracking-[0.5em] text-[var(--gm-gold-deep)] uppercase mb-4 block">
             {copy.eyebrow}
           </span>
           <h2 className="font-display text-3xl md:text-5xl text-[var(--gm-text)] mb-6">
@@ -68,7 +68,7 @@ export default function HomeIntroSection({ locale = 'tr', copy: copyOverride }: 
                   style={{ transitionDelay: `${idx * 120}ms` }}
                 >
                   <div className="relative mb-10">
-                    <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-[var(--gm-bg-deep)] border border-[var(--gm-border-soft)] text-[var(--gm-gold)] text-[10px] font-bold flex items-center justify-center shadow-md">
+                    <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-[var(--gm-bg-deep)] border border-[var(--gm-border-soft)] text-[var(--gm-gold)] text-xs font-bold flex items-center justify-center shadow-md">
                       {idx + 1}
                     </div>
 

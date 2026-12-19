@@ -10,11 +10,11 @@ export const THEME_COLORS = {
 };
 
 export const CMS_FALLBACK_CSS = `
-  .cms-html { color: ${THEME_COLORS.textMedium}; font-family: sans-serif; }
+  .cms-html { color: ${THEME_COLORS.textMedium}; font-family: var(--gm-font-family); }
   
   .cms-html h1, .cms-html h2, .cms-html h3, .cms-html h4 {
     color: ${THEME_COLORS.primary};
-    font-family: serif;
+    font-family: var(--gm-font-family);
     font-weight: 700;
   }
   .cms-html h1 { font-size: 2.25rem; line-height: 2.5rem; margin: 0 0 1rem; }

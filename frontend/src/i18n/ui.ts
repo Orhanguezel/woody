@@ -5,7 +5,7 @@
 
 import { useMemo } from 'react';
 import type { SupportedLocale, TranslatedLabel } from '@/integrations/shared';
-import { useListSiteSettingsQuery } from '@/integrations/rtk/hooks';
+import { useListSiteSettingsQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 
 /**
  * Tüm UI yazıları için tek noktadan EN fallback.

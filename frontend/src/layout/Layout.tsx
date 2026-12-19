@@ -25,7 +25,7 @@ import ScrollProgress from './ScrollProgress';
 
 import { SiteIconsHead } from '@/seo';
 
-import { useListSiteSettingsQuery } from '@/integrations/rtk/hooks';
+import { useListSiteSettingsQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import type { SettingValue, SiteSettingRow } from '@/integrations/shared';
 import { safeStr, asObj, siteUrlBase, absoluteUrl, normLocaleShort } from '@/integrations/shared';
 

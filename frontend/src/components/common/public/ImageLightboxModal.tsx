@@ -278,7 +278,7 @@ export const ImageLightboxModal: React.FC<ImageLightboxModalProps> = ({
         }
 
         .ens-lightbox__counter {
-          font-size: 12px;
+          font-size: var(--gm-text-xs);
           color: var(--gm-muted);
         }
 

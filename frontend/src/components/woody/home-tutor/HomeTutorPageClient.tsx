@@ -96,7 +96,7 @@ export default function HomeTutorPageClient({
         {heroPoster ? <Image src={heroPoster} alt="" aria-hidden fill priority sizes="100vw" className="object-cover" /> : <div className="absolute inset-0 bg-slate-900" /> }
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative z-10 flex h-full flex-col items-center justify-center px-4 text-center text-white">
-          <h1 className="font-display text-[54px] font-black uppercase leading-none tracking-[0.1em] text-white drop-shadow-2xl md:text-[84px] lg:text-[112px]">
+          <h1 className="font-display text-5xl font-black uppercase leading-none tracking-[0.1em] text-white drop-shadow-2xl md:text-7xl lg:text-8xl">
             {content.hero?.title || content.title}
           </h1>
           <button
@@ -121,7 +121,7 @@ export default function HomeTutorPageClient({
 
       <section className="bg-gradient-to-r from-purple-400 via-purple-500 to-pink-400 py-4 shadow-md">
         <div className="mx-auto max-w-[1400px] px-6">
-          <h2 className="text-center font-display text-[24px] font-bold tracking-[0.15em] text-white drop-shadow md:text-[32px]">
+          <h2 className="text-center font-display text-xl font-bold tracking-[0.15em] text-white drop-shadow md:text-3xl">
             {content.eyebrow}
           </h2>
         </div>
@@ -139,7 +139,7 @@ export default function HomeTutorPageClient({
                     <ContentVideoPreview src={video.src!} poster={video.poster} label={captionByLevel[video.level ?? ''] || pageUi.videoWatch || 'Videoyu izle'} />
                   </div>
                   {captionByLevel[video.level ?? ''] ? (
-                    <p className="mt-4 text-center text-[16px] font-bold tracking-wide text-gray-800 md:text-[18px]">
+                    <p className="mt-4 text-center text-base font-bold tracking-wide text-gray-800 md:text-base">
                       {captionByLevel[video.level ?? '']}
                     </p>
                   ) : null}
@@ -152,7 +152,7 @@ export default function HomeTutorPageClient({
 
       <section id="home-levels" className="scroll-mt-24 bg-white py-16 md:py-20">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12">
-          <h2 className="mb-12 text-center text-[28px] font-light tracking-wide text-gray-900 md:text-[36px]">
+          <h2 className="mb-12 text-center text-2xl font-light tracking-wide text-gray-900 md:text-4xl">
             {levelsSection?.title}
           </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
@@ -167,7 +167,7 @@ export default function HomeTutorPageClient({
                       <button
                         type="button"
                         onClick={() => setSelectedLevel(levelMedia)}
-                        className={`flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[13px] font-medium text-gray-900 shadow-lg transition hover:bg-gray-100 md:text-[14px] ${FOCUS_RING}`}
+                        className={`flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-900 shadow-lg transition hover:bg-gray-100 md:text-sm ${FOCUS_RING}`}
                       >
                         <Play className="size-4" fill="currentColor" aria-hidden />
                         {pageUi.videoWatch}
@@ -176,17 +176,17 @@ export default function HomeTutorPageClient({
                   ) : null}
                 </div>
                 <div className="mt-4 text-center">
-                  <h3 className="relative inline-block text-[16px] font-semibold text-gray-800 md:text-[18px]">
+                  <h3 className="relative inline-block text-base font-semibold text-gray-800 md:text-base">
                     {copy.title}
                     <span
                       className={`absolute bottom-0 left-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full ${LEVEL_UNDERLINE[index % LEVEL_UNDERLINE.length]}`}
                     />
                   </h3>
-                  <p className="mb-3 mt-1 text-[13px] text-gray-500">{copy.description}</p>
+                  <p className="mb-3 mt-1 text-sm text-gray-500">{copy.description}</p>
                   {pageUi.buyCta ? (
                     <Link
                       href={product ? `/${locale}/store/checkout?product=${encodeURIComponent(product.slug || product.id)}` : localizedHref(locale, '/contact')}
-                      className={`inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-orange-600 md:text-[14px] ${FOCUS_RING}`}
+                      className={`inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-600 md:text-sm ${FOCUS_RING}`}
                     >
                       <ShoppingBag className="size-4" aria-hidden />
                       {product ? pageUi.buyCta : (locale === 'tr' ? 'Bilgi alın' : 'Contact us')}
@@ -210,8 +210,8 @@ export default function HomeTutorPageClient({
                     <Image src={EXPLORE_IMAGES[index % EXPLORE_IMAGES.length]} alt={item.title} width={96} height={96} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
                   </div>
                   <Icon className="sr-only" aria-hidden />
-                  <h3 className="mb-3 text-[19px] font-semibold tracking-tight text-gray-900">{item.title}</h3>
-                  <p className="px-3 text-[14px] leading-relaxed text-gray-500">{item.description}</p>
+                  <h3 className="mb-3 text-lg font-semibold tracking-tight text-gray-900">{item.title}</h3>
+                  <p className="px-3 text-sm leading-relaxed text-gray-500">{item.description}</p>
                 </Link>
               );
             })}
@@ -239,13 +239,13 @@ export default function HomeTutorPageClient({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-4">
-              <p className="text-[20px] font-bold text-white">{selectedLevel.name}</p>
+              <p className="text-lg font-bold text-white">{selectedLevel.name}</p>
               <div className="flex flex-wrap justify-center gap-3">
                 {selectedLevel.teacher ? (
                   <button
                     type="button"
                     onClick={() => setLevelVideoUrl(selectedLevel.teacher ?? null)}
-                    className={`rounded-lg bg-white px-5 py-2.5 text-[14px] font-medium text-gray-900 transition hover:bg-gray-100 ${FOCUS_RING}`}
+                    className={`rounded-lg bg-white px-5 py-2.5 text-sm font-medium text-gray-900 transition hover:bg-gray-100 ${FOCUS_RING}`}
                   >
                     {pageUi.teacherSet}
                   </button>
@@ -254,7 +254,7 @@ export default function HomeTutorPageClient({
                   <button
                     type="button"
                     onClick={() => setLevelVideoUrl(selectedLevel.student ?? null)}
-                    className={`rounded-lg bg-white px-5 py-2.5 text-[14px] font-medium text-gray-900 transition hover:bg-gray-100 ${FOCUS_RING}`}
+                    className={`rounded-lg bg-white px-5 py-2.5 text-sm font-medium text-gray-900 transition hover:bg-gray-100 ${FOCUS_RING}`}
                   >
                     {pageUi.studentSet}
                   </button>

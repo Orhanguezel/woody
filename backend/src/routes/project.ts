@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { registerHomeLayoutPublic, registerHomeSectionsAdmin } from '@/modules/homeSections';
 import { registerAdminPanelCommerceStubs } from '@/modules/adminPanelStubs/router';
 import { registerSchoolsAdmin, registerSchoolsPublic } from '@/modules/schools';
-import { registerOrdersProjectAdmin } from '@/modules/orders';
+import { registerOrdersProjectAdmin, registerOrdersProjectPublic } from '@/modules/orders';
 import { registerCheckoutPublic, registerCheckoutAdmin } from '@/modules/checkout';
 import { registerCatalogAdmin, registerCatalogPublic } from '@/modules/catalog';
 import { registerEntitlementsAdmin, registerEntitlementsPublic } from '@/modules/entitlements';
@@ -18,11 +18,13 @@ import { registerNotificationsPublic, registerNotificationsAdmin } from '@/modul
 import { setGatewayRefundHandler, OrderRefundError } from '@shared/shared-backend/modules/orders/refund.service';
 import { refundPaytrOrder, PaytrRefundError } from '@/modules/checkout/paytrRefund';
 import { registerSearchConsoleAdmin } from '@/modules/searchConsole';
+import { registerAdminGoogleAuthPublic } from '@/modules/adminGoogleAuth';
 
 export async function registerProjectPublic(api: FastifyInstance) {
   await registerHomeLayoutPublic(api);
   await registerSchoolsPublic(api);
   await registerCatalogPublic(api);
+  await registerOrdersProjectPublic(api);
   await registerCheckoutPublic(api);
   await registerEntitlementsPublic(api);
   await registerQuoteRequestsPublic(api);
@@ -35,6 +37,9 @@ export async function registerProjectPublic(api: FastifyInstance) {
   // Bildirimler — gercek modul (eskiden bos stub'di, notifications tablosu
   // vardi ama hic kullanilmiyordu). Oturum yoksa bos liste/0 doner.
   await registerNotificationsPublic(api);
+
+  // Admin paneli Google girisi — ADMIN_GOOGLE_EMAILS izin listesi + admin rolu sart.
+  await registerAdminGoogleAuthPublic(api);
 }
 
 // Paylasilan /orders/:id/refund ucu yalnizca bayi cari hesabini biliyordu;

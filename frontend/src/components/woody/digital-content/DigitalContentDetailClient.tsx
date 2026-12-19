@@ -50,10 +50,10 @@ function PasswordModal({
             <Lock className="h-10 w-10 text-white" aria-hidden />
           </div>
         </div>
-        <h2 className="mb-2 text-center text-[24px] font-black text-gray-900 md:text-[28px]">
+        <h2 className="mb-2 text-center text-xl font-black text-gray-900 md:text-2xl">
           {copy?.ui?.protectedTitle}
         </h2>
-        <p className="mb-6 text-center text-[14px] text-gray-600">
+        <p className="mb-6 text-center text-sm text-gray-600">
           {copy?.ui?.protectedDescription}
         </p>
         <form onSubmit={onSubmit}>
@@ -65,24 +65,24 @@ function PasswordModal({
             onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
             placeholder="****"
             aria-label={copy?.ui?.passwordLabel}
-            className={`mb-4 w-full rounded-xl border-2 border-gray-300 px-4 py-4 text-center text-[32px] font-black tracking-[12px] transition focus:border-blue-500 ${FOCUS_RING}`}
+            className={`mb-4 w-full rounded-xl border-2 border-gray-300 px-4 py-4 text-center text-3xl font-black tracking-[12px] transition focus:border-blue-500 ${FOCUS_RING}`}
             autoFocus
             data-testid="password-input"
           />
           {error ? (
             <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
-              <p className="text-center text-[13px] font-bold text-red-600">{error}</p>
+              <p className="text-center text-sm font-bold text-red-600">{error}</p>
             </div>
           ) : null}
           <button
             type="submit"
             disabled={value.length !== 4}
-            className={`w-full rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 py-3.5 text-[16px] font-bold text-white transition hover:from-blue-600 hover:to-purple-700 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-400 ${FOCUS_RING}`}
+            className={`w-full rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 py-3.5 text-base font-bold text-white transition hover:from-blue-600 hover:to-purple-700 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-400 ${FOCUS_RING}`}
           >
             {copy?.ui?.enter}
           </button>
         </form>
-        <p className="mt-4 text-center text-[12px] text-gray-500">
+        <p className="mt-4 text-center text-sm text-gray-500">
           {copy?.ui?.passwordHelp}
         </p>
       </div>
@@ -111,18 +111,18 @@ function LibrarySoon({
     <section className="w-full py-12 md:py-16">
       <div className="container max-w-[1200px]">
         <div className="mb-10 rounded-lg border border-gray-200 bg-gray-50 px-6 py-10 text-center">
-          <span className="inline-flex rounded-full bg-gray-200 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-700">
+          <span className="inline-flex rounded-full bg-gray-200 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-gray-700">
             {copy?.library?.badge}
           </span>
-          <h2 className="mt-4 font-display text-[30px] font-black text-gray-700 md:text-[42px]">
+          <h2 className="mt-4 font-display text-2xl font-black text-gray-700 md:text-4xl">
             {copy?.library?.title}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-gray-500">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-500">
             {copy?.library?.description}
           </p>
           <Link
             href={localizePath(locale as any, '/me/library')}
-            className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--gm-primary)] px-5 text-[13px] font-bold text-white ${FOCUS_RING}`}
+            className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--gm-primary)] px-5 text-sm font-bold text-white ${FOCUS_RING}`}
           >
             {copy?.library?.goToLibrary}
           </Link>
@@ -140,10 +140,10 @@ function LibrarySoon({
             >
               <div className="absolute inset-0 bg-[linear-gradient(135deg,#f5f5f5,#d9d9d9)]" />
               <div className="relative flex h-full flex-col justify-between">
-                <span className="w-fit rounded-full bg-white/80 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-gray-600">
+                <span className="w-fit rounded-full bg-white/80 px-2 py-1 text-xs font-bold uppercase tracking-[0.14em] text-gray-600">
                   {copy?.library?.badge}
                 </span>
-                <span className="text-[13px] font-bold text-gray-700">
+                <span className="text-sm font-bold text-gray-700">
                   {getSectionTitle(section, copy)} {id}
                 </span>
               </div>
@@ -166,18 +166,18 @@ function LibrarySoon({
             <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-700">
               <UserPlus className="h-7 w-7" aria-hidden />
             </div>
-            <h3 className="text-[24px] font-black text-gray-900">{copy?.library?.modalTitle}</h3>
-            <p className="mt-3 text-[14px] leading-6 text-gray-600">{copy?.library?.modalDescription}</p>
+            <h3 className="text-xl font-black text-gray-900">{copy?.library?.modalTitle}</h3>
+            <p className="mt-3 text-sm leading-6 text-gray-600">{copy?.library?.modalDescription}</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <Link
                 href={`${localizePath(locale as any, '/register')}?next=${encodedNext}`}
-                className={`inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--gm-primary)] px-4 text-[13px] font-bold text-white ${FOCUS_RING}`}
+                className={`inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--gm-primary)] px-4 text-sm font-bold text-white ${FOCUS_RING}`}
               >
                 {copy?.library?.registerCta}
               </Link>
               <Link
                 href={`${localizePath(locale as any, '/login')}?next=${encodedNext}`}
-                className={`inline-flex min-h-11 items-center justify-center rounded-md border border-gray-200 px-4 text-[13px] font-bold text-gray-800 ${FOCUS_RING}`}
+                className={`inline-flex min-h-11 items-center justify-center rounded-md border border-gray-200 px-4 text-sm font-bold text-gray-800 ${FOCUS_RING}`}
               >
                 {copy?.library?.loginCta}
               </Link>
@@ -243,7 +243,7 @@ function ContentGrid({
                   </div>
                 </div>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                  <p className="text-center text-[13px] font-bold text-white md:text-[14px]">{item.title}</p>
+                  <p className="text-center text-sm font-bold text-white md:text-sm">{item.title}</p>
                 </div>
               </button>
             );
@@ -279,13 +279,13 @@ function VideoModal({
           {video.videoUrl ? (
             <video src={video.videoUrl} controls autoPlay className="h-full w-full" />
           ) : (
-            <p className="text-[16px] text-white">
+            <p className="text-base text-white">
               {video.title} {copy?.ui?.videoMissing}
             </p>
           )}
         </div>
         <div className="bg-gray-900 p-4 text-white">
-          <h3 className="text-[18px] font-bold">{video.title}</h3>
+          <h3 className="text-base font-bold">{video.title}</h3>
         </div>
       </div>
     </div>
@@ -405,10 +405,10 @@ export default function DigitalContentDetailClient({
                 data-testid="back-to-digital-content"
               >
                 <ChevronLeft className="h-6 w-6" aria-hidden />
-                <span className="text-[15px] font-bold">{copy?.ui?.back}</span>
+                <span className="text-base font-bold">{copy?.ui?.back}</span>
               </Link>
               <div className="flex-1">
-                <h1 className="font-display text-[28px] font-black md:text-[36px]" style={{ color: currentColor }}>
+                <h1 className="font-display text-2xl font-black md:text-4xl" style={{ color: currentColor }}>
                   {getLevelTitle(level, copy)} - {getSectionTitle(section, copy)}
                 </h1>
               </div>
@@ -419,12 +419,12 @@ export default function DigitalContentDetailClient({
             <section className="w-full bg-white pt-8" data-testid="musicland-seo-intro">
               <div className="container max-w-[1200px]">
                 {copy?.musicland?.intro ? (
-                  <p className="text-[15px] leading-relaxed text-gray-700 md:text-[16px]">{copy.musicland.intro}</p>
+                  <p className="text-base leading-relaxed text-gray-700 md:text-base">{copy.musicland.intro}</p>
                 ) : null}
                 {items.some((item) => item.topic) ? (
                   <ul className="mt-3 flex flex-wrap gap-2" aria-label="Themes">
                     {items.filter((item) => item.topic).map((item) => (
-                      <li key={item.id} className="rounded-full bg-gray-100 px-3 py-1 text-[12px] font-bold text-gray-600">
+                      <li key={item.id} className="rounded-full bg-gray-100 px-3 py-1 text-sm font-bold text-gray-600">
                         {item.topic}
                       </li>
                     ))}
@@ -453,8 +453,8 @@ export default function DigitalContentDetailClient({
             <div className="fixed inset-x-0 bottom-0 z-[9998] bg-gradient-to-r from-purple-900 to-purple-700 text-white shadow-2xl">
               <div className="container flex max-w-[1400px] items-center gap-4 px-6 py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="mb-1 text-[11px] text-purple-200">{copy?.ui?.nowPlaying}</p>
-                  <p className="truncate text-[15px] font-bold">{currentTrack.title}</p>
+                  <p className="mb-1 text-xs text-purple-200">{copy?.ui?.nowPlaying}</p>
+                  <p className="truncate text-base font-bold">{currentTrack.title}</p>
                 </div>
                 <button
                   type="button"

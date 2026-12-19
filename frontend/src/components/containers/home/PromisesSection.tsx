@@ -20,7 +20,7 @@ export default function PromisesSection({ locale = 'tr', copy: copyOverride }: {
         <div className="text-center mb-24 reveal">
           <span className="section-label">{copy.eyebrow}</span>
           <h2 
-            className="font-serif text-[clamp(2.5rem,5vw,4rem)] italic font-light text-[var(--gm-text)] leading-tight"
+            className="font-serif text-section-title italic font-light text-[var(--gm-text)] leading-tight"
             dangerouslySetInnerHTML={{ __html: titleHtml }}
           />
         </div>
@@ -33,7 +33,7 @@ export default function PromisesSection({ locale = 'tr', copy: copyOverride }: {
               </span>
               <h3 className="font-serif text-2xl text-[var(--gm-text)] mb-4">{p.title}</h3>
               <p className="text-[var(--gm-text-dim)] leading-relaxed mb-8">{p.text}</p>
-              <span className="font-display text-[10px] tracking-[0.32em] text-[var(--gm-muted)] uppercase">
+              <span className="font-display text-xs tracking-[0.32em] text-[var(--gm-muted)] uppercase">
                 {p.target}
               </span>
             </div>

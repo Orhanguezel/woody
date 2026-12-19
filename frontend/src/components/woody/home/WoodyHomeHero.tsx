@@ -1,3 +1,6 @@
+import Link from 'next/link';
+
+import { FOCUS_RING } from '@/lib/a11y';
 import type { WoodyPageContent } from '../content-loader.server';
 import { WoodyHeroBackgroundVideo, WoodyHeroVideoButton } from './WoodyHomeHeroClient';
 
@@ -21,10 +24,7 @@ export default function WoodyHomeHero({ content, locale }: { content: WoodyPageC
 
       <div className="relative z-10 flex flex-col items-center justify-center px-6 text-center">
         <h1
-          className="mb-5 text-[40px] font-bold leading-[1.08] tracking-wide text-white md:mb-6 md:text-[64px] md:[text-shadow:2px_4px_12px_rgba(0,0,0,0.4)] lg:text-[80px]"
-          style={{
-            fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
-          }}
+          className="mb-5 text-4xl font-bold leading-[1.08] tracking-wide text-white md:mb-6 md:text-6xl md:[text-shadow:2px_4px_12px_rgba(0,0,0,0.4)] lg:text-7xl"
         >
           {title}
         </h1>
@@ -34,12 +34,28 @@ export default function WoodyHomeHero({ content, locale }: { content: WoodyPageC
         {description ? (
           <p
             className="max-w-3xl px-4 text-base leading-relaxed text-white/95 md:text-lg md:[text-shadow:0_2px_10px_rgba(0,0,0,0.7)]"
-            style={{
-              fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
-            }}
           >
             {description}
           </p>
+        ) : null}
+
+        {locale === 'tr' ? (
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/tr/preschool#quote-form"
+              data-analytics-link-id="home:institution_quote"
+              className={`inline-flex min-h-11 items-center justify-center rounded-md bg-white px-5 py-2 text-sm font-bold text-[#24333f] hover:bg-[#fff3dd] ${FOCUS_RING}`}
+            >
+              Kurum için teklif alın
+            </Link>
+            <Link
+              href="/tr/level-finder"
+              data-analytics-link-id="home:level_finder"
+              className={`inline-flex min-h-11 items-center justify-center rounded-md border border-white/80 bg-black/30 px-5 py-2 text-sm font-bold text-white hover:bg-black/50 ${FOCUS_RING}`}
+            >
+              Yaşa uygun seti bulun
+            </Link>
+          </div>
         ) : null}
       </div>
 

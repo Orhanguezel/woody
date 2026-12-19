@@ -6,11 +6,14 @@ const PAYMENT_STATUSES: PaymentStatus[] = ['unpaid', 'pending', 'paid', 'failed'
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ payment_status?: string }>;
+  searchParams: Promise<{ payment_status?: string; order?: string }>;
 }) {
   const query = await searchParams;
   const initialPaymentStatus = PAYMENT_STATUSES.includes(query.payment_status as PaymentStatus)
     ? query.payment_status as PaymentStatus
     : 'all';
-  return <AdminOrdersClient initialPaymentStatus={initialPaymentStatus} />;
+  const initialOrderId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.order ?? '')
+    ? query.order
+    : null;
+  return <AdminOrdersClient initialPaymentStatus={initialPaymentStatus} initialOrderId={initialOrderId} />;
 }

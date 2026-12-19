@@ -1,10 +1,13 @@
 'use client';
 
+import { tUi } from '@/i18n/staticUi';
+
 import * as React from 'react';
 import Link from 'next/link';
 import { BookOpen, Clock3, LockKeyhole, PlayCircle, RefreshCcw } from 'lucide-react';
 
 import { FOCUS_RING } from '@/lib/a11y';
+import { tokenStore } from '@/integrations/rtk/token';
 import type { StoreUiCopy } from './types';
 
 type LibraryContent = {
@@ -42,21 +45,28 @@ function remainingText(row: LibraryProduct, ui: StoreUiCopy) {
 }
 
 export default function MemberLibraryClient({ locale, ui = {} }: { locale: string; ui?: StoreUiCopy }) {
+  const t = (key: string) => tUi(locale, key);
   const [rows, setRows] = React.useState<LibraryProduct[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [unauthorized, setUnauthorized] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
 
   async function load() {
     setLoading(true);
     setUnauthorized(false);
+    setFailed(false);
     try {
-      const res = await fetch('/api/v1/me/library', { credentials: 'include' });
+      const token = tokenStore.get();
+      const res = await fetch('/api/v1/me/library', { credentials: 'include', headers: token ? { Authorization: `Bearer ${token}` } : {} });
       if (res.status === 401) {
         setUnauthorized(true);
         setRows([]);
         return;
       }
-      setRows(res.ok ? asRows(await res.json()) : []);
+      if (!res.ok) throw new Error('library_load_failed');
+      setRows(asRows(await res.json()));
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -67,25 +77,26 @@ export default function MemberLibraryClient({ locale, ui = {} }: { locale: strin
   }, []);
 
   return (
-    <main className="min-h-screen bg-white pt-28 text-gray-900">
+    <main className="rounded-2xl bg-white p-5 text-gray-900 sm:p-8">
       <section className="container pb-14">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-sm font-black uppercase tracking-[0.2em] text-brand-primary">
               {ui.storeEyebrow || ''}
             </p>
-            <h1 className="mt-3 text-4xl font-black">{ui.libraryTitle || ''}</h1>
+            <h1 className="mt-3 text-3xl font-black">{ui.libraryTitle || t("Kütüphanem")}</h1>
             <p className="mt-3 max-w-2xl text-gray-600">
-              {ui.libraryDescription || ''}
+              {ui.libraryDescription || t("Satın aldığınız dijital içeriklere buradan ulaşabilirsiniz.")}
             </p>
           </div>
           <button
             type="button"
             onClick={load}
+            disabled={loading}
             className={`inline-flex min-h-11 items-center gap-2 rounded-md border border-gray-200 px-4 py-2 font-bold ${FOCUS_RING}`}
           >
             <RefreshCcw className="size-4" aria-hidden />
-            {ui.refresh || ''}
+            {ui.refresh || t("Refresh")}
           </button>
         </div>
       </section>
@@ -94,28 +105,30 @@ export default function MemberLibraryClient({ locale, ui = {} }: { locale: strin
         <div className="container">
           {loading ? (
             <div className="rounded-lg border border-gray-100 bg-white p-8 text-gray-600">
-              {ui.loading || ''}
+              {ui.loading || t("Yükleniyor…")}
             </div>
           ) : unauthorized ? (
             <div className="rounded-lg border border-gray-100 bg-white p-8">
               <LockKeyhole className="mb-4 size-8 text-brand-primary" aria-hidden />
-              <h2 className="text-2xl font-black">{ui.loginRequired || ''}</h2>
+              <h2 className="text-2xl font-black">{ui.loginRequired || t("Lütfen giriş yapın")}</h2>
               <Link
                 href={`/${locale}/login?next=/${locale}/me/library`}
                 className={`mt-5 inline-flex min-h-11 items-center rounded-md bg-brand-primary px-5 py-3 font-bold text-white ${FOCUS_RING}`}
               >
-                {ui.login || ''}
+                {ui.login || t("Sign in")}
               </Link>
             </div>
+          ) : failed ? (
+            <p role="alert" className="rounded-xl border border-rose-200 bg-white p-6 text-rose-700">{t("Kütüphaneniz yüklenemedi. Yenile düğmesiyle tekrar deneyin.")}</p>
           ) : rows.length === 0 ? (
             <div className="rounded-lg border border-gray-100 bg-white p-8">
               <BookOpen className="mb-4 size-8 text-brand-primary" aria-hidden />
-              <h2 className="text-2xl font-black">{ui.libraryEmpty || ''}</h2>
+              <h2 className="text-2xl font-black">{ui.libraryEmpty || t("Henüz dijital içeriğiniz yok")}</h2>
               <Link
                 href={`/${locale}/store`}
                 className={`mt-5 inline-flex min-h-11 items-center rounded-md bg-brand-primary px-5 py-3 font-bold text-white ${FOCUS_RING}`}
               >
-                {ui.goToStore || ''}
+                {ui.goToStore || t("Mağazaya git")}
               </Link>
             </div>
           ) : (

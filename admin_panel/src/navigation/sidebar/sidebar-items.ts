@@ -83,6 +83,7 @@ export type AdminNavItemKey =
   | 'levels'
   | 'entitlements'
   | 'blog'
+  | 'search_console'
   | 'schools'
   | 'payment_settings'
   | 'announcements'
@@ -122,6 +123,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: 'levels', url: '/admin/levels', icon: Tag },
       { key: 'entitlements', url: '/admin/entitlements', icon: CreditCard },
       { key: 'blog', url: '/admin/blog', icon: BookOpenText },
+      { key: 'search_console', url: '/admin/search-console', icon: FileSearch },
       { key: 'orders', url: '/admin/orders', icon: Package },
       { key: 'paytr_logs', url: '/admin/paytr-logs', icon: CreditCard },
       { key: 'quote_requests', url: '/admin/quote-requests', icon: FileText },
@@ -190,6 +192,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   levels: 'Seviyeler',
   entitlements: 'Erişim Hakları',
   blog: 'Blog',
+  search_console: 'Search Console',
   schools: 'Okullar',
   wallet: 'Cüzdan',
   payment_settings: 'Ödeme Ayarları',

@@ -6,10 +6,12 @@ import { loadFallbackBlogPostsByCategory } from '@/components/woody/blog-loader.
 import { loadDbBlogPosts } from '@/components/woody/blog-db-loader.server';
 import { getPublicAppName, getPublicSiteOrigin } from '@/lib/site-config';
 import JsonLd from '@/seo/JsonLd';
+import { blogListing } from '@/components/woody/blog-schema.server';
 import { breadcrumbSchema, graph, itemList } from '@/seo/jsonld';
 import { buildPageMetadata } from '@/seo/serverMetadata';
 import { loadPageContent } from '@/config/pages/loader';
 import type { WoodyBlogFaqItem } from '@/components/woody/WoodyBlogIndexClient';
+import { tCategory } from '@/i18n/staticUi';
 
 type Props = { params: Promise<{ category: string; locale: string }> };
 
@@ -19,18 +21,6 @@ type Props = { params: Promise<{ category: string; locale: string }> };
 // x 10 dil = 90 URL). force-dynamic ile headers() legal hale gelir.
 export const dynamic = 'force-dynamic';
 
-const BLOG_CATEGORIES = [
-  'genel',
-  'haber',
-  'okul-oncesi',
-  'aile',
-  'dijital-icerik',
-  'ogretmen',
-  'okul',
-  'etkinlik',
-  'mevsimsel',
-] as const;
-
 function decodeCategory(input: string) {
   try {
     return decodeURIComponent(input).trim();
@@ -39,34 +29,8 @@ function decodeCategory(input: string) {
   }
 }
 
-function isBlogCategory(category: string): category is (typeof BLOG_CATEGORIES)[number] {
-  return BLOG_CATEGORIES.includes(category as (typeof BLOG_CATEGORIES)[number]);
-}
-
-function categoryTitle(category: string, locale: string) {
-  const tr: Record<string, string> = {
-    genel: 'Genel',
-    haber: 'Haberler',
-    'okul-oncesi': 'Okul Öncesi',
-    aile: 'Aile',
-    'dijital-icerik': 'Dijital İçerik',
-    ogretmen: 'Öğretmen',
-    okul: 'Okul',
-    etkinlik: 'Etkinlik',
-    mevsimsel: 'Mevsimsel',
-  };
-  const en: Record<string, string> = {
-    genel: 'General',
-    haber: 'News',
-    'okul-oncesi': 'Preschool',
-    aile: 'Family',
-    'dijital-icerik': 'Digital Content',
-    ogretmen: 'Teacher',
-    okul: 'School',
-    etkinlik: 'Event',
-    mevsimsel: 'Seasonal',
-  };
-  return (locale === 'tr' ? tr : en)[category] || category;
+function isBlogCategory(category: string): boolean {
+  return category.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -74,19 +38,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = decodeCategory(rawCategory);
   if (!isBlogCategory(category)) return {};
 
-  const title = categoryTitle(category, locale);
-  return buildPageMetadata({
+  const title = tCategory(locale, category);
+  const dbPosts = await loadDbBlogPosts(locale, category, 3);
+  const posts = dbPosts.length ? dbPosts : await loadFallbackBlogPostsByCategory(locale, category);
+  if (!posts.length) notFound();
+  const firstArticleTitle = posts[0]?.title || title;
+  const fullDescription = locale === 'tr'
+    ? `${title} kategorisindeki yazılar: ${firstArticleTitle}. Woody and Friends blogunda ilgili rehberleri inceleyin.`
+    : `${title} articles: ${firstArticleTitle}. Explore related Woody and Friends guides.`;
+  const categoryDescription = fullDescription.length > 155
+    ? `${fullDescription.slice(0, 154).trimEnd()}…`
+    : fullDescription;
+  const metadata = await buildPageMetadata({
     locale,
     pageKey: 'blog',
     pathname: `/blog/category/${category}`,
     fallback: {
       title: `${title} | Blog`,
-      description:
-        locale === 'tr'
-          ? `${title} kategorisindeki Woody blog yazıları.`
-          : `Woody blog posts in the ${title} category.`,
+      description: categoryDescription,
     },
   });
+  // `seo_pages.blog` liste basligini tasir; kategori sayfasi kendi basligini korumali.
+  const topicTitle = locale === 'tr' && category === 'dijital-icerik' ? `${title} Yazıları` : title;
+  const categoryMetaTitle = `${topicTitle} | ${getPublicAppName()}`;
+  metadata.title = { absolute: categoryMetaTitle };
+  metadata.description = categoryDescription;
+  metadata.openGraph = { ...metadata.openGraph, title: categoryMetaTitle, description: categoryDescription };
+  metadata.twitter = { ...metadata.twitter, title: categoryMetaTitle, description: categoryDescription };
+  return metadata;
 }
 
 export default async function BlogCategoryPage({ params }: Props) {
@@ -99,9 +78,11 @@ export default async function BlogCategoryPage({ params }: Props) {
     loadPageContent<{ items?: WoodyBlogFaqItem[] }>('faq', locale),
   ]);
   const posts = dbPosts.length > 0 ? dbPosts : await loadFallbackBlogPostsByCategory(locale, category);
+  if (!posts.length) notFound();
   const siteUrl = getPublicSiteOrigin();
+  const listing = blogListing(posts, locale, siteUrl);
   const app = getPublicAppName();
-  const title = categoryTitle(category, locale);
+  const title = tCategory(locale, category);
   const pageUrl = `${siteUrl}/${locale}/blog/category/${encodeURIComponent(category)}`;
 
   return (
@@ -115,14 +96,10 @@ export default async function BlogCategoryPage({ params }: Props) {
             { name: title, item: pageUrl },
           ]),
           itemList({
+            itemType: 'BlogPosting',
             url: pageUrl,
             name: `${title} | Blog`,
-            items: posts.map((post, index) => ({
-              name: post.title,
-              url: `${siteUrl}/${locale}/blog/${encodeURIComponent(post.slug)}`,
-              image: post.featured_image,
-              position: index + 1,
-            })),
+            items: listing.items,
           }),
         ])}
       />
@@ -130,7 +107,7 @@ export default async function BlogCategoryPage({ params }: Props) {
         activeCategory={category}
         bannerTitleOverride={`${title} | Blog`}
         forceInitialPosts
-        initialPosts={posts}
+        initialPosts={listing.posts}
         faqItems={faq?.items ?? []}
       />
     </>

@@ -6,11 +6,21 @@ import CheckoutCartClient from '@/components/woody/store/CheckoutCartClient';
 import CheckoutResultTracker from '@/components/woody/store/CheckoutResultTracker';
 import ClearCartOnSuccess from '@/components/woody/store/ClearCartOnSuccess';
 import { loadCheckoutCopy, loadPurchasableProducts } from '@/components/woody/store/checkout-copy.server';
+import { getPublicAppName, getPublicSiteOrigin } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 
-// Kişiye özel ödeme adımı: dizine eklenmez.
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+// Kişiye özel ödeme adımı: dizine eklenmez. Eski ?product URL'leri aynı ödeme
+// ekranında ürünü sepete ekler; canonical parametresiz ödeme adresidir.
+export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
+  const { locale } = await params;
+  const { ui } = await loadCheckoutCopy(locale);
+  return {
+    title: { absolute: `${ui.stepPayment || ui.cartTitle || 'Checkout'} | ${getPublicAppName()}` },
+    robots: { index: false, follow: false },
+    alternates: { canonical: `${getPublicSiteOrigin()}/${locale}/store/checkout` },
+  };
+}
 
 type Props = {
   params: Promise<{ locale: string }>;

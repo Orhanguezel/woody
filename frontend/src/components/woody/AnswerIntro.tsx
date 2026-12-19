@@ -15,7 +15,7 @@ export default function AnswerIntro({ text, links, className }: AnswerIntroProps
   if (!body) return null;
   return (
     <section className={className ?? 'mx-auto max-w-[820px] px-6 pt-6'}>
-      <p data-answer-intro className="text-base leading-8 text-[#46525c] md:text-[17px]">
+      <p data-answer-intro className="text-base leading-8 text-[#46525c] md:text-base">
         {body}
       </p>
       {links?.length ? (

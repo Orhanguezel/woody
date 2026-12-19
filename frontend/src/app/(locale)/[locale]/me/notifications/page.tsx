@@ -1,5 +1,7 @@
 'use client';
 
+import { tUi } from '@/i18n/staticUi';
+
 // =============================================================
 // FILE: /[locale]/me/notifications
 // Kullanicinin bildirim kutusu.
@@ -11,8 +13,8 @@
 // =============================================================
 
 import React from 'react';
+import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Cinzel } from 'next/font/google';
 import { Bell, Package, CreditCard, BookOpen, User, Megaphone, Settings, Check, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -23,7 +25,6 @@ import {
   useDeleteNotificationMutation,
 } from '@/integrations/rtk/hooks';
 
-const cinzel = Cinzel({ subsets: ['latin'] });
 
 /** Bildirim turune gore ikon + renk. */
 const TYPE_META: Record<string, { icon: React.ElementType; tone: string; label: string }> = {
@@ -40,22 +41,24 @@ function meta(type: string) {
 }
 
 /** "3 dakika önce" / "dün" gibi okunur zaman. */
-function relativeTime(value: string): string {
+function relativeTime(value: string, locale: string): string {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '';
   const diff = Date.now() - d.getTime();
   const min = Math.floor(diff / 60000);
-  if (min < 1) return 'az önce';
-  if (min < 60) return `${min} dakika önce`;
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (min < 1) return format.format(0, 'second');
+  if (min < 60) return format.format(-min, 'minute');
   const hour = Math.floor(min / 60);
-  if (hour < 24) return `${hour} saat önce`;
+  if (hour < 24) return format.format(-hour, 'hour');
   const day = Math.floor(hour / 24);
-  if (day === 1) return 'dün';
-  if (day < 30) return `${day} gün önce`;
-  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
+  if (day < 30) return format.format(-day, 'day');
+  return d.toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
 export default function NotificationsPage() {
+  const { locale } = useParams<{ locale: string }>();
+  const t = (key: string) => tUi(locale, key);
   const { data, isLoading, isError, refetch } = useListNotificationsQuery({});
   const [markRead] = useMarkNotificationReadMutation();
   const [markAllRead, markAllState] = useMarkAllNotificationsReadMutation();
@@ -67,10 +70,10 @@ export default function NotificationsPage() {
   async function onMarkAll() {
     try {
       await markAllRead().unwrap();
-      toast.success('Tüm bildirimler okundu olarak işaretlendi');
+      toast.success(t("Tüm bildirimler okundu olarak işaretlendi"));
       refetch();
     } catch {
-      toast.error('İşlem tamamlanamadı');
+      toast.error(t("İşlem tamamlanamadı"));
     }
   }
 
@@ -78,28 +81,28 @@ export default function NotificationsPage() {
     try {
       await markRead({ id, is_read: true } as never).unwrap();
     } catch {
-      toast.error('İşlem tamamlanamadı');
+      toast.error(t("İşlem tamamlanamadı"));
     }
   }
 
   async function onDelete(id: string) {
     try {
       await removeNotification({ id } as never).unwrap();
-      toast.success('Bildirim silindi');
+      toast.success(t("Bildirim silindi"));
     } catch {
-      toast.error('Silinemedi');
+      toast.error(t("Silinemedi"));
     }
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 pb-20 pt-32">
+    <main className="rounded-2xl border border-[#eadfce] bg-white p-5 sm:p-8">
       <div className="mx-auto max-w-3xl space-y-12">
         <div className="space-y-4 text-center">
-          <h1 className={`${cinzel.className} text-4xl text-foreground md:text-5xl`}>Bildirimler</h1>
+          <h1 className="font-display text-4xl text-foreground md:text-5xl">{t("Bildirimler")}</h1>
           <p className="font-serif italic text-muted-foreground">
             {unread > 0
-              ? `${unread} okunmamış bildiriminiz var.`
-              : 'Siparişleriniz ve hesabınızla ilgili gelişmeler burada görünür.'}
+              ? t('Okunmamış bildirimler: {count}').replace('{count}', String(unread))
+              : t("Siparişleriniz ve hesabınızla ilgili gelişmeler burada görünür.")}
           </p>
         </div>
 
@@ -110,9 +113,7 @@ export default function NotificationsPage() {
               disabled={markAllState.isLoading}
               className="inline-flex items-center gap-2 rounded-full border border-border/20 bg-surface/30 px-6 py-3 text-xs font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-brand-gold/40 hover:text-brand-gold disabled:opacity-50"
             >
-              <Check className="h-4 w-4" />
-              Tümünü okundu işaretle
-            </button>
+              <Check className="h-4 w-4" />{t("Tümünü okundu işaretle")}</button>
           </div>
         ) : null}
 
@@ -124,23 +125,19 @@ export default function NotificationsPage() {
           </div>
         ) : isError ? (
           <section className="rounded-[2.5rem] border border-border/20 bg-surface/30 p-10 text-center">
-            <p className="text-muted-foreground">Bildirimler yüklenemedi.</p>
+            <p className="text-muted-foreground">{t("Bildirimler yüklenemedi.")}</p>
             <button
               onClick={() => refetch()}
               className="mt-4 rounded-full border border-border/20 px-6 py-2 text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-brand-gold"
             >
-              Yeniden dene
+              {t('Yeniden dene')}
             </button>
           </section>
         ) : items.length === 0 ? (
           <section className="rounded-[2.5rem] border border-border/20 bg-surface/30 p-12 text-center">
             <Bell className="mx-auto h-10 w-10 text-muted-foreground/30" />
-            <p className="mt-6 font-serif italic text-muted-foreground">
-              Henüz bildiriminiz yok.
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground/70">
-              Sipariş verdiğinizde ve ödemeniz tamamlandığında burada bilgilendirilirsiniz.
-            </p>
+            <p className="mt-6 font-serif italic text-muted-foreground">{t("Henüz bildiriminiz yok.")}</p>
+            <p className="mt-2 text-sm text-muted-foreground/70">{t("Sipariş verdiğinizde ve ödemeniz tamamlandığında burada bilgilendirilirsiniz.")}</p>
           </section>
         ) : (
           <div className="space-y-4">
@@ -168,16 +165,16 @@ export default function NotificationsPage() {
                       <div className="flex flex-wrap items-center gap-3">
                         <h2 className="font-bold text-foreground">{n.title}</h2>
                         {!n.is_read ? (
-                          <span className="rounded-full bg-brand-gold/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-brand-gold">
-                            Yeni
+                          <span className="rounded-full bg-brand-gold/15 px-2.5 py-0.5 text-xs font-bold uppercase tracking-widest text-brand-gold">
+                            {t('Yeni')}
                           </span>
                         ) : null}
                       </div>
                       <p className="text-sm leading-relaxed text-muted-foreground">{n.message}</p>
-                      <div className="flex items-center gap-3 text-[11px] text-muted-foreground/60">
-                        <span>{m.label}</span>
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground/60">
+                        <span>{t(m.label)}</span>
                         <span>·</span>
-                        <span>{relativeTime(String(n.created_at ?? ''))}</span>
+                        <span>{relativeTime(String(n.created_at ?? ''), locale)}</span>
                       </div>
                     </div>
 
@@ -185,7 +182,7 @@ export default function NotificationsPage() {
                       {!n.is_read ? (
                         <button
                           onClick={() => onRead(String(n.id))}
-                          title="Okundu işaretle"
+                          title={t("Okundu işaretle")}
                           className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-surface-high hover:text-brand-gold"
                         >
                           <Check className="h-4 w-4" />
@@ -193,7 +190,7 @@ export default function NotificationsPage() {
                       ) : null}
                       <button
                         onClick={() => onDelete(String(n.id))}
-                        title="Sil"
+                        title={t('Sil')}
                         className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-surface-high hover:text-red-500"
                       >
                         <Trash2 className="h-4 w-4" />

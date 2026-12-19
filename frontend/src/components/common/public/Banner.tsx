@@ -149,7 +149,7 @@ export default function Banner({
                   <span
                     className={cn(
                       'inline-flex w-fit items-center gap-2 rounded-full border border-(--gm-gold) bg-(--gm-gold) font-semibold uppercase tracking-[0.18em] text-(--gm-bg-deep) transition-colors group-hover:bg-(--gm-gold-deep) group-hover:text-white',
-                      isSlim ? 'mt-2 px-3 py-1 text-[10px]' : 'mt-5 px-5 py-2 text-xs',
+                      isSlim ? 'mt-2 px-3 py-1 text-xs' : 'mt-5 px-5 py-2 text-xs',
                     )}
                   >
                     {cta}
@@ -163,7 +163,7 @@ export default function Banner({
 
             {/* Reklam göstergesi (info ikonu) — şeffaflık */}
             <span
-              className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-(--gm-bg-deep)/60 px-2 py-0.5 text-[9px] font-medium uppercase tracking-widest text-(--gm-bg) backdrop-blur-sm"
+              className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-(--gm-bg-deep)/60 px-2 py-0.5 text-xs font-medium uppercase tracking-widest text-(--gm-bg) backdrop-blur-sm"
               aria-label="reklam"
               title="Reklam"
             >

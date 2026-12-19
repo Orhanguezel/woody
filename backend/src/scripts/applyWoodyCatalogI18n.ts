@@ -57,6 +57,7 @@ async function main() {
     const tr = trRows[0];
     const row = rows[0];
     if (!tr || !row) {
+      console.log(`SKIP ${table} ${id} ${locale}: ${!tr ? 'tr' : locale} satırı yok`);
       skipped += 1;
       return;
     }

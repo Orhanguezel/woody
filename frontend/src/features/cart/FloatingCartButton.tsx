@@ -25,7 +25,7 @@ export default function FloatingCartButton({ locale, label }: { locale: string; 
       data-testid="floating-cart"
     >
       <ShoppingCart className="h-6 w-6" aria-hidden />
-      <span className="absolute -right-1 -top-1 min-w-6 rounded-full bg-[#24333f] px-1.5 text-center text-[12px] font-black leading-6">
+      <span className="absolute -right-1 -top-1 min-w-6 rounded-full bg-[#24333f] px-1.5 text-center text-sm font-black leading-6">
         {count > 99 ? '99+' : count}
       </span>
     </Link>

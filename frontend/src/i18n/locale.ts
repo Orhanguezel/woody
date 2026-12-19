@@ -12,10 +12,7 @@
 import { useMemo } from 'react';
 import { useParams, usePathname } from 'next/navigation';
 import { FALLBACK_LOCALE, normLocaleTag, normalizeLocales, resolveDefaultLocale } from '@/integrations/shared';
-import {
-  useGetAppLocalesPublicQuery,
-  useGetDefaultLocalePublicQuery,
-} from '@/integrations/rtk/hooks';
+import { useGetAppLocalesPublicQuery, useGetDefaultLocalePublicQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 
 type AppLocaleMeta = {
   code?: unknown;

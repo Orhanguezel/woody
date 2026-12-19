@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   WOODY_SEO_LOCALES,
   WOODY_STATIC_SEO_PAGES,
@@ -42,7 +43,21 @@ function pngSize(buffer: ArrayBuffer): { width: number; height: number } | null 
 
 async function validate(check: Check) {
   const pageUrl = `${BASE_URL}/${check.locale}${check.path === '/' ? '' : check.path}`;
-  const pageResponse = await fetch(pageUrl, { redirect: 'follow' });
+  // This route deliberately redirects to the separate digital application.
+  // Its external HTML is not this site's SEO contract; check the redirect and OG endpoint.
+  if (check.key === 'digital-content') {
+    const redirect = await fetch(pageUrl, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+    if (redirect.status !== 308 || redirect.headers.get('location') !== 'https://woodyvearkadaslari.web.app/') {
+      throw new Error(`${pageUrl}: expected digital application redirect`);
+    }
+    const image = await fetch(`${BASE_URL}/og/${check.locale}/${check.key}`, { signal: AbortSignal.timeout(30000) });
+    const size = pngSize(await image.arrayBuffer());
+    if (!image.ok || !image.headers.get('content-type')?.includes('image/png') || size?.width !== 1200 || size.height !== 630) {
+      throw new Error(`${pageUrl}: invalid redirect-page OG image`);
+    }
+    return;
+  }
+  const pageResponse = await fetch(pageUrl, { redirect: 'follow', signal: AbortSignal.timeout(30000) });
   if (!pageResponse.ok) throw new Error(`${pageUrl}: HTTP ${pageResponse.status}`);
   const html = await pageResponse.text();
   const missing = [
@@ -58,13 +73,19 @@ async function validate(check: Check) {
   const ogUrl = metadataOgUrl
     ? new URL(metadataOgUrl, pageUrl).toString()
     : `${BASE_URL}/og/${check.locale}/${check.key}`;
-  const ogResponse = await fetch(ogUrl, { redirect: 'manual' });
+  const ogResponse = await fetch(ogUrl, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
   if (!ogResponse.ok) throw new Error(`${ogUrl}: HTTP ${ogResponse.status}`);
   const contentType = ogResponse.headers.get('content-type') || '';
   if (!contentType.includes('image/png')) throw new Error(`${ogUrl}: invalid content-type ${contentType}`);
-  const size = pngSize(await ogResponse.arrayBuffer());
+  const image = await ogResponse.arrayBuffer();
+  const size = pngSize(image);
   if (!size || size.width !== 1200 || size.height !== 630) {
     throw new Error(`${ogUrl}: expected 1200x630 PNG`);
+  }
+  if (process.env.SEO_REQUIRE_VERSIONED_OG === '1') {
+    const version = new URL(ogUrl).searchParams.get('v');
+    const actual = createHash('sha256').update(new Uint8Array(image)).digest('hex').slice(0, 16);
+    if (version !== actual) throw new Error(`${ogUrl}: missing or stale content version`);
   }
 }
 

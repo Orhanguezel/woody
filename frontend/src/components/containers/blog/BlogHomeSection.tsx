@@ -46,7 +46,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
         <span className="section-label justify-center">
           {safeStr(ui('ui_blog_home_sublabel', '')) || 'Blog'}
         </span>
-        <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[1.2] mb-5">
+        <h2 className="font-serif text-section-title font-light leading-[1.2] mb-5">
           {title}
         </h2>
       </div>
@@ -106,7 +106,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
                   {/* Content */}
                   <div className="p-7">
                     {dateStr && (
-                      <p className="text-[0.7rem] tracking-[0.2em] uppercase text-text-muted mb-3">
+                      <p className="text-xs tracking-[0.2em] uppercase text-text-muted mb-3">
                         {dateStr}
                       </p>
                     )}
@@ -118,7 +118,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
                     </h2>
 
                     {summaryText && (
-                      <p className="text-[0.9rem] text-text-secondary font-light leading-[1.7] mb-5">
+                      <p className="text-sm text-text-secondary font-light leading-[1.7] mb-5">
                         {summaryText}
                       </p>
                     )}
@@ -126,7 +126,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
                     <div className="pt-4 border-t border-border-light">
                       <Link
                         href={href}
-                        className={`inline-flex items-center gap-2 rounded-sm text-[0.78rem] uppercase tracking-[0.15em] text-brand-primary no-underline transition-colors hover:text-brand-hover ${FOCUS_RING}`}
+                        className={`inline-flex items-center gap-2 rounded-sm text-xs uppercase tracking-[0.15em] text-brand-primary no-underline transition-colors hover:text-brand-hover ${FOCUS_RING}`}
                       >
                         {readMore}
                         <span className="sr-only">: {titleText}</span>

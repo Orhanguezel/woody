@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { 
   Eye, 
   RefreshCcw, 
@@ -44,6 +44,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+
+const AdminOrderDetailClient = dynamic(() => import('../[id]/_components/admin-order-detail-client'), { ssr: false });
 
 import type { OrderStatus, PaymentStatus } from '@/integrations/shared';
 import { useGetOrdersSummaryAdminQuery, useListOrdersAdminQuery } from '@/integrations/hooks';
@@ -105,8 +108,10 @@ function SummaryFilter({
 
 export default function AdminOrdersClient({
   initialPaymentStatus = 'all',
+  initialOrderId = null,
 }: {
   initialPaymentStatus?: PaymentStatus | 'all';
+  initialOrderId?: string | null;
 }) {
   const t = useAdminT('admin.orders');
 
@@ -117,6 +122,28 @@ export default function AdminOrdersClient({
   const [shippingPending, setShippingPending] = React.useState('all');
   const [searchInput, setSearchInput] = React.useState('');
   const [search, setSearch] = React.useState('');
+  const [selectedOrderId, setSelectedOrderId] = React.useState<string | null>(initialOrderId);
+
+  React.useEffect(() => {
+    const syncFromUrl = () => setSelectedOrderId(new URL(window.location.href).searchParams.get('order'));
+    window.addEventListener('popstate', syncFromUrl);
+    return () => window.removeEventListener('popstate', syncFromUrl);
+  }, []);
+
+  function openOrder(id: string) {
+    if (selectedOrderId === id) return;
+    setSelectedOrderId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set('order', id);
+    window.history.pushState({}, '', url);
+  }
+
+  function closeOrder() {
+    setSelectedOrderId(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('order');
+    window.history.replaceState({}, '', url);
+  }
 
   const q = useListOrdersAdminQuery({
     page,
@@ -331,8 +358,9 @@ export default function AdminOrdersClient({
                 orders.map((order) => (
                   <TableRow
                     key={order.id}
+                    onClick={() => openOrder(order.id)}
                     className={cn(
-                      'border-gm-border-soft transition-colors group',
+                      'border-gm-border-soft transition-colors group cursor-pointer',
                       order.payment_status === 'refunded'
                         ? 'bg-gm-error/[0.035] hover:bg-gm-error/[0.07]'
                         : 'hover:bg-gm-primary/[0.03]',
@@ -414,10 +442,8 @@ export default function AdminOrdersClient({
                       </div>
                     </TableCell>
                     <TableCell className="py-6 px-8 text-right">
-                      <Button asChild variant="ghost" size="icon" className="rounded-full hover:bg-gm-gold/10 hover:text-gm-gold transition-all opacity-20 group-hover:opacity-100">
-                        <Link href={`/admin/orders/${order.id}`}>
-                          <Eye className="size-5" />
-                        </Link>
+                      <Button type="button" variant="ghost" size="icon" aria-label={`${order.order_number} sipariş detayını aç`} onClick={(event) => { event.stopPropagation(); openOrder(order.id); }} className="rounded-full hover:bg-gm-gold/10 hover:text-gm-gold transition-all opacity-20 group-hover:opacity-100">
+                        <Eye className="size-5" />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -455,6 +481,19 @@ export default function AdminOrdersClient({
           </Button>
         </div>
       </div>
+      <Sheet open={Boolean(selectedOrderId)} onOpenChange={(open) => { if (!open) closeOrder(); }}>
+        <SheetContent side="right" className="w-screen max-w-none gap-0 overflow-hidden border-gm-border-soft bg-background p-0 text-foreground shadow-2xl sm:w-[min(94vw,56rem)] sm:max-w-none">
+          <SheetHeader className="shrink-0 border-b border-gm-border-soft bg-gm-surface/40 px-6 py-5 pr-14">
+            <SheetTitle className="font-serif text-xl text-gm-text">Sipariş detayı</SheetTitle>
+            <SheetDescription>Sipariş, ödeme, teslimat ve ürün bilgileri</SheetDescription>
+          </SheetHeader>
+          {selectedOrderId ? (
+            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-5 sm:px-6">
+              <AdminOrderDetailClient key={selectedOrderId} id={selectedOrderId} embedded onClose={closeOrder} />
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

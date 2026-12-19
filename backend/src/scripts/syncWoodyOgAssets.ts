@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import mysql from 'mysql2/promise';
 import {
   WOODY_SEO_LOCALES,
@@ -105,6 +105,11 @@ async function main() {
           mime: 'image/png',
         });
         const path = upload.public_id;
+        // Preserve asset IDs/paths, but refresh browser and social preview caches.
+        const version = createHash('sha256').update(buffer).digest('hex').slice(0, 16);
+        const versionedUrl = new URL(upload.secure_url, BASE_URL);
+        versionedUrl.searchParams.set('v', version);
+        const publicUrl = versionedUrl.toString();
         const provider = storageConfig.driver === 'local' ? 'local' : 'cloudinary';
         const metadata = JSON.stringify({
           module_key: 'seo',
@@ -139,7 +144,7 @@ async function main() {
             path,
             folder,
             buffer.length,
-            upload.secure_url,
+            publicUrl,
             provider,
             upload.public_id,
             upload.resource_type || 'image',
@@ -154,11 +159,11 @@ async function main() {
           ...config,
           og: {
             ...config.og,
-            generated_image: upload.secure_url,
+            generated_image: publicUrl,
           },
         };
         synchronized += 1;
-        console.log(`stored ${locale}/${definition.key} -> ${upload.secure_url}`);
+        console.log(`stored ${locale}/${definition.key} -> ${publicUrl}`);
       }
 
       if (APPLY) {

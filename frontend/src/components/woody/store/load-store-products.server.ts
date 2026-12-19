@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { readWoodyEducationDetails } from '@shared/shared-types/woody-product-education';
 import { getPublicApiBaseUrl } from '@/lib/site-config';
 import type {
   StoreProduct,
@@ -42,6 +43,7 @@ type ApiProduct = {
   meta_description?: string | null;
   metaDescription?: string | null;
   contents?: unknown[];
+  educationDetails?: unknown;
 };
 
 function toPrice(value: unknown) {
@@ -110,6 +112,7 @@ function normalizeProduct(row: unknown): StoreProduct | null {
     product_code: product.productCode || product.product_code || undefined,
     meta_title: product.metaTitle || product.meta_title || undefined,
     meta_description: product.metaDescription || product.meta_description || undefined,
+    educationDetails: readWoodyEducationDetails(product.educationDetails),
     contents: Array.isArray(product.contents)
       ? product.contents.map(normalizeContent).filter((item): item is StoreProductContent => Boolean(item))
       : undefined,

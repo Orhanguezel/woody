@@ -8,6 +8,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Circle, ShoppingCart } from 'l
 
 import { FOCUS_RING } from '@/lib/a11y';
 import { WhatsAppLink } from '@/components/common/WhatsAppLink';
+import { tUi } from '@/i18n/staticUi';
 
 type BlockKey = 'A' | 'B' | 'C';
 type LevelKey = 'basic' | 'junior' | 'senior';
@@ -117,17 +118,17 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                 </div>
               </div>
               <div className="w-full text-center md:w-[60%] md:text-left">
-                <span className="mb-5 inline-block rounded-full px-4 py-1.5 text-[13px] font-bold text-white" style={{ backgroundColor: item.color }}>
+                <span className="mb-5 inline-block rounded-full px-4 py-1.5 text-sm font-bold text-white" style={{ backgroundColor: item.color }}>
                   {item.title}
                 </span>
-                <h1 className="mb-4 font-display text-[36px] font-bold text-gray-900 md:text-[48px]">{item.name}</h1>
-                <p className="mb-8 text-[15px] leading-[1.7] text-gray-500">{item.desc}</p>
+                <h1 className="mb-4 font-display text-4xl font-bold text-gray-900 md:text-5xl">{item.name}</h1>
+                <p className="mb-8 text-base leading-[1.7] text-gray-500">{item.desc}</p>
                 <div className="mb-6 rounded-xl border-2 border-yellow-400 bg-gradient-to-r from-yellow-50 to-orange-50 p-6 shadow-md">
-                  <h2 className="mb-3 flex items-center justify-center gap-2 text-[18px] font-bold text-gray-800 md:justify-start">
+                  <h2 className="mb-3 flex items-center justify-center gap-2 text-base font-bold text-gray-800 md:justify-start">
                     <ShoppingCart className="size-6 text-yellow-600" aria-hidden />
                     Online Satış
                   </h2>
-                  <p className="mb-4 text-[14px] text-gray-600">Önerilen seviyeyi ev ve özel ders için inceleyebilir veya kurumunuz için teklif isteyebilirsiniz.</p>
+                  <p className="mb-4 text-sm text-gray-600">Önerilen seviyeyi ev ve özel ders için inceleyebilir veya kurumunuz için teklif isteyebilirsiniz.</p>
                   <div className="mb-4 flex flex-wrap justify-center gap-3 md:justify-start">
                     <Link className={`rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white ${FOCUS_RING}`} href={product ? `/${locale}/store/checkout?product=${encodeURIComponent(product.slug)}` : `/${locale}/home-tutor#home-levels`}>
                       {product ? 'Ev setini satın al' : 'Ev setleri hakkında bilgi al'}
@@ -137,7 +138,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                   <WhatsAppLink
                     phone="905331570373"
                     text={message}
-                    className={`inline-flex items-center gap-3 rounded-xl bg-green-500 px-6 py-3 text-[15px] font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-600 ${FOCUS_RING}`}
+                    className={`inline-flex items-center gap-3 rounded-xl bg-green-500 px-6 py-3 text-base font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-600 ${FOCUS_RING}`}
                   >
                     WhatsApp ile bilgi al
                   </WhatsAppLink>
@@ -149,7 +150,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                     setAnswers({});
                     setCurrentBlock('A');
                   }}
-                  className={`text-[14px] text-gray-500 underline hover:text-gray-700 ${FOCUS_RING}`}
+                  className={`text-sm text-gray-500 underline hover:text-gray-700 ${FOCUS_RING}`}
                 >
                   Testi tekrarla
                 </button>
@@ -168,8 +169,8 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
       {transition ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="mx-4 max-w-md rounded-3xl bg-white px-12 py-10 text-center shadow-2xl">
-            <h2 className="mb-3 font-display text-[28px] font-bold text-gray-900 md:text-[32px]">{transition}</h2>
-            <p className="text-[15px] text-gray-500">Yükleniyor...</p>
+            <h2 className="mb-3 font-display text-2xl font-bold text-gray-900 md:text-3xl">{transition}</h2>
+            <p className="text-base text-gray-500">Yükleniyor...</p>
           </div>
         </div>
       ) : null}
@@ -181,8 +182,8 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
       <section className="w-full py-10 md:py-16">
         <div className="mx-auto max-w-[800px] px-6 md:px-12">
           <div className="mb-10 text-center">
-            <h1 className="mb-3 font-display text-[32px] font-bold text-gray-900 md:text-[42px]">Woody Level Finder</h1>
-            <p className="text-[15px] text-gray-500">Öğrencinin seviyesini belirlemek için aşağıdaki soruları yanıtlayın.</p>
+            <h1 className="mb-3 font-display text-3xl font-bold text-gray-900 md:text-4xl">Woody {tUi(locale, 'Level finder')}</h1>
+            <p className="text-base text-gray-500">Öğrencinin seviyesini belirlemek için aşağıdaki soruları yanıtlayın.</p>
           </div>
 
           <div className="mb-10 flex items-center justify-center gap-3">
@@ -191,7 +192,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                 <button
                   type="button"
                   onClick={() => setCurrentBlock(block)}
-                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition ${
+                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
                     currentBlock === block ? 'text-white shadow-md' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
                   } ${FOCUS_RING}`}
                   style={currentBlock === block ? { backgroundColor: blockLabels[block].color } : undefined}
@@ -208,10 +209,10 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
             {currentQuestions.map((question) => (
               <div key={question.id} className="border-b border-gray-100 py-7 last:border-b-0">
                 <div className="flex items-start gap-4">
-                  <span className="mt-0.5 w-6 shrink-0 text-[14px] font-bold text-gray-300">{question.id}.</span>
+                  <span className="mt-0.5 w-6 shrink-0 text-sm font-bold text-gray-300">{question.id}.</span>
                   <div className="flex-1">
-                    <p className="mb-2 text-[16px] font-medium leading-relaxed text-gray-800 md:text-[17px]">{question.text}</p>
-                    <p className="mb-5 text-[13px] italic text-gray-400">({question.examples})</p>
+                    <p className="mb-2 text-base font-medium leading-relaxed text-gray-800 md:text-base">{question.text}</p>
+                    <p className="mb-5 text-sm italic text-gray-400">({question.examples})</p>
                     <div className="flex items-center gap-6">
                       {[
                         { label: 'Evet', value: true, color: 'green' },
@@ -223,7 +224,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                             key={option.label}
                             type="button"
                             onClick={() => setAnswers((prev) => ({ ...prev, [question.id]: option.value }))}
-                            className={`flex items-center gap-2.5 rounded-xl border-2 px-5 py-2.5 text-[14px] font-semibold transition ${
+                            className={`flex items-center gap-2.5 rounded-xl border-2 px-5 py-2.5 text-sm font-semibold transition ${
                               active
                                 ? option.color === 'green'
                                   ? 'border-green-500 bg-green-50 text-green-700'
@@ -248,19 +249,19 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
               type="button"
               onClick={() => setCurrentBlock(blocks[Math.max(0, blockIndex - 1)])}
               disabled={blockIndex === 0}
-              className={`flex items-center gap-2 rounded-xl px-5 py-3 text-[14px] font-semibold transition ${
+              className={`flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition ${
                 blockIndex === 0 ? 'cursor-not-allowed bg-gray-100 text-gray-300' : `bg-gray-100 text-gray-700 hover:bg-gray-200 ${FOCUS_RING}`
               }`}
             >
               <ChevronLeft className="size-[18px]" aria-hidden />
               Önceki Blok
             </button>
-            <span className="text-[13px] text-gray-400">{answered}/18 yanıtlandı</span>
+            <span className="text-sm text-gray-400">{answered}/18 yanıtlandı</span>
             <button
               type="button"
               onClick={handleNext}
               disabled={!allBlockAnswered}
-              className={`flex items-center gap-2 rounded-xl px-6 py-3 text-[14px] font-semibold transition ${
+              className={`flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition ${
                 allBlockAnswered ? `text-white shadow-md hover:scale-105 ${FOCUS_RING}` : 'cursor-not-allowed bg-gray-100 text-gray-300'
               }`}
               style={allBlockAnswered ? { backgroundColor: blockLabels[currentBlock].color } : undefined}
@@ -269,6 +270,32 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
               <ChevronRight className="size-[18px]" aria-hidden />
             </button>
           </div>
+
+          {locale === 'tr' ? (
+            <section aria-labelledby="level-finder-method" className="mt-16 border-t border-gray-200 pt-10 text-gray-700">
+              <h2 id="level-finder-method" className="mb-4 font-display text-2xl font-bold text-gray-900">
+                Seviye bulucu nasıl öneri veriyor?
+              </h2>
+              <p className="mb-4 leading-relaxed">
+                Sorular; sınıf yönergelerini anlama, kelimeyi tanıma ve kısa cümle kurma gibi becerileri
+                Temel, Junior ve Senior bloklarında ele alır. Her blokta altı soruya evet veya hayır yanıtı
+                verirsiniz. Temel ve Junior bloklarında dört veya daha fazla evet yanıtı varsa sonraki
+                bloğa geçilir; daha azında ilgili set önerilir. Senior son değerlendirme bloğudur.
+              </p>
+              <p className="mb-5 leading-relaxed">
+                Sonuç bir sınav veya resmi dil seviyesi belgesi değildir. Çocuğun gerçek kullanımını
+                gözlemleyen öğretmen ve veli, öneriyi birlikte değerlendirmelidir. Evde çalışma için{' '}
+                <Link href="/tr/home-tutor" className="font-semibold text-blue-800 underline underline-offset-2">
+                  ev ve özel ders setlerini
+                </Link>
+                , sınıf uygulaması için{' '}
+                <Link href="/tr/preschool" className="font-semibold text-blue-800 underline underline-offset-2">
+                  anaokulu sistemini
+                </Link>{' '}
+                inceleyebilirsiniz.
+              </p>
+            </section>
+          ) : null}
         </div>
       </section>
     </main>

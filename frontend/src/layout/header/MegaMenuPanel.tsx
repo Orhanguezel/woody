@@ -52,7 +52,7 @@ export default function MegaMenuPanel({
           {panelEyebrow && (
             <div className="flex items-center gap-3 mb-8">
               <span className="w-8 h-[1px] bg-[var(--gm-primary)]/30" />
-              <p className="text-[11px] font-bold uppercase tracking-[0.4em] text-[var(--gm-primary)]">
+              <p className="text-xs font-bold uppercase tracking-[0.4em] text-[var(--gm-primary)]">
                 {panelEyebrow}
               </p>
             </div>
@@ -66,7 +66,7 @@ export default function MegaMenuPanel({
                 <li key={child.id}>
                   <Link
                     href={cHref}
-                    className="group flex items-center justify-between gap-4 px-5 py-4 rounded-2xl text-[15px] text-[var(--gm-text)] hover:bg-[var(--gm-primary)]/10 hover:text-[var(--gm-primary)] transition-all duration-300"
+                    className="group flex items-center justify-between gap-4 px-5 py-4 rounded-2xl text-base text-[var(--gm-text)] hover:bg-[var(--gm-primary)]/10 hover:text-[var(--gm-primary)] transition-all duration-300"
                   >
                     <span className="font-serif tracking-wide">{child.title || 'Kategori'}</span>
                     <ArrowRight className="w-4 h-4 opacity-0 -translate-x-3 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-[var(--gm-primary)]" />

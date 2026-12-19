@@ -1,3 +1,5 @@
+import type { WoodyEducationDetails } from '@shared/shared-types/woody-product-education';
+
 export type StoreProduct = {
   id: string;
   title: string;
@@ -26,6 +28,7 @@ export type StoreProduct = {
   meta_title?: string;
   meta_description?: string;
   contents?: StoreProductContent[];
+  educationDetails?: WoodyEducationDetails;
 };
 
 export type StoreProductContent = {

@@ -3,6 +3,11 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import {
+  WOODY_DIGITAL_SETTING,
+  woodyDigitalLandingDefault,
+} from '@shared/shared-types/woody-digital-landing';
+
 import { loadPageContent } from '@/config/pages/loader';
 import { fetchSetting } from '@/i18n/server';
 import { injectAppName } from '@/lib/page-copy';
@@ -156,6 +161,10 @@ async function readJsonFile(filePath: string): Promise<unknown | null> {
 
 async function readPageJson(key: string, locale: string): Promise<JsonObject | null> {
   const dbRaw = await readPageSettingJson(key, locale);
+  if (`page_${key}` === WOODY_DIGITAL_SETTING) {
+    return { ...woodyDigitalLandingDefault, ...dbRaw };
+  }
+
 
   // Config JSON (ayni key) — her zaman yukle ki DB eksik olsa da fallback olsun
   let configJson: JsonObject | null = null;
@@ -184,7 +193,7 @@ async function readPageJson(key: string, locale: string): Promise<JsonObject | n
 
 async function readPageSettingJson(key: string, locale: string): Promise<JsonObject | null> {
   const settingKey = key.startsWith('page_') ? key : `page_${key}`;
-  if (!['page_store', 'page_preschool', 'page_workshop'].includes(settingKey)) return null;
+  if (!['page_store', 'page_preschool', 'page_workshop', WOODY_DIGITAL_SETTING].includes(settingKey)) return null;
 
   const row = await fetchSetting(settingKey, locale, { revalidate: 60 });
   const value = row?.value;

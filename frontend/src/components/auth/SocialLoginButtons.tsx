@@ -3,16 +3,17 @@
 import React, { useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { toast } from 'sonner';
 
-import { useSocialLoginMutation } from '@/integrations/rtk/public/auth.endpoints';
+import { useGoogleConfigQuery, useSignInWithGoogleMutation, useSocialLoginMutation } from '@/integrations/rtk/public/auth.endpoints';
 import { tokenStore } from '@/integrations/rtk/token';
 import { normalizeError } from '@/integrations/shared';
 import { useLocaleShort } from '@/i18n';
-import { tUi } from '@/i18n/staticUi';
 import { localizePath } from '@/integrations/shared';
 import { FOCUS_RING } from '@/lib/a11y';
+import { accountDestination } from '@/lib/account-routes';
+import { tUi } from '@/i18n/staticUi';
 
 // ─── Facebook SDK type minimal ───────────────────────────────
 type FBAuthResponse = { accessToken: string };
@@ -228,6 +229,38 @@ function WithGoogle({ nextHref, layout, className }: Props) {
   const router = useRouter();
   const locale = useLocaleShort();
   const [socialLogin, { isLoading }] = useSocialLoginMutation();
+  const [googleLogin, googleState] = useSignInWithGoogleMutation();
+  const [googleError, setGoogleError] = React.useState('');
+  const googleBusy = React.useRef(false);
+  // GSI butonu iframe'dir; CSS ile genişlemez. Kutu genişliğini ölçüp (Google sınırı 400px) veriyoruz.
+  const googleBoxRef = React.useRef<HTMLDivElement>(null);
+  const [googleWidth, setGoogleWidth] = React.useState(0);
+  React.useEffect(() => {
+    const el = googleBoxRef.current;
+    if (!el) return;
+    const measure = () => setGoogleWidth(Math.min(400, Math.floor(el.clientWidth)));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  async function finishGoogle(credential?: string) {
+    if (googleBusy.current) return;
+    if (!credential) { setGoogleError(tUi(locale, 'Google sign-in could not be completed. Please try again.')); return; }
+    googleBusy.current = true;
+    setGoogleError('');
+    try {
+      await googleLogin({ idToken: credential }).unwrap();
+      const target = accountDestination(nextHref, locale);
+      router.replace(target);
+      router.refresh();
+    } catch {
+      setGoogleError(tUi(locale, 'Google sign-in could not be completed. Please try again.'));
+    } finally {
+      googleBusy.current = false;
+    }
+  }
 
   const finish = useCallback(
     async (payload: any) => {
@@ -271,31 +304,49 @@ function WithGoogle({ nextHref, layout, className }: Props) {
     };
   }, [finish]);
 
-  const triggerGoogle = useGoogleLogin({
-    onSuccess: (tokenResponse) => {
-      if (!tokenResponse.access_token) return;
-      finish({ type: 'google', access_token: tokenResponse.access_token });
-    },
-    onError: () => toast.error('Google ile giriş iptal edildi.'),
-    scope: 'email profile',
-  });
-
   return (
+    <div className="space-y-3">
+      <div
+        ref={googleBoxRef}
+        className={`flex w-full justify-center ${googleState.isLoading ? 'pointer-events-none opacity-60' : ''}`}
+        aria-busy={googleState.isLoading}
+      >
+        {googleWidth > 0 ? (
+          <GoogleLogin
+            key={googleWidth}
+            onSuccess={(response) => { void finishGoogle(response.credential); }}
+            onError={() => setGoogleError(tUi(locale, 'Google sign-in could not be completed. Please try again.'))}
+            text="continue_with"
+            shape="rectangular"
+            size="large"
+            theme="outline"
+            logo_alignment="center"
+            width={googleWidth}
+            useOneTap={false}
+          />
+        ) : (
+          <div className="h-10 w-full" aria-hidden />
+        )}
+      </div>
+      {googleState.isLoading ? <p role="status" className="text-center text-sm">{tUi(locale, 'Giriş yapılıyor...')}</p> : null}
+      {googleError ? <p role="alert" className="text-center text-sm text-red-700">{tUi(locale, googleError)}</p> : null}
     <SocialButtonsInner
-      canUseGoogle
+      canUseGoogle={false}
       canUseFacebook={Boolean(process.env.NEXT_PUBLIC_FACEBOOK_APP_ID)}
       canUseApple={Boolean(process.env.NEXT_PUBLIC_APPLE_CLIENT_ID)}
       layout={layout}
       className={className}
       isLoading={isLoading}
-      onGoogleClick={() => triggerGoogle()}
     />
+    </div>
   );
 }
 
 // ─── Public component ────────────────────────────────────────
 export default function SocialLoginButtons(props: Props) {
-  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const locale = useLocaleShort();
+  const { data: config } = useGoogleConfigQuery();
+  const googleClientId = config?.enabled ? config.client_id : null;
   const facebookAppId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID;
   const appleClientId = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID;
 
@@ -303,7 +354,7 @@ export default function SocialLoginButtons(props: Props) {
 
   if (googleClientId) {
     return (
-      <GoogleOAuthProvider clientId={googleClientId}>
+      <GoogleOAuthProvider key={locale} clientId={googleClientId} locale={locale}>
         <WithGoogle {...props} />
       </GoogleOAuthProvider>
     );

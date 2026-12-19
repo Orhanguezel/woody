@@ -1,11 +1,12 @@
 import { MetadataRoute } from 'next';
+import { WOODY_DIGITAL_PATH } from '@shared/shared-types/woody-digital-landing';
 import { getPublicSiteOrigin } from '@/lib/site-config';
 import {
   WOODY_DEFAULT_LOCALE,
   WOODY_LOCALES,
   WOODY_PAGE_ROUTES,
 } from '@/components/woody/routes';
-import { loadDbBlogPosts } from '@/components/woody/blog-db-loader.server';
+import { loadAllDbBlogPosts } from '@/components/woody/blog-db-loader.server';
 import { loadDbStoreProducts } from '@/components/woody/store/load-store-products.server';
 
 // Sitemap blog verisini canli API'den (DB i18n) ceker; build aninda backend her zaman
@@ -18,7 +19,6 @@ type WoodyLocale = (typeof WOODY_LOCALES)[number];
 
 const LEGACY_STATIC_PAGES = [
   // Yasal sayfalar — kanonik TR-slug'lar (EN-slug'lar /gizlilik vb.'ye 301 redirect).
-  '/kvkk',
   '/gizlilik',
   '/cerez-politikasi',
   '/kullanim-sartlari',
@@ -31,18 +31,6 @@ const COMMERCE_LEGAL_PAGES = [
   '/mesafeli-satis',
   '/iade-cayma',
   '/teslimat-ve-kargo',
-] as const;
-
-const WOODY_BLOG_CATEGORIES = [
-  'genel',
-  'haber',
-  'okul-oncesi',
-  'aile',
-  'dijital-icerik',
-  'ogretmen',
-  'okul',
-  'etkinlik',
-  'mevsimsel',
 ] as const;
 
 type SitemapRoute = {
@@ -78,21 +66,34 @@ function buildAlternates(route: SitemapRoute): { languages: Record<string, strin
 async function blogRoutes(): Promise<SitemapRoute[]> {
   // DB i18n tabanli: her dil icin yalniz O DILDE cevirisi olan yazilar doner
   // (backend blog_posts_i18n inner-join). Boylece cevirisi olmayan dil sitemap'e girmez.
+  // API limit ust siniri 50 -> page parametresiyle tum sayfalar cekilir (sabit sayfa tavani var).
   const postsByLocale = await Promise.all(
-    WOODY_LOCALES.map(async (locale) => ({
-      locale,
-      // API limit ust siniri 50; >50 yazi olursa burada sayfalama gerekir
-      posts: await loadDbBlogPosts(locale, undefined, 50),
-    })),
+    WOODY_LOCALES.map(async (locale) => {
+      const result = await loadAllDbBlogPosts(locale);
+      if (!result.complete) {
+        // Eksik kayit sessizce dusmesin: sunucu loguna dil + sayilarla yaz.
+        console.error(
+          `[sitemap] blog posts incomplete for locale=${locale}: ` +
+            `got ${result.posts.length}, api total=${result.total ?? 'unknown'}, ` +
+            `pages=${result.pagesFetched}; ${result.issues.join('; ')}`,
+        );
+      }
+      return { locale, posts: result.posts };
+    }),
   );
   const byId = new Map<string, SitemapRoute>();
-  const localesWithPosts = new Set<WoodyLocale>();
+  const categoryLocales = new Map<string, Set<WoodyLocale>>();
 
   for (const { locale, posts } of postsByLocale) {
-    if (posts.length > 0) localesWithPosts.add(locale);
     for (const post of posts) {
       const key = post.id || post.slug;
       if (!key || !post.slug) continue;
+      const category = String(post.category || '').trim();
+      if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)) {
+        const locales = categoryLocales.get(category) ?? new Set<WoodyLocale>();
+        locales.add(locale);
+        categoryLocales.set(category, locales);
+      }
       const existing = byId.get(key) ?? {
         path: `/blog/${post.slug}`,
         priority: 0.65,
@@ -110,12 +111,11 @@ async function blogRoutes(): Promise<SitemapRoute[]> {
     }
   }
 
-  // Kategori sayfalari yalniz cevirili yazisi olan dillerde anlamli (yoksa bos/ince liste)
-  const categoryLocales = WOODY_LOCALES.filter((l) => localesWithPosts.has(l));
-  const categoryRoutes: SitemapRoute[] = WOODY_BLOG_CATEGORIES.map((category) => ({
+  // Kategori sayfalari yalniz gercek yayinlanmis yazisi olan dillerde beyan edilir.
+  const categoryRoutes: SitemapRoute[] = Array.from(categoryLocales, ([category, locales]) => ({
     path: `/blog/category/${category}`,
     priority: 0.62,
-    locales: categoryLocales,
+    locales: Array.from(locales),
   }));
 
   return [...categoryRoutes, ...Array.from(byId.values())];
@@ -154,7 +154,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: SitemapRoute[] = [
     ...WOODY_PAGE_ROUTES.map((route) => ({
       path: route.path === '/' ? '' : route.path,
-      trOnly: Boolean(route.trOnly),
+      trOnly: Boolean(route.trOnly || route.path === WOODY_DIGITAL_PATH),
       priority: route.priority ?? 0.7,
     })),
     ...(await blogRoutes()),

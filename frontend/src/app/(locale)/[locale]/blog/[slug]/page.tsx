@@ -1,4 +1,7 @@
 import React from 'react';
+import RelatedGuides from '@/components/woody/RelatedGuides';
+import guideLinks from '@/config/pages/tr/guide-links.json';
+import { articleDates } from '@/lib/seo-integrity';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import type { Metadata } from 'next';
@@ -9,7 +12,8 @@ import { buildPageMetadata, fetchCustomPagePublicBySlug } from '@/seo/server';
 import JsonLd from '@/seo/JsonLd';
 import { articleSchema, breadcrumbSchema, faqSchema, graph } from '@/seo/jsonld';
 import { extractVisibleFaq } from '@/lib/blog-faq';
-import { getEditorialTeamName, getPublicAppName, getPublicSiteOrigin, getSiteAuthor } from '@/lib/site-config';
+import { getPublicAppName, getPublicSiteOrigin } from '@/lib/site-config';
+import { resolveBlogAuthor } from '@/components/woody/blog-schema.server';
 import { findFallbackBlogPost, loadFallbackBlogPosts } from '@/components/woody/blog-loader.server';
 import { loadDbBlogPost, loadDbBlogPosts } from '@/components/woody/blog-db-loader.server';
 import WoodyBlogFallbackDetail from '@/components/woody/WoodyBlogFallbackDetail';
@@ -120,17 +124,32 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ogImage: imageRaw,
     },
   });
+  // Blog kaydinin SEO basligi kendi basina tamamdir. Genel site baslik sablonu
+  // yeniden marka eki basarsa 60+ karaktere uzuyor; sosyal basliklarla ayni tut.
+  if (pageTitle) {
+    const contentTitle = safeStr(dbPost?.title) || safeStr(page?.title) || safeStr(fallbackPost?.title);
+    const seoTitle = contentTitle && pageTitle === contentTitle ? `${pageTitle} | ${getPublicAppName()}` : pageTitle;
+    metadata.title = { absolute: seoTitle };
+    metadata.openGraph = { ...metadata.openGraph, title: seoTitle };
+    metadata.twitter = { ...metadata.twitter, title: seoTitle };
+  }
   if (localizedPaths) {
     const siteUrl = metadata.metadataBase?.toString().replace(/\/+$/, '') || getPublicSiteOrigin();
+    const defaultLocale = localizedPaths.tr ? 'tr' : Object.keys(localizedPaths)[0];
     metadata.alternates = {
       ...metadata.alternates,
       canonical: absUrlJoin(siteUrl, `/${locale}${localizedPaths[locale] || pathname}`),
-      languages: Object.fromEntries(
-        Object.entries(localizedPaths).map(([code, path]) => [
-          code,
-          absUrlJoin(siteUrl, `/${code}${path}`),
-        ]),
-      ),
+      languages: {
+        ...Object.fromEntries(
+          Object.entries(localizedPaths).map(([code, path]) => [
+            code,
+            absUrlJoin(siteUrl, `/${code}${path}`),
+          ]),
+        ),
+        ...(defaultLocale
+          ? { 'x-default': absUrlJoin(siteUrl, `/${defaultLocale}${localizedPaths[defaultLocale]}`) }
+          : {}),
+      },
     };
   }
   return metadata;
@@ -160,35 +179,10 @@ export default async function BlogDetailsPage({ params }: PageProps) {
     180,
   );
   const app = getPublicAppName();
-  const editorialName = getEditorialTeamName();
   const siteUrl = getPublicSiteOrigin();
-  const siteAuthor = getSiteAuthor(locale);
-  const aboutUrl = `${siteUrl}/${locale}/about`;
   const postAuthorName = safeStr(dbPost?.author) || safeStr(fallbackPost?.author);
-  // Gercek kisi yazar (E-E-A-T): post yazari bos, site yazariyla ayni VEYA generic bir
-  // editor/ekip adiysa zengin Person (jobTitle/sameAs) kullan; admin gercek farkli bir
-  // yazar girmisse yalniz adiyla goster.
-  const _pa = postAuthorName.trim().toLowerCase();
-  const isGenericEditorial =
-    !_pa ||
-    _pa === siteAuthor.name.trim().toLowerCase() ||
-    _pa === editorialName.trim().toLowerCase() ||
-    /edit(o|ö)r|editorial|ekib|ekip|team|takım/i.test(_pa);
-  const isSiteAuthor = isGenericEditorial;
-  const displayAuthorName = isSiteAuthor ? siteAuthor.name : postAuthorName;
-  // Profil = /about#author (ayrı yazar sayfası yok); byline, Article.author ve
-  // Organization.founder aynı @id'yi taşır.
-  const authorProfileId = `${aboutUrl}#author`;
-  const articleAuthor = isSiteAuthor
-    ? {
-        id: authorProfileId,
-        name: siteAuthor.name,
-        url: aboutUrl,
-        jobTitle: siteAuthor.jobTitle,
-        ...(siteAuthor.image ? { image: siteAuthor.image } : {}),
-        ...(siteAuthor.sameAs.length ? { sameAs: siteAuthor.sameAs } : {}),
-      }
-    : { name: postAuthorName, url: aboutUrl };
+  const { isSiteAuthor, siteAuthor, articleAuthor } = resolveBlogAuthor(postAuthorName, locale, siteUrl);
+  const displayAuthorName = articleAuthor.name;
   const pageUrl = `${siteUrl}/${locale}/blog/${encodeURIComponent(slug)}`;
   const image =
     safeStr(dbPost?.featured_image) ||
@@ -199,19 +193,19 @@ export default async function BlogDetailsPage({ params }: PageProps) {
   const faqItems = extractVisibleFaq(
     safeStr(dbPost?.content_html) || safeStr(page?.content_html) || safeStr(page?.content),
   );
-  const datePublished =
-    dbPost?.created_at || page?.created_at || fallbackPost?.created_at || '2026-04-30T00:00:00.000Z';
-  const dateModified =
-    dbPost?.updated_at || page?.updated_at || fallbackPost?.updated_at || datePublished;
+  const { datePublished, dateModified } = articleDates(
+    dbPost?.created_at || page?.created_at || fallbackPost?.created_at,
+    dbPost?.updated_at || page?.updated_at || fallbackPost?.updated_at,
+  );
   const formatDate = (value: string) => {
     const d = new Date(value);
     return Number.isNaN(d.getTime())
       ? ''
       : d.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
   };
-  const publishedLabel = formatDate(datePublished);
+  const publishedLabel = datePublished ? formatDate(datePublished) : '';
   const modifiedLabel =
-    dateModified.slice(0, 10) !== datePublished.slice(0, 10) ? formatDate(dateModified) : '';
+    dateModified && dateModified.slice(0, 10) !== datePublished?.slice(0, 10) ? formatDate(dateModified) : '';
 
   return (
     <>
@@ -247,6 +241,9 @@ export default async function BlogDetailsPage({ params }: PageProps) {
       ) : (
         <BlogDetails />
       )}
+      {guideLinks.links.some((link) => link.href === `/tr/blog/${slug}`) ? (
+        <RelatedGuides locale={locale} keys={['plan', 'methods', 'cambridge']} excludeHref={`/${locale}/blog/${slug}`} />
+      ) : null}
       <section className="mx-auto max-w-3xl px-5 pb-14 pt-6 md:px-6 md:pb-16 md:pt-8">
         <div className="border-t border-[var(--gm-border-soft)] pt-7">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-(--gm-gold)">

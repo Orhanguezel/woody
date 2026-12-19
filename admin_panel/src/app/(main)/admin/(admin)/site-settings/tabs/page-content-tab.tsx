@@ -2,6 +2,12 @@
 
 import * as React from "react";
 
+import {
+  WOODY_DIGITAL_LOCALE,
+  WOODY_DIGITAL_SETTING,
+  woodyDigitalLandingDefault,
+} from '@shared/shared-types/woody-digital-landing';
+
 import Link from "next/link";
 
 import { ChevronRight, FileText, Plus, RefreshCcw } from "lucide-react";
@@ -15,7 +21,7 @@ import type { SettingValue, SiteSetting } from "@/integrations/shared";
 import { cn } from "@/lib/utils";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
-const PAGE_KEYS = ["page_store", "page_preschool", "page_workshop", "home_banner"] as const;
+const PAGE_KEYS = ["page_store", "page_preschool", "page_workshop", WOODY_DIGITAL_SETTING, "home_banner"] as const;
 
 type PageKey = (typeof PAGE_KEYS)[number];
 
@@ -39,6 +45,7 @@ const DEFAULTS_BY_KEY: Record<PageKey, SettingValue> = {
     hero: { title: "Workshop", description: "" },
     sections: [],
   },
+  [WOODY_DIGITAL_SETTING]: woodyDigitalLandingDefault,
   home_banner: { items: ["Her Yaş İçin Uygun Setler"] },
 };
 
@@ -73,10 +80,11 @@ function buildRows(rows: SiteSetting[], locale: string): RowData[] {
     byKey.set(key, entry);
   }
 
-  return PAGE_KEYS.map((key) => {
+  const keys = PAGE_KEYS.filter((key) => key !== WOODY_DIGITAL_SETTING || locale === WOODY_DIGITAL_LOCALE);
+  return keys.map((key) => {
     const entry = byKey.get(key) || {};
     const local = entry.local;
-    const global = entry.global;
+    const global = key === WOODY_DIGITAL_SETTING ? undefined : entry.global;
     return {
       key,
       hasValue: Boolean(local || global),
@@ -131,7 +139,7 @@ export const PageContentTab: React.FC<PageContentTabProps> = ({ locale }) => {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between rounded-3xl border border-gm-border-soft bg-gm-surface/20 p-6 backdrop-blur-sm">
         <p className="max-w-2xl text-[11px] font-bold uppercase leading-relaxed tracking-[0.1em] text-gm-muted">
-          Store, okul, atölye sayfalarının metinleri ve ana sayfa banner maddeleri; CTA, fiyat, bölüm listesi ve
+          Mağaza, okul, atölye ve Woody Dijital sayfalarının metinleri ile ana sayfa banner maddeleri; CTA, fiyat, bölüm listesi ve
           görünürlük bayrakları bu kayıtlar üzerinden yönetilir.
         </p>
         <Button
@@ -168,7 +176,7 @@ export const PageContentTab: React.FC<PageContentTabProps> = ({ locale }) => {
                 <div className="flex items-center gap-3">
                   <FileText className="size-4 text-gm-gold" aria-hidden />
                   <span className="font-serif text-lg text-gm-text transition-colors group-hover:text-gm-gold">
-                    {row.key}
+                    {row.key === WOODY_DIGITAL_SETTING ? "Woody Dijital" : row.key}
                   </span>
                   {!row.hasValue ? (
                     <Badge
@@ -186,7 +194,9 @@ export const PageContentTab: React.FC<PageContentTabProps> = ({ locale }) => {
                       ? "Okul serisi sayfa metinleri ve medya URL alanları"
                     : row.key === "page_workshop"
                       ? "Atölye serisi sayfa metinleri ve medya URL alanları"
-                      : "Ana sayfa gri banner maddeleri"}
+                      : row.key === WOODY_DIGITAL_SETTING
+                        ? "Hikâye, şarkı ve video açıklamaları, örnekler, seviyeler ve bağlantılar"
+                        : "Ana sayfa gri banner maddeleri"}
                 </p>
                 {summary ? (
                   <p className="mt-3 inline-block truncate rounded-lg border border-gm-gold/10 bg-gm-gold/5 px-3 py-1.5 font-mono text-[11px] text-gm-gold/80">

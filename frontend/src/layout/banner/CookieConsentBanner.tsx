@@ -9,8 +9,10 @@
 
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 
-import CookieSettingsModal, { type ConsentState } from './CookieSettingsModal';
+import type { ConsentState } from './CookieSettingsModal';
+const CookieSettingsModal = dynamic(() => import('./CookieSettingsModal'));
 
 // i18n + UI (STANDARD)
 import { useLocaleShort, useUiSection } from '@/i18n';
@@ -19,7 +21,7 @@ import { FOCUS_RING } from '@/lib/a11y';
 import { getCookieConsentStorageKey } from '@/lib/site-config';
 
 // DB
-import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
+import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 
 type CookieConsentDb = {
   consent_version?: number;
@@ -343,14 +345,14 @@ export default function CookieConsentBanner() {
   if (!enabled) return null;
 
   if (hasChoice) {
-    return (
+    return openSettings ? (
       <CookieSettingsModal
         open={openSettings}
         consent={consent}
         onClose={() => setOpenSettings(false)}
         onSave={onSaveSettings}
       />
-    );
+    ) : null;
   }
 
   const titleText = ui('cc_banner_title', cookieFallback(locale, 'cc_banner_title'));
@@ -390,7 +392,7 @@ export default function CookieConsentBanner() {
               </p>
               <p className="mt-2 text-sm text-text-secondary leading-relaxed">
                 {descText}{' '}
-                <Link className={`rounded-sm font-bold text-brand-primary hover:underline ${FOCUS_RING}`} href={policyHref}>
+                <Link className={`rounded-sm font-bold text-text-primary underline ${FOCUS_RING}`} href={policyHref}>
                   {policyLabel}
                 </Link>
               </p>
@@ -408,7 +410,7 @@ export default function CookieConsentBanner() {
               {showRejectAll ? (
                 <button
                   type="button"
-                  className={`inline-flex items-center justify-center rounded-lg border border-brand-primary/30 px-4 py-2.5 text-sm font-bold text-brand-primary transition-colors hover:bg-brand-primary/5 ${FOCUS_RING}`}
+                  className={`inline-flex items-center justify-center rounded-lg border border-brand-primary/30 px-4 py-2.5 text-sm font-bold text-text-primary transition-colors hover:bg-brand-primary/5 ${FOCUS_RING}`}
                   onClick={onRejectAll}
                 >
                   {btnReject}
@@ -417,7 +419,7 @@ export default function CookieConsentBanner() {
 
               <button
                 type="button"
-                className={`inline-flex items-center justify-center rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-bold text-bg-primary shadow-sm transition-colors hover:bg-brand-hover ${FOCUS_RING}`}
+                className={`inline-flex items-center justify-center rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-bold text-gray-950 shadow-sm transition-colors hover:brightness-95 ${FOCUS_RING}`}
                 onClick={onAcceptAll}
               >
                 {btnAccept}
@@ -427,12 +429,12 @@ export default function CookieConsentBanner() {
         </div>
       </div>
 
-      <CookieSettingsModal
+      {openSettings && <CookieSettingsModal
         open={openSettings}
         consent={consent}
         onClose={() => setOpenSettings(false)}
         onSave={onSaveSettings}
-      />
+      />}
     </>
   );
 }

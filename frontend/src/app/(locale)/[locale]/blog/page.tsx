@@ -4,11 +4,12 @@ import { tUi } from '@/i18n/staticUi';
 
 import WoodyBlogIndexClient from '@/components/woody/WoodyBlogIndexClient';
 import JsonLd from '@/seo/JsonLd';
+import { blogListing } from '@/components/woody/blog-schema.server';
 import { breadcrumbSchema, graph, itemList } from '@/seo/jsonld';
 import { buildPageMetadata } from '@/seo/serverMetadata';
 import { getPublicAppName, getPublicSiteOrigin } from '@/lib/site-config';
 import { loadFallbackBlogPosts } from '@/components/woody/blog-loader.server';
-import { loadDbBlogPosts } from '@/components/woody/blog-db-loader.server';
+import { loadAllDbBlogPosts } from '@/components/woody/blog-db-loader.server';
 import { loadPageContent } from '@/config/pages/loader';
 import type { WoodyBlogFaqItem } from '@/components/woody/WoodyBlogIndexClient';
 
@@ -30,12 +31,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPage({ params }: Props) {
   const { locale } = await params;
-  const [dbPosts, faq] = await Promise.all([
-    loadDbBlogPosts(locale),
+  const [dbResult, faq] = await Promise.all([
+    loadAllDbBlogPosts(locale),
     loadPageContent<{ items?: WoodyBlogFaqItem[] }>('faq', locale),
   ]);
-  const posts = dbPosts.length > 0 ? dbPosts : await loadFallbackBlogPosts(locale);
+  const posts = dbResult.posts.length > 0 ? dbResult.posts : await loadFallbackBlogPosts(locale);
   const siteUrl = getPublicSiteOrigin();
+  const listing = blogListing(posts, locale, siteUrl);
   const app = getPublicAppName();
   const pageUrl = `${siteUrl}/${locale}/blog`;
 
@@ -49,18 +51,14 @@ export default async function BlogPage({ params }: Props) {
             { name: 'Blog', item: pageUrl },
           ]),
           itemList({
+            itemType: 'BlogPosting',
             url: pageUrl,
             name: 'Blog',
-            items: posts.map((post, index) => ({
-              name: post.title,
-              url: `${pageUrl}/${encodeURIComponent(post.slug)}`,
-              image: post.featured_image,
-              position: index + 1,
-            })),
+            items: listing.items,
           }),
         ])}
       />
-      <WoodyBlogIndexClient initialPosts={posts} faqItems={faq?.items ?? []} />
+      <WoodyBlogIndexClient initialPosts={listing.posts} faqItems={faq?.items ?? []} />
     </>
   );
 }

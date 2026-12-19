@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MemberAccountShell from '@/components/woody/account/MemberAccountShell';
 
 // Hesap/kutuphane ekranlari kullaniciya ozeldir. Varsayilan site metadata'sini
 // miras alip indexlenmesi, alakasiz sorgular ve yanlis canonical sinyali uretiyordu.
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function MemberAreaLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <MemberAccountShell>{children}</MemberAccountShell>;
 }

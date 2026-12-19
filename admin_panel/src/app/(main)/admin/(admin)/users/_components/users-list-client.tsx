@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import {
@@ -50,6 +50,11 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+
+const UserDetailClient = dynamic(() => import('./user-detail-client'), {
+  loading: () => <Skeleton className="m-6 h-96 rounded-2xl" />,
+});
 
 import type { UserRoleName, AdminUsersListParams } from '@/integrations/shared';
 import { useListUsersAdminQuery, useCreateUserAdminMutation } from '@/integrations/hooks';
@@ -129,6 +134,7 @@ export default function UsersListClient() {
   const usersQ = useListUsersAdminQuery(params);
 
   const [q, setQ] = React.useState(params.q ?? '');
+  const [panel, setPanel] = React.useState<{ id: string; name: string } | null>(null);
 
   // ── Yeni kullanıcı oluşturma ──────────────────────────────────────────────
   const [createUser, createState] = useCreateUserAdminMutation();
@@ -287,7 +293,7 @@ export default function UsersListClient() {
                   </TableRow>
                 ))
               ) : (usersQ.data ?? []).map((u) => (
-                <TableRow key={u.id} className="border-gm-border-soft hover:bg-gm-primary/[0.03] transition-colors group">
+                <TableRow key={u.id} onClick={() => setPanel({ id: u.id, name: u.full_name || u.email || 'Kullanıcı' })} className="border-gm-border-soft hover:bg-gm-primary/[0.03] transition-colors group cursor-pointer">
                   <TableCell className="py-6 px-8">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-full bg-gm-surface border border-gm-border-soft flex items-center justify-center text-gm-gold font-serif text-xl shadow-inner group-hover:border-gm-gold/50 transition-all">
@@ -340,10 +346,8 @@ export default function UsersListClient() {
                   </TableCell>
                   <TableCell className="py-6 px-8 text-right">
                     <div className="flex justify-end opacity-20 group-hover:opacity-100 transition-all">
-                      <Button asChild variant="ghost" size="icon" className="rounded-full hover:bg-gm-gold/10 hover:text-gm-gold transition-colors">
-                        <Link prefetch={false} href={`/admin/users/${encodeURIComponent(u.id)}`}>
-                          <Eye className="size-4" />
-                        </Link>
+                      <Button variant="ghost" size="icon" aria-label={`${u.full_name || u.email || 'Kullanıcı'} detayını aç`} onClick={(event) => { event.stopPropagation(); setPanel({ id: u.id, name: u.full_name || u.email || 'Kullanıcı' }); }} className="rounded-full hover:bg-gm-gold/10 hover:text-gm-gold transition-colors">
+                        <Eye className="size-4" />
                       </Button>
                     </div>
                   </TableCell>
@@ -393,6 +397,18 @@ export default function UsersListClient() {
           </Button>
         </div>
       </div>
+
+      <Sheet open={Boolean(panel)} onOpenChange={(open) => { if (!open) setPanel(null); }}>
+        <SheetContent side="right" className="w-screen max-w-none gap-0 overflow-hidden border-gm-border-soft bg-background p-0 text-foreground shadow-2xl sm:w-[min(94vw,56rem)] sm:max-w-none">
+          <SheetHeader className="shrink-0 border-b border-gm-border-soft bg-gm-surface/40 px-6 py-5 pr-14">
+            <SheetTitle className="font-serif text-xl text-gm-text">{panel?.name || 'Kullanıcı'}</SheetTitle>
+            <SheetDescription>Hesap bilgileri ve kayıtlı etkinlik izleri</SheetDescription>
+          </SheetHeader>
+          {panel ? <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-6 py-5">
+            <UserDetailClient id={panel.id} embedded onClose={() => setPanel(null)} />
+          </div> : null}
+        </SheetContent>
+      </Sheet>
 
       {/* Yeni Kullanıcı Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

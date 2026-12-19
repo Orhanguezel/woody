@@ -67,7 +67,7 @@ export default function AddressAutocomplete({ label, placeholder, noResultsLabel
 
   return (
     <div ref={wrap} className="relative">
-      {label ? <span className="mb-1.5 block text-[12px] font-black uppercase tracking-[0.08em] text-[#9a8a74]">{label}</span> : null}
+      {label ? <span className="mb-1.5 block text-sm font-black uppercase tracking-[0.08em] text-[#9a8a74]">{label}</span> : null}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9a8a74]" aria-hidden />
         <input
@@ -95,7 +95,7 @@ export default function AddressAutocomplete({ label, placeholder, noResultsLabel
               setOpen(false);
             }
           }}
-          className="w-full rounded-lg border border-[#eadfce] bg-white py-2.5 pl-9 pr-9 text-[14px] text-[#24333f] outline-none transition focus:border-[#f58220] focus:ring-2 focus:ring-[#f58220]/20"
+          className="w-full rounded-lg border border-[#eadfce] bg-white py-2.5 pl-9 pr-9 text-sm text-[#24333f] outline-none transition focus:border-[#f58220] focus:ring-2 focus:ring-[#f58220]/20"
           autoComplete="off"
           data-testid="address-search"
         />
@@ -114,17 +114,17 @@ export default function AddressAutocomplete({ label, placeholder, noResultsLabel
                   choose(item);
                 }}
                 onMouseEnter={() => setActive(index)}
-                className={`flex cursor-pointer items-start gap-2.5 px-3 py-2.5 text-[13px] ${index === active ? 'bg-[#fff3e6]' : ''}`}
+                className={`flex cursor-pointer items-start gap-2.5 px-3 py-2.5 text-sm ${index === active ? 'bg-[#fff3e6]' : ''}`}
               >
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#f58220]" aria-hidden />
                 <span>
                   <span className="block font-bold text-[#24333f]">{item.address || item.label}</span>
-                  <span className="block text-[12px] text-[#68727b]">{[item.district, item.city, item.postalCode].filter(Boolean).join(' · ')}</span>
+                  <span className="block text-sm text-[#68727b]">{[item.district, item.city, item.postalCode].filter(Boolean).join(' · ')}</span>
                 </span>
               </li>
             ))
           ) : (
-            <li className="px-3 py-2.5 text-[13px] text-[#68727b]">{failed ? unavailableLabel : noResultsLabel}</li>
+            <li className="px-3 py-2.5 text-sm text-[#68727b]">{failed ? unavailableLabel : noResultsLabel}</li>
           )}
         </ul>
       ) : null}

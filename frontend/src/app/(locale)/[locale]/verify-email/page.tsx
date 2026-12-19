@@ -70,13 +70,9 @@ export default function VerifyEmailPage() {
   }, [mode, token, confirm]);
 
   const titleText =
-    locale === 'de'
-      ? 'E-Mail bestätigen'
-      : tUi(locale, 'Verify Email');
+    tUi(locale, 'Verify Email');
   const resendLabel =
-    locale === 'de'
-      ? 'Bestätigungs-E-Mail erneut senden'
-      : tUi(locale, 'Resend verification email');
+    tUi(locale, 'Resend verification email');
 
   return (
     <section className="bg-bg-primary py-20 min-h-screen flex items-center justify-center">
@@ -91,9 +87,7 @@ export default function VerifyEmailPage() {
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">{titleText}</h2>
               <p className="text-text-secondary mb-2">
-                {locale === 'de'
-                  ? 'Wir haben Ihnen eine Bestätigungs-E-Mail gesendet.'
-                  : tUi(locale, 'We sent you a verification email.')}
+                {tUi(locale, 'We sent you a verification email.')}
               </p>
               {email ? (
                 <p className="text-sm font-medium text-text-primary mb-6">{email}</p>
@@ -122,7 +116,7 @@ export default function VerifyEmailPage() {
                   href={nextHref}
                   className="inline-block w-full border border-border-light bg-bg-card text-text-primary font-semibold py-3 px-6 rounded-sm hover:bg-bg-card-hover transition-all"
                 >
-                  {toCheckout ? checkoutLabel : locale === 'de' ? 'Zum Profil' : tUi(locale, 'Go to Profile')}
+                  {toCheckout ? checkoutLabel : tUi(locale, 'Go to Profile')}
                 </Link>
               </div>
               {message ? <p className="mt-4 text-sm text-text-secondary">{message}</p> : null}
@@ -131,9 +125,7 @@ export default function VerifyEmailPage() {
             <>
               <div className="w-12 h-12 border-4 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
               <p className="text-text-secondary">
-                {locale === 'de'
-                  ? 'E-Mail wird verifiziert...'
-                  : tUi(locale, 'Verifying your email...')}
+                {tUi(locale, 'Verifying your email...')}
               </p>
             </>
           ) : status === 'success' ? (
@@ -144,20 +136,16 @@ export default function VerifyEmailPage() {
                 </svg>
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">
-                {locale === 'de'
-                  ? 'E-Mail bestätigt!'
-                  : tUi(locale, 'Email Verified!')}
+                {tUi(locale, 'Email Verified!')}
               </h2>
               <p className="text-text-secondary mb-6">
-                {locale === 'de'
-                  ? 'Ihre E-Mail-Adresse wurde erfolgreich verifiziert.'
-                  : tUi(locale, 'Your email address has been successfully verified.')}
+                {tUi(locale, 'Your email address has been successfully verified.')}
               </p>
               <Link
                 href={nextHref}
                 className="inline-block bg-brand-primary text-text-on-dark font-bold py-3 px-6 rounded-sm hover:bg-brand-hover transition-all"
               >
-                {toCheckout ? checkoutLabel : locale === 'de' ? 'Zum Profil' : tUi(locale, 'Go to Profile')}
+                {toCheckout ? checkoutLabel : tUi(locale, 'Go to Profile')}
               </Link>
             </>
           ) : status === 'no_token' ? (
@@ -168,20 +156,16 @@ export default function VerifyEmailPage() {
                 </svg>
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">
-                {locale === 'de'
-                  ? 'Ungültiger Link'
-                  : tUi(locale, 'Invalid Link')}
+                {tUi(locale, 'Invalid Link')}
               </h2>
               <p className="text-text-secondary mb-6">
-                {locale === 'de'
-                  ? 'Kein Verifizierungstoken gefunden.'
-                  : tUi(locale, 'No verification token found.')}
+                {tUi(locale, 'No verification token found.')}
               </p>
               <Link
                 href={localizePath(locale, '/register')}
                 className="inline-block bg-brand-primary text-text-on-dark font-bold py-3 px-6 rounded-sm hover:bg-brand-hover transition-all"
               >
-                {locale === 'de' ? 'Zur Registrierung' : tUi(locale, 'Back to Register')}
+                {tUi(locale, 'Back to Register')}
               </Link>
             </>
           ) : (
@@ -192,21 +176,17 @@ export default function VerifyEmailPage() {
                 </svg>
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">
-                {locale === 'de'
-                  ? 'Verifizierung fehlgeschlagen'
-                  : tUi(locale, 'Verification Failed')}
+                {tUi(locale, 'Verification Failed')}
               </h2>
               <p className="text-text-secondary mb-6">
                 {message ||
-                  (locale === 'de'
-                    ? 'Der Link ist ungültig oder abgelaufen.'
-                    : tUi(locale, 'The link is invalid or has expired.'))}
+                  (tUi(locale, 'The link is invalid or has expired.'))}
               </p>
               <Link
                 href={nextHref}
                 className="inline-block bg-brand-primary text-text-on-dark font-bold py-3 px-6 rounded-sm hover:bg-brand-hover transition-all"
               >
-                {toCheckout ? checkoutLabel : locale === 'de' ? 'Zum Profil' : tUi(locale, 'Go to Profile')}
+                {toCheckout ? checkoutLabel : tUi(locale, 'Go to Profile')}
               </Link>
             </>
           )}

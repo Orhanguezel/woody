@@ -37,11 +37,11 @@ export default function WoodySetZigzag({
     <section className="bg-white py-12 lg:py-20">
       <div className="mx-auto max-w-[1100px] px-6 md:px-12 lg:px-20">
         <div className="mb-14 pt-10 text-center">
-          <h2 className="font-series text-[32px] font-bold leading-tight text-text-secondary md:text-[42px] lg:text-[48px]">
+          <h2 className="font-series text-3xl font-bold leading-tight text-text-secondary md:text-4xl lg:text-5xl">
             {introTitle}
           </h2>
           <div className="mx-auto mt-5 h-[3px] w-20 bg-brand-primary-light" />
-          <p className="mx-auto mt-5 max-w-[700px] text-[15px] leading-relaxed text-gray-600 md:text-[17px]">
+          <p className="mx-auto mt-5 max-w-[700px] text-base leading-relaxed text-gray-600 md:text-base">
             {introDescription}
           </p>
         </div>
@@ -71,13 +71,14 @@ export default function WoodySetZigzag({
                       className="flex min-h-[280px] min-w-[45px] flex-col items-center justify-center rounded-lg px-3 py-10 font-bold text-white shadow-2xl md:px-4 md:py-12"
                       style={{
                         backgroundColor: meta.accent,
+                        color: index % SET_SERIES_MEDIA.length < 2 ? '#172033' : '#ffffff',
                         writingMode: 'vertical-rl',
                         transform: reverse ? 'none' : 'rotate(180deg)',
                       }}
                     >
-                      <span className="mb-3 text-[10px] tracking-[0.3em] md:text-[12px]">{clickLabel}</span>
+                      <span className="mb-3 text-xs tracking-[0.3em] md:text-sm">{clickLabel}</span>
                       <span className="my-2 h-[2px] w-8 bg-white/60" />
-                      <span className="font-series mt-3 whitespace-nowrap text-[12px] font-black tracking-[0.2em] md:text-[15px]">
+                      <span className="font-series mt-3 whitespace-nowrap text-sm font-black tracking-[0.2em] md:text-base">
                         {ribbonText}
                       </span>
                     </div>
@@ -89,7 +90,7 @@ export default function WoodySetZigzag({
                       alt={card.title}
                       width={760}
                       height={560}
-                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      sizes="(max-width: 768px) calc(100vw - 80px), (max-width: 1024px) calc(100vw - 128px), 440px"
                       className="h-auto w-full transition duration-500 ease-out group-hover:scale-105"
                     />
                   </div>
@@ -97,13 +98,13 @@ export default function WoodySetZigzag({
                 <div className="w-full lg:w-1/2">
                   {card.badge ? (
                     <span
-                      className="inline-block rounded-full px-4 py-1.5 text-[13px] font-semibold text-white transition duration-300 group-hover:scale-105"
-                      style={{ backgroundColor: meta.accent }}
+                      className="inline-block rounded-full px-4 py-1.5 text-sm font-semibold text-white transition duration-300 group-hover:scale-105"
+                      style={{ backgroundColor: meta.accent, color: index % SET_SERIES_MEDIA.length < 2 ? '#172033' : '#ffffff' }}
                     >
                       {card.badge}
                     </span>
                   ) : null}
-                  <h3 className="font-series mt-5 text-[30px] font-light leading-tight text-black transition-colors duration-300 group-hover:text-gray-700 md:text-[36px] lg:text-[40px]">
+                  <h3 className="font-series mt-5 text-2xl font-light leading-tight text-black transition-colors duration-300 group-hover:text-gray-700 md:text-4xl lg:text-4xl">
                     {card.title}
                   </h3>
                   <div
@@ -111,7 +112,7 @@ export default function WoodySetZigzag({
                     style={{ backgroundColor: meta.accent }}
                   />
                   {card.description ? (
-                    <p className="mt-6 text-[15px] leading-[1.8] text-gray-600 transition-colors duration-300 group-hover:text-gray-800 md:text-[16px]">
+                    <p className="mt-6 text-base leading-[1.8] text-gray-600 transition-colors duration-300 group-hover:text-gray-800 md:text-base">
                       {card.description}
                     </p>
                   ) : null}

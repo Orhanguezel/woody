@@ -38,11 +38,16 @@ export default function WoodyBlogFallbackDetail({
             {post.category ? (
               <>
                 <span aria-hidden="true" className="text-[var(--gm-muted)]">/</span>
-                <span className="text-[var(--gm-text-dim)]">{tCategory(locale, post.category)}</span>
+                <Link
+                  href={localizePath(locale, `/blog/category/${encodeURIComponent(post.category)}`)}
+                  className={`rounded-sm text-[var(--gm-text-dim)] underline underline-offset-2 hover:text-[var(--gm-primary)] ${FOCUS_RING}`}
+                >
+                  {tCategory(locale, post.category)}
+                </Link>
               </>
             ) : null}
           </nav>
-          <h1 className="mt-5 max-w-3xl text-balance font-display text-[clamp(2.25rem,6vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.02em]">
+          <h1 className="mt-5 max-w-3xl text-balance font-display text-page-title font-extrabold leading-[1.08] tracking-[-0.02em]">
             {post.title}
           </h1>
           {post.summary ? (

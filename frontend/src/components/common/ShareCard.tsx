@@ -175,7 +175,7 @@ export default function ShareCard({
             background: `linear-gradient(135deg, ${SHARE_THEME.bgAlt} 0%, color-mix(in srgb, ${SHARE_THEME.bgAlt} 65%, ${SHARE_THEME.gold}) 60%, ${SHARE_THEME.bg} 100%)`,
             color: SHARE_THEME.text,
             padding: 80,
-            fontFamily: 'Cinzel, Georgia, serif',
+            fontFamily: 'var(--gm-font-family)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -196,7 +196,7 @@ export default function ShareCard({
             <div style={{ fontSize: 18, letterSpacing: 8, color: SHARE_THEME.gold, textTransform: 'uppercase', marginBottom: 24 }}>
               {getPublicAppName()}
             </div>
-            <div style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: 64, fontStyle: 'italic', lineHeight: 1.05, marginBottom: 16, color: SHARE_THEME.text }}>
+            <div style={{ fontFamily: 'var(--gm-font-family)', fontSize: 64, fontStyle: 'italic', lineHeight: 1.05, marginBottom: 16, color: SHARE_THEME.text }}>
               {variantTitle}
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function ShareCard({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div style={{ fontSize: 18, color: SHARE_THEME.textMuted, fontFamily: 'Manrope, sans-serif' }}>
+            <div style={{ fontSize: 18, color: SHARE_THEME.textMuted, fontFamily: 'var(--gm-font-family)' }}>
               {getSiteDisplayHostname()}
             </div>
             <div style={{ fontSize: 14, letterSpacing: 4, color: SHARE_THEME.gold, textTransform: 'uppercase' }}>
@@ -234,7 +234,7 @@ export default function ShareCard({
             </button>
 
             <div className="mb-6">
-              <div className="font-display text-[10px] tracking-[0.32em] text-(--gm-gold-deep) uppercase">
+              <div className="font-display text-xs tracking-[0.32em] text-(--gm-gold-deep) uppercase">
                 Paylaş
               </div>
               <h3 className="mt-1 font-serif text-2xl text-(--gm-text)">
@@ -320,7 +320,7 @@ function GenericShareContent({ data }: { data: any }) {
         </div>
       )}
       {quote ? (
-        <div style={{ fontSize: 32, fontFamily: 'Fraunces', fontStyle: 'italic', textAlign: 'center', lineHeight: 1.4, color: SHARE_THEME.textSoft }}>
+        <div style={{ fontSize: 32, fontFamily: 'var(--gm-font-family)', fontStyle: 'italic', textAlign: 'center', lineHeight: 1.4, color: SHARE_THEME.textSoft }}>
           &ldquo;{quote}&rdquo;
         </div>
       ) : (

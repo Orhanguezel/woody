@@ -25,6 +25,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { UserActivityPanel } from './UserActivityPanel';
 import { UserAddressesCard } from './UserAddressesCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -43,7 +44,7 @@ import { cn } from '@/lib/utils';
 
 const ALL_ROLES: UserRoleName[] = ['admin', 'consultant', 'user'];
 
-export default function UserDetailClient({ id }: { id: string }) {
+export default function UserDetailClient({ id, embedded = false, onClose }: { id: string; embedded?: boolean; onClose?: () => void }) {
   const router = useRouter();
   const t = useAdminT('admin.users.detail');
 
@@ -144,8 +145,11 @@ export default function UserDetailClient({ id }: { id: string }) {
     try {
       await removeUser({ id }).unwrap();
       toast.success(t('delete.deleted'));
-      router.replace('/admin/users');
-      router.refresh();
+      if (embedded) onClose?.();
+      else {
+        router.replace('/admin/users');
+        router.refresh();
+      }
     } catch (err) {
       toast.error(getErrMessage(err));
     }
@@ -154,7 +158,7 @@ export default function UserDetailClient({ id }: { id: string }) {
   if (userQ.isError) {
     return (
       <div className="space-y-6 animate-in fade-in duration-500">
-        <Button variant="ghost" onClick={() => router.back()} className="rounded-full hover:bg-gm-surface transition-all">
+        <Button variant="ghost" onClick={() => embedded ? onClose?.() : router.back()} className="rounded-full hover:bg-gm-surface transition-all">
           <ArrowLeft className="mr-2 size-4" />
           {t('backButton')}
         </Button>
@@ -184,15 +188,15 @@ export default function UserDetailClient({ id }: { id: string }) {
   const currentRole = roles[0] || 'user';
 
   return (
-    <div className="space-y-10 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="min-w-0 space-y-8 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {!embedded ? <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <Button 
               variant="ghost" 
               size="sm" 
-              onClick={() => router.back()} 
+              onClick={() => embedded ? onClose?.() : router.back()}
               disabled={busy}
               className="rounded-full -ml-3 hover:bg-gm-surface group transition-all"
             >
@@ -220,11 +224,21 @@ export default function UserDetailClient({ id }: { id: string }) {
             {t(`roles.${currentRole as any}`)}
           </Badge>
         </div>
-      </div>
+      </div> : null}
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        {/* Profile Card */}
-        <Card className="lg:col-span-2 bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl flex flex-col">
+      <Tabs defaultValue="profile" className="min-w-0 gap-5">
+        <div className="min-w-0 overflow-x-auto pb-1">
+          <TabsList className="h-auto min-w-max justify-start border border-gm-border-soft bg-gm-surface/30">
+            <TabsTrigger value="profile" className="flex-none">Profil</TabsTrigger>
+            <TabsTrigger value="roles" className="flex-none">Roller</TabsTrigger>
+            <TabsTrigger value="password" className="flex-none">Şifre</TabsTrigger>
+            <TabsTrigger value="account" className="flex-none">Hesap</TabsTrigger>
+            <TabsTrigger value="addresses" className="flex-none">Adresler</TabsTrigger>
+            <TabsTrigger value="activity" className="flex-none">Hareketler</TabsTrigger>
+          </TabsList>
+        </div>
+        <TabsContent value="profile" className="min-w-0">
+        <Card className="min-w-0 overflow-hidden rounded-[32px] border-gm-border-soft bg-gm-surface/20 shadow-xl backdrop-blur-sm">
           <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
             <CardTitle className="font-serif text-2xl flex items-center gap-3">
               <User className="h-5 w-5 text-gm-gold" /> {t('profile.title')}
@@ -321,10 +335,11 @@ export default function UserDetailClient({ id }: { id: string }) {
             </div>
           </CardContent>
         </Card>
+        </TabsContent>
 
-        <div className="space-y-8 flex flex-col">
+        <TabsContent value="roles" className="min-w-0">
           {/* Roles Card */}
-          <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl flex-1">
+          <Card className="min-w-0 bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
             <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
               <CardTitle className="font-serif text-2xl flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 text-gm-gold" /> {t('roles.title')}
@@ -363,7 +378,9 @@ export default function UserDetailClient({ id }: { id: string }) {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
 
+        <TabsContent value="password" className="min-w-0">
           {/* Password Card */}
           <Card className="bg-gm-surface/20 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
             <CardHeader className="p-8 pb-4 bg-gm-surface/40 border-b border-gm-border-soft">
@@ -393,7 +410,9 @@ export default function UserDetailClient({ id }: { id: string }) {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
 
+        <TabsContent value="account" className="min-w-0">
           {/* Delete Card */}
           <Card className="bg-gm-error/5 border-gm-error/20 rounded-[32px] overflow-hidden backdrop-blur-sm shadow-xl">
             <CardContent className="p-8 flex items-center justify-between group">
@@ -411,14 +430,15 @@ export default function UserDetailClient({ id }: { id: string }) {
               </Button>
             </CardContent>
           </Card>
-        </div>
-      </div>
+        </TabsContent>
 
-      {/* Adres defteri */}
-      <UserAddressesCard userId={u.id} defaults={{ name: u.full_name, phone: u.phone }} />
-
-      {/* Ne yapti / nerede gezdi */}
-      <UserActivityPanel userId={u.id} />
+        <TabsContent value="addresses" className="min-w-0">
+          <UserAddressesCard userId={u.id} defaults={{ name: u.full_name, phone: u.phone }} />
+        </TabsContent>
+        <TabsContent value="activity" className="min-w-0">
+          <UserActivityPanel userId={u.id} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

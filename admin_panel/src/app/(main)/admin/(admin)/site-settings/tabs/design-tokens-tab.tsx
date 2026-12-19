@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { SITE_FONTS, normalizeSiteTypography, resolveSiteFont, siteTypeSize } from "@shared/shared-types/site-typography";
+import { brandFontVariableClassName } from "@shared/shared-ui/public/lib/site-fonts";
 
 import { Box, Eye, Info, Layout, MousePointer2, Palette, RefreshCcw, Save, Type } from "lucide-react";
 import { toast } from "sonner";
@@ -9,8 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import adminBrandingDefaults from "@/config/admin-branding-defaults.json";
 import { useGetSiteSettingAdminByKeyQuery, useUpdateSiteSettingAdminMutation } from "@/integrations/hooks";
@@ -54,13 +57,7 @@ const DEFAULTS: TokenForm = {
     warning: "#ca8a04",
     error: "#dc2626",
   },
-  typography: {
-    font_display: "var(--font-inter), system-ui, sans-serif",
-    font_serif: "Georgia, serif",
-    font_sans: "var(--font-inter), system-ui, sans-serif",
-    font_mono: "ui-monospace, monospace",
-    base_size: "16px",
-  },
+  typography: normalizeSiteTypography(),
   radius: { xs: "4px", sm: "8px", md: "12px", lg: "16px", xl: "24px", pill: "9999px" },
   shadows: {
     soft: "0 2px 20px rgba(22,163,74,0.08)",
@@ -131,7 +128,8 @@ function PreviewCard({ form }: { form: TokenForm }) {
 
   return (
     <Card
-      className="overflow-hidden rounded-[32px] border p-8 [--preview-primary:var(--primary)]"
+      className={cn(brandFontVariableClassName, "overflow-hidden rounded-[32px] border p-8 [--preview-primary:var(--primary)]")}
+      data-testid="site-font-preview"
       style={
         {
           backgroundColor: colors.bg_base,
@@ -146,20 +144,20 @@ function PreviewCard({ form }: { form: TokenForm }) {
           <div className="h-px w-8" style={{ backgroundColor: primary }} />
           <span
             className="text-[9px] font-bold uppercase tracking-[0.3em]"
-            style={{ color: primary, fontFamily: typography.font_sans }}
+            style={{ color: primary, fontFamily: typography.font_sans, fontSize: siteTypeSize('xs', typography.base_size) }}
           >
             Önizleme
           </span>
         </div>
         <h3
           className="text-3xl"
-          style={{ color: colors.text_primary, fontFamily: typography.font_display }}
+          style={{ color: colors.text_primary, fontFamily: typography.font_display, fontSize: siteTypeSize('3xl', typography.base_size) }}
         >
           {branding.app_name}
         </h3>
         <p
           className="text-lg italic leading-relaxed"
-          style={{ color: colors.text_secondary, fontFamily: typography.font_serif }}
+          style={{ color: colors.text_secondary, fontFamily: typography.font_serif, fontSize: siteTypeSize('base', typography.base_size) }}
         >
           &quot;{branding.tagline}&quot;
         </p>
@@ -171,6 +169,7 @@ function PreviewCard({ form }: { form: TokenForm }) {
               borderRadius: radius.pill,
               fontFamily: typography.font_sans,
               boxShadow: shadows.glow_primary,
+              fontSize: siteTypeSize('sm', typography.base_size),
             }}
             className="border-none px-8 text-[10px] font-bold uppercase tracking-widest transition-transform hover:scale-105"
           >
@@ -180,6 +179,7 @@ function PreviewCard({ form }: { form: TokenForm }) {
             variant="outline"
             style={{
               borderColor: primary,
+              fontSize: siteTypeSize('sm', typography.base_size),
               color: colors.text_primary,
               borderRadius: radius.pill,
               fontFamily: typography.font_sans,
@@ -194,7 +194,7 @@ function PreviewCard({ form }: { form: TokenForm }) {
   );
 }
 
-function ThemePresetsSection({ busy, onApplied }: { busy: boolean; onApplied: (tokens: TokenForm) => void }) {
+function ThemePresetsSection({ busy, typography, onApplied }: { busy: boolean; typography: TokenForm['typography']; onApplied: (tokens: TokenForm) => void }) {
   const { data: presetsRow, isLoading: lp } = useGetSiteSettingAdminByKeyQuery("theme_presets");
   const {
     data: activeRow,
@@ -220,13 +220,15 @@ function ThemePresetsSection({ busy, onApplied }: { busy: boolean; onApplied: (t
   const apply = async (preset: ThemePreset) => {
     setApplyingId(preset.id);
     try {
+      // A palette preset must not silently replace the site-wide font choice.
+      const tokens = { ...preset.tokens, typography: normalizeSiteTypography(typography) };
       await updateSetting({ key: "active_theme_preset", value: preset.id, locale: "*" }).unwrap();
       await updateSetting({
         key: "design_tokens",
-        value: JSON.stringify(preset.tokens),
+        value: JSON.stringify(tokens),
         locale: "*",
       }).unwrap();
-      onApplied(preset.tokens);
+      onApplied(tokens);
       await refetchActive();
 
       // Auto-purge frontend cache so theme change is visible immediately.
@@ -326,27 +328,38 @@ function ThemePresetsSection({ busy, onApplied }: { busy: boolean; onApplied: (t
 }
 
 export const DesignTokensTab: React.FC = () => {
-  const { data: settingRow, isLoading, isFetching, refetch } = useGetSiteSettingAdminByKeyQuery("design_tokens");
+  const { data: settingRow, isLoading, isFetching, refetch } = useGetSiteSettingAdminByKeyQuery({ key: "design_tokens", locale: "*" });
   const [updateSetting, { isLoading: isSaving }] = useUpdateSiteSettingAdminMutation();
   const [form, setForm] = React.useState<TokenForm>(DEFAULTS);
+  const [settingsReady, setSettingsReady] = React.useState(false);
 
   React.useEffect(() => {
     if (settingRow?.value) {
-      const val = typeof settingRow.value === "string" ? JSON.parse(settingRow.value) : settingRow.value;
-      setForm((prev) => ({ ...prev, ...val }));
+      try {
+        const val = typeof settingRow.value === "string" ? JSON.parse(settingRow.value) : settingRow.value;
+        if (!val || typeof val !== "object" || !val.colors || !val.branding) throw new Error("invalid_design_tokens");
+        setForm((prev) => ({ ...prev, ...val, typography: normalizeSiteTypography(val.typography) }));
+        setSettingsReady(true);
+      } catch {
+        setSettingsReady(false);
+        toast.error("Tasarım ayarları okunamadı. Kaydetmeden önce veriyi kontrol edin.");
+      }
     }
   }, [settingRow?.value]);
 
   const handleSave = async () => {
+    if (!settingsReady) return;
     try {
-      await updateSetting({ key: "design_tokens", value: JSON.stringify(form), locale: "*" }).unwrap();
-      toast.success("Tasarım tokenları başarıyla güncellendi.");
+      const value = { ...form, typography: normalizeSiteTypography(form.typography) };
+      await updateSetting({ key: "design_tokens", value: JSON.stringify(value), locale: "*" }).unwrap();
+      setForm(value);
+      toast.success("Tasarım kaydedildi. Siteyi yaklaşık 30 saniye sonra yenileyebilirsiniz.");
     } catch {
       toast.error("Kayıt sırasında hata oluştu.");
     }
   };
 
-  const busy = isLoading || isFetching || isSaving;
+  const busy = isLoading || isFetching || isSaving || !settingsReady;
 
   return (
     <div className="space-y-10 pb-20">
@@ -367,7 +380,7 @@ export const DesignTokensTab: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => refetch()}
-            disabled={busy}
+            disabled={isLoading || isFetching || isSaving}
             className="rounded-full border-gm-border-soft hover:bg-gm-surface/40 hover:text-gm-text text-[10px] font-bold tracking-widest uppercase px-6 h-11"
           >
             <RefreshCcw className={cn("mr-2 size-4", busy && "animate-spin")} />
@@ -384,7 +397,7 @@ export const DesignTokensTab: React.FC = () => {
         </div>
       </div>
 
-      <ThemePresetsSection busy={busy} onApplied={(tokens) => setForm((prev) => ({ ...prev, ...tokens }))} />
+      <ThemePresetsSection busy={busy} typography={form.typography} onApplied={(tokens) => setForm((prev) => ({ ...prev, ...tokens }))} />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-10">
         {/* Left: Editor */}
@@ -423,23 +436,35 @@ export const DesignTokensTab: React.FC = () => {
               </div>
               <div>
                 <h4 className="font-serif text-xl text-gm-text">Tipografi</h4>
-                <p className="text-xs text-gm-muted italic">Font aileleri ve temel metin boyutları.</p>
+                <p className="text-xs text-gm-muted italic">Tüm site için tek yazı tipi; başlık, metin, menü ve kullanıcı panelinde aynı seçim.</p>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8 bg-gm-surface/30 rounded-[32px] border border-gm-border-soft">
-              {Object.entries(form.typography).map(([key, value]) => (
-                <div key={key} className="space-y-2">
-                  <Label className="text-[10px] font-bold text-gm-muted tracking-[0.15em] uppercase ml-1 block">
-                    {key}
-                  </Label>
-                  <Input
-                    value={value}
-                    onChange={(e) => setForm((p) => ({ ...p, typography: { ...p.typography, [key]: e.target.value } }))}
-                    className="bg-gm-bg-deep border-gm-border-soft rounded-2xl h-11 font-mono text-xs text-gm-text focus:ring-gm-gold/50 transition-all"
-                  />
-                </div>
-              ))}
-            </div>
+            <FieldGroup className="grid grid-cols-1 gap-6 rounded-[32px] border border-gm-border-soft bg-gm-surface/30 p-8 md:grid-cols-2">
+              <Field data-disabled={busy}>
+                <FieldLabel htmlFor="site-font-family">Site yazı tipi</FieldLabel>
+                <Select
+                  value={resolveSiteFont(form.typography).id}
+                  disabled={busy}
+                  onValueChange={(font_family) => setForm((p) => ({ ...p, typography: normalizeSiteTypography({ ...p.typography, font_family }) }))}
+                >
+                  <SelectTrigger id="site-font-family" aria-describedby="site-font-help"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>
+                    {SITE_FONTS.map((font) => <SelectItem key={font.id} value={font.id}>{font.label}</SelectItem>)}
+                  </SelectGroup></SelectContent>
+                </Select>
+                <FieldDescription id="site-font-help">Tüm dillerde ortak ayar. Arapça ve Kiril karakterleri için gerektiğinde ortak yedek font kullanılır. Logo ve ikonlar değişmez.</FieldDescription>
+              </Field>
+              <Field data-disabled={busy}>
+                <FieldLabel htmlFor="site-font-size">Temel metin boyutu</FieldLabel>
+                <Select value={form.typography.base_size} disabled={busy} onValueChange={(base_size) => setForm((p) => ({ ...p, typography: { ...p.typography, base_size } }))}>
+                  <SelectTrigger id="site-font-size"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectGroup>
+                    {[14, 15, 16, 17, 18, 19, 20].map((size) => <SelectItem key={size} value={`${size}px`}>{size} px</SelectItem>)}
+                  </SelectGroup></SelectContent>
+                </Select>
+                <FieldDescription>Metin, menü ve başlıklar birlikte ölçeklenir; kutu ve boşluk ölçüleri değişmez.</FieldDescription>
+              </Field>
+            </FieldGroup>
           </section>
 
           <Separator className="bg-gm-border-soft" />

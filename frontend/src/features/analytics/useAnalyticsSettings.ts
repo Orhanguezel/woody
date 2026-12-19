@@ -7,7 +7,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
+import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import { useLocaleShort } from '@/i18n';
 import {
   getDefaultFacebookPixelId,

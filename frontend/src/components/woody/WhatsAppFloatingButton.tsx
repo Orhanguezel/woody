@@ -4,7 +4,7 @@ import { MessageCircle } from 'lucide-react';
 import { useMemo } from 'react';
 
 import { FOCUS_RING } from '@/lib/a11y';
-import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
+import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import { useLocaleShort } from '@/i18n';
 import { tUi } from '@/i18n/staticUi';
 import { WhatsAppLink } from '@/components/common/WhatsAppLink';
@@ -31,7 +31,7 @@ export default function WhatsAppFloatingButton({ locale: localeProp }: { locale?
 
   return (
     <div className="fixed bottom-6 left-6 z-[900] flex flex-row-reverse items-center gap-3">
-      <span className="hidden rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-gray-700 shadow-[0_6px_18px_rgba(0,0,0,0.14)] md:inline-block">
+      <span className="hidden rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-[0_6px_18px_rgba(0,0,0,0.14)] md:inline-block">
         {tUi(locale, 'Contact Us')}
       </span>
       <WhatsAppLink

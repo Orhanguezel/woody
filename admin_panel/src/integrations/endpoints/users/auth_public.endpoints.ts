@@ -67,6 +67,25 @@ export const authPublicApi = baseApi.injectEndpoints({
       },
     }),
 
+    /** GET /auth/admin/google/config — admin Google girisi acik mi + client id */
+    authAdminGoogleConfig: build.query<{ enabled: boolean; client_id: string | null }, void>({
+      query: () => ({ url: '/auth/admin/google/config', method: 'GET' }),
+    }),
+
+    /** POST /auth/admin/google — Google ID token ile admin girisi (izin listesi + admin rolu) */
+    authAdminGoogle: build.mutation<AuthTokenResponse, { id_token: string }>({
+      query: (body) => ({ url: '/auth/admin/google', method: 'POST', body }),
+      invalidatesTags: ['User', 'Auth'],
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          setAccessTokenSafely(data?.access_token);
+        } catch {
+          setAccessTokenSafely('');
+        }
+      },
+    }),
+
     /** POST /auth/token/refresh */
     authRefresh: build.mutation<AuthTokenRefreshResponse, void>({
       query: () => ({ url: '/auth/token/refresh', method: 'POST' }),
@@ -143,6 +162,8 @@ export const {
   useAuthPasswordResetRequestMutation,
   useAuthPasswordResetConfirmMutation,
   useAuthLogoutMutation,
+  useAuthAdminGoogleConfigQuery,
+  useAuthAdminGoogleMutation,
 } = authPublicApi;
 
 // Kısa alias

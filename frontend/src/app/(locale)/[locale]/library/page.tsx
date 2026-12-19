@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { loadWoodyPageContent } from '@/components/woody/content-loader.server';
 import type { StoreUiCopy } from '@/components/woody/store/types';
 import { woodyMetadata, woodyPageGraph } from '@/components/woody/seo';
+import { tUi } from '@/i18n/staticUi';
 
 const PAGE_KEY = 'library';
 const PATHNAME = '/library';
@@ -33,7 +34,7 @@ export default async function LibraryPage({ params }: Props) {
           href={`/${locale}/me/library`}
           className="inline-flex min-h-12 items-center rounded-md bg-brand-primary px-6 py-3 font-bold text-white"
         >
-          {ui?.goToLibrary || ''}
+          {ui?.goToLibrary?.trim() || tUi(locale, 'Kütüphanem')}
         </Link>
       </section>
     </>

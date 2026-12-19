@@ -26,11 +26,14 @@ export async function woodyMetadata(args: {
   pageKey: string;
   pathname: string;
   content?: WoodyPageContent | null;
+  localizedPaths?: Record<string, string>;
 }): Promise<Metadata> {
   return buildPageMetadata({
     locale: args.locale,
     pageKey: args.pageKey,
     pathname: args.pathname,
+    localizedPaths: args.localizedPaths,
+    ...(args.pathname.startsWith('/lokal') ? { activeLocales: ['tr'] } : {}),
     fallback: {
       title: args.content?.seo?.title || args.content?.title,
       description: args.content?.seo?.description || args.content?.description,
@@ -114,10 +117,10 @@ export function woodyPageGraph(args: {
         name: `${app} ogretmen seti video anlatimi`,
         description: 'Woody and Friends okul oncesi Ingilizce ogretmen seti ve uygulama akisina genel bakis.',
         thumbnailUrl: 'https://img.youtube.com/vi/4dATV4o4q2s/hqdefault.jpg',
-        uploadDate: '2026-01-01',
+        uploadDate: '2026-05-16T01:43:26-07:00',
+        duration: 'PT2M9S',
         embedUrl: 'https://www.youtube.com/embed/4dATV4o4q2s',
         publisher: { '@id': `${siteUrl}/#org` },
-        inLanguage: args.locale,
       },
       {
         '@type': 'VideoObject',
@@ -125,10 +128,10 @@ export function woodyPageGraph(args: {
         name: `${app} ogrenci seti video anlatimi`,
         description: 'Woody and Friends okul oncesi Ingilizce ogrenci seti, materyal ve dijital destek tanitimi.',
         thumbnailUrl: 'https://img.youtube.com/vi/H1DextqOeX0/hqdefault.jpg',
-        uploadDate: '2026-01-01',
+        uploadDate: '2026-05-16T01:52:02-07:00',
+        duration: 'PT1M2S',
         embedUrl: 'https://www.youtube.com/embed/H1DextqOeX0',
         publisher: { '@id': `${siteUrl}/#org` },
-        inLanguage: args.locale,
       },
     );
   }

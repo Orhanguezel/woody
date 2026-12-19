@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   Eye,
@@ -27,6 +28,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
   TableBody,
@@ -40,13 +43,20 @@ import { Gauge } from 'lucide-react';
 import {
   useDeleteProductAdminMutation,
   useGscEntityIndexQuery,
+  useGscStatusQuery,
   useListLevelsAdminQuery,
   useListProductCategoriesAdminQuery,
   useListProductsAdminQuery,
   useListSeriesAdminQuery,
 } from '@/integrations/hooks';
 import { IndexBadge } from '@/app/(main)/admin/_components/common/IndexBadge';
+import { IndexStatusPanel } from '@/app/(main)/admin/_components/common/IndexStatusPanel';
+import { GscListSummary } from '@/app/(main)/admin/_components/common/GscListSummary';
 import { useContentLocales } from '@/app/(main)/admin/_components/common/useContentLocales';
+
+const ProductDetailClient = dynamic(() => import('./product-detail-client'), {
+  loading: () => <Skeleton className="m-6 h-96 rounded-2xl" />,
+});
 
 // Ürünler için hafif on-page SEO tamlık sinyali (blog'daki quality gauge'in ürün karşılığı).
 function productSeoSignal(p: {
@@ -114,6 +124,7 @@ export default function ProductsListClient() {
   const [levelFilter, setLevelFilter] = React.useState('all');
   const [purchaseModeFilter, setPurchaseModeFilter] = React.useState('all');
   const [freeFilter, setFreeFilter] = React.useState('all');
+  const [panel, setPanel] = React.useState<{ id: string; title: string; slug: string; locale: string } | null>(null);
 
   const categoriesQ = useListProductCategoriesAdminQuery({ locale });
   const seriesQ = useListSeriesAdminQuery({ locale });
@@ -132,6 +143,7 @@ export default function ProductsListClient() {
   });
   const { codes: LOCALES } = useContentLocales();
   const indexQuery = useGscEntityIndexQuery({ type: 'product', locale });
+  const gscStatus = useGscStatusQuery();
   const indexItems = indexQuery.data?.items ?? {};
   const [deleteProduct, deleteState] = useDeleteProductAdminMutation();
 
@@ -155,8 +167,8 @@ export default function ProductsListClient() {
   }
 
   // URL'de id yerine slug (yoksa id fallback). Detay sayfası slug'ı product_id'ye çözer.
-  const editHref = (product: { id: string; slug?: string | null }) =>
-    `/admin/products/${encodeURIComponent(product.slug || product.id)}?locale=${encodeURIComponent(locale)}`;
+  const openPanel = (product: { id: string; title: string; slug: string }) =>
+    setPanel({ id: product.id, title: product.title || 'Ürün', slug: product.slug, locale });
 
   return (
     <div className="space-y-8 pb-12 animate-in fade-in duration-700">
@@ -215,6 +227,8 @@ export default function ProductsListClient() {
           </Button>
         </div>
       </div>
+
+      <GscListSummary data={indexQuery.data} connected={gscStatus.data?.connected} />
 
       {/* Filters Card */}
       <Card className="bg-gm-bg-deep/50 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-md shadow-2xl">
@@ -386,7 +400,8 @@ export default function ProductsListClient() {
                 products.map((product) => (
                   <TableRow
                     key={product.id}
-                    className="border-gm-border-soft hover:bg-gm-primary/[0.03] transition-colors group"
+                    onClick={() => openPanel(product)}
+                    className="border-gm-border-soft hover:bg-gm-primary/[0.03] transition-colors group cursor-pointer"
                   >
                     <TableCell className="py-6 px-8">
                       <div className="flex items-center gap-4">
@@ -403,12 +418,13 @@ export default function ProductsListClient() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <Link
-                            href={editHref(product)}
+                          <button
+                            type="button"
+                            onClick={(event) => { event.stopPropagation(); openPanel(product); }}
                             className="font-serif text-lg text-gm-text group-hover:text-gm-primary transition-colors block truncate"
                           >
                             {product.title}
-                          </Link>
+                          </button>
                           <div className="text-[10px] text-gm-muted font-mono opacity-60 uppercase tracking-tighter">
                             {product.product_code ?? product.slug}
                           </div>
@@ -475,24 +491,23 @@ export default function ProductsListClient() {
                       })()}
                     </TableCell>
                     <TableCell className="py-6 text-center">
-                      <IndexBadge item={indexItems[product.slug]} />
+                      <IndexBadge item={indexItems[product.slug]} connected={gscStatus.data?.connected !== false} />
                     </TableCell>
                     <TableCell className="py-6 px-8 text-right">
                       <div className="flex justify-end gap-1 opacity-30 group-hover:opacity-100 transition-all">
                         <Button
-                          asChild
                           variant="ghost"
                           size="icon"
+                          aria-label={`${product.title} detayını aç`}
+                          onClick={(event) => { event.stopPropagation(); openPanel(product); }}
                           className="rounded-full hover:bg-gm-gold/10 hover:text-gm-gold transition-colors"
                         >
-                          <Link prefetch={false} href={editHref(product)}>
-                            <Eye className="size-4" />
-                          </Link>
+                          <Eye className="size-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => removeProduct(product.id)}
+                          onClick={(event) => { event.stopPropagation(); void removeProduct(product.id); }}
                           disabled={deleteState.isLoading}
                           className="rounded-full hover:bg-gm-error/10 hover:text-gm-error transition-colors"
                         >
@@ -513,6 +528,26 @@ export default function ProductsListClient() {
           {products.length} ürün · {locale.toUpperCase()}
         </div>
       </div>
+      <Sheet open={Boolean(panel)} onOpenChange={(open) => { if (!open) setPanel(null); }}>
+        <SheetContent side="right" className="w-screen max-w-none gap-0 overflow-hidden border-gm-border-soft bg-background p-0 text-foreground shadow-2xl sm:w-[min(94vw,76rem)] sm:max-w-none">
+          <SheetHeader className="shrink-0 border-b border-gm-border-soft bg-gm-surface/40 px-6 py-5 pr-14">
+            <SheetTitle className="font-serif text-xl text-gm-text">{panel?.title || 'Ürün'}</SheetTitle>
+            <SheetDescription>Ürün, bağlı içerikler ve Google indeks durumu</SheetDescription>
+          </SheetHeader>
+          {panel ? <Tabs defaultValue="detail" className="flex min-h-0 min-w-0 flex-1 flex-col" key={panel.id}>
+            <TabsList className="mx-6 mt-4 w-fit shrink-0 border border-gm-border-soft bg-gm-surface/30">
+              <TabsTrigger value="detail">Ürün ve içerikler</TabsTrigger>
+              <TabsTrigger value="index">Google indeks</TabsTrigger>
+            </TabsList>
+            <TabsContent forceMount value="detail" className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-6 py-5 data-[state=inactive]:hidden">
+              <ProductDetailClient id={panel.id} embedded initialLocale={panel.locale} onClose={() => setPanel(null)} onIndexTargetChange={(slug, targetLocale) => setPanel((current) => current && current.id === panel.id && (current.slug !== slug || current.locale !== targetLocale) ? { ...current, slug, locale: targetLocale } : current)} />
+            </TabsContent>
+            <TabsContent value="index" className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-6 py-5">
+              <IndexStatusPanel type="product" locale={panel.locale} slug={panel.slug} />
+            </TabsContent>
+          </Tabs> : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

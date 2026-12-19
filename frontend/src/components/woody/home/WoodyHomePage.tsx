@@ -48,7 +48,7 @@ function ZodiacGridSection({
           <span className="section-label">
             {tUi(locale, 'FEATURED')}
           </span>
-          <h2 className="mt-4 font-serif text-[clamp(2rem,4vw,3.4rem)] font-light text-[var(--gm-text)]">
+          <h2 className="mt-4 font-serif text-section-title font-light text-[var(--gm-text)]">
             {tUi(locale, 'Explore Woody series')}
           </h2>
         </div>
@@ -60,7 +60,7 @@ function ZodiacGridSection({
               className="group rounded-2xl border border-[var(--gm-border-soft)] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
               {card.badge ? (
-                <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--gm-gold)]">
+                <span className="text-xs font-bold uppercase tracking-[0.24em] text-gray-700">
                   {card.badge}
                 </span>
               ) : null}
@@ -68,7 +68,7 @@ function ZodiacGridSection({
               {card.description ? (
                 <p className="mt-3 text-sm leading-6 text-[var(--gm-text-dim)]">{card.description}</p>
               ) : null}
-              <span className="mt-6 inline-block text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--gm-muted)] transition group-hover:text-[var(--gm-gold)]">
+              <span className="mt-6 inline-block text-xs font-bold uppercase tracking-[0.24em] text-[var(--gm-muted)] transition group-hover:text-[var(--gm-gold)]">
                 {tUi(locale, 'Explore')}
               </span>
             </Link>
@@ -89,7 +89,7 @@ function WoodyDigitalEntry({ content, locale }: { content: WoodyPageContent; loc
           {copy.eyebrow ? (
             <span className="section-label">{copy.eyebrow}</span>
           ) : null}
-          <h2 className="mt-4 font-serif text-[clamp(2rem,4vw,3.2rem)] font-light text-[var(--gm-text)]">
+          <h2 className="mt-4 font-serif text-section-title font-light text-[var(--gm-text)]">
             {copy.title}
           </h2>
           {copy.description ? (
@@ -99,7 +99,7 @@ function WoodyDigitalEntry({ content, locale }: { content: WoodyPageContent; loc
         <div className="flex justify-start md:justify-end">
           <Link
             href={localizeHomeHref(locale, copy.href || '/digital-content')}
-            className="inline-flex min-h-12 items-center justify-center rounded-md bg-[var(--gm-primary)] px-6 text-sm font-bold text-white transition hover:bg-[var(--gm-primary-dark)]"
+            className="inline-flex min-h-12 items-center justify-center rounded-md bg-[var(--gm-primary)] px-6 text-sm font-bold text-[var(--gm-text)] transition hover:bg-[var(--gm-primary-dark)]"
           >
             {copy.cta}
           </Link>

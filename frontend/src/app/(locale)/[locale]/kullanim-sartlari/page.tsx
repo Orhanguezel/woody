@@ -1,30 +1,17 @@
-'use client';
+import LegalCmsRoute, { legalMetadata } from '@/components/woody/legal/LegalCmsRoute.server';
 
-import React, { useMemo } from 'react';
-import Banner from '@/layout/banner/Breadcrum';
-import TermsPageContent from '@/components/containers/legal/TermsPageContent';
-import { LayoutSeoBridge } from '@/seo';
-import { useLocaleShort, useUiSection } from '@/i18n';
-import { isValidUiText, safeStr } from '@/integrations/shared';
+type Props = { params: Promise<{ locale: string }> };
 
-export default function KullanimSartlariPage() {
-  const locale = useLocaleShort();
-  const { ui } = useUiSection('ui_terms', locale as any);
+const moduleKey = 'terms';
+const pathname = '/kullanim-sartlari';
+const fallbackTitle = 'Kullanım Koşulları';
 
-  const bannerTitle = useMemo(() => {
-    const key = 'ui_terms_fallback_title';
-    const v = safeStr(ui(key, ''));
-    return isValidUiText(v, key) ? v : 'Kullanım Şartları';
-  }, [ui]);
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  return legalMetadata({ locale, moduleKey, pathname, fallbackTitle });
+}
 
-  return (
-    <>
-      <LayoutSeoBridge title={bannerTitle} noindex={false} />
-      <Banner title={bannerTitle} variant="legal" />
-
-      <main className="bg-(--gm-bg) min-h-screen">
-        <TermsPageContent />
-      </main>
-    </>
-  );
+export default async function LegalPage({ params }: Props) {
+  const { locale } = await params;
+  return <LegalCmsRoute locale={locale} moduleKey={moduleKey} fallbackTitle={fallbackTitle} />;
 }

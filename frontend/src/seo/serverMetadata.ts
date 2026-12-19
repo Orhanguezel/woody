@@ -8,6 +8,7 @@
 //   - NO hardcoded locale unions
 // =============================================================
 import 'server-only';
+import { collapseRepeatedTitleSuffix } from '@/lib/seo-integrity';
 
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
@@ -102,6 +103,9 @@ function toOgLocale(l: string): string {
 async function resolveActiveLocales(provided?: string[]) {
   const list = provided && provided.length ? provided : await fetchActiveLocales();
   const normalized = uniq(list.map((l) => normLocaleShort(l, FALLBACK_LOCALE))).filter(Boolean);
+  // An explicit page-level restriction is not an incomplete site locale list.
+  // In particular, TR-only guides must not advertise nonexistent translations.
+  if (provided?.length && normalized.length) return normalized;
   if (normalized.length < WOODY_CANONICAL_LOCALES.length) {
     return [...WOODY_CANONICAL_LOCALES];
   }
@@ -284,6 +288,7 @@ export async function buildPageMetadata(args: {
   pageKey: string;
   pathname?: string;
   activeLocales?: string[];
+  localizedPaths?: Record<string, string>;
   fallback?: { title?: string; description?: string; ogImage?: string };
 }): Promise<Metadata> {
   const [seo, pageSeoRaw] = await Promise.all([
@@ -336,6 +341,7 @@ export async function buildPageMetadata(args: {
     locale: args.locale,
     pathname: asStr(pageSeo.canonical_path) || args.pathname,
     activeLocales: args.activeLocales,
+    localizedPaths: args.localizedPaths,
   });
 }
 
@@ -374,7 +380,7 @@ export async function buildMetadataFromSeo(
   const titleDefault = normalizeSeoTitle(asStr(seo.title_default) || siteName, siteName) || siteName;
   const hasBrandInTitle = titleContainsBrand(titleDefault, siteName);
   const titleTemplate = asStr(seo.title_template) || `%s | ${siteName}`;
-  const finalTitle = hasBrandInTitle ? titleDefault : titleTemplate.replace('%s', titleDefault);
+  const finalTitle = collapseRepeatedTitleSuffix(hasBrandInTitle ? titleDefault : titleTemplate.replace('%s', titleDefault));
   const rawDescription =
     asStr(seo.description) ||
     asStr(seo.description_default) ||
@@ -429,7 +435,7 @@ export async function buildMetadataFromSeo(
   }
 
   const ogLocale = toOgLocale(locale);
-  const ogAltLocales = active
+  const ogAltLocales = hreflangLocales
     .filter((l) => normLocaleShort(l, FALLBACK_LOCALE) !== normLocaleShort(locale, FALLBACK_LOCALE))
     .map((l) => toOgLocale(l));
 

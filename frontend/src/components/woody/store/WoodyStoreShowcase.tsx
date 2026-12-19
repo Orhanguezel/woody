@@ -157,7 +157,7 @@ export default function WoodyStoreShowcase({
     ) : (
       <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-center">
         <GraduationCap className="h-9 w-9 text-[#f58220]" aria-hidden />
-        <span className="px-3 text-[11px] font-black uppercase tracking-[0.14em] text-[#b58a4f]">
+        <span className="px-3 text-xs font-black uppercase tracking-[0.14em] text-[#b58a4f]">
           {category?.name || ''}
         </span>
       </div>
@@ -179,7 +179,7 @@ export default function WoodyStoreShowcase({
         )}
 
         <div className="flex flex-1 flex-col p-3 sm:p-5">
-          <h3 className="line-clamp-2 font-display text-[13px] font-black leading-tight text-[#24333f] sm:text-lg">
+          <h3 className="line-clamp-2 font-display text-sm font-black leading-tight text-[#24333f] sm:text-lg">
             {product.slug ? (
               <Link href={`/${locale}/store/${product.slug}`} className={`transition hover:text-[#d96f12] ${FOCUS_RING}`}>
                 {product.name}
@@ -198,13 +198,13 @@ export default function WoodyStoreShowcase({
           {product.levelName || minQtyBadge ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {product.levelName ? (
-                <span className="rounded-full bg-[#eef6f3] px-2 py-0.5 text-[10px] font-bold text-[#0c8f74]">
+                <span className="rounded-full bg-[#eef6f3] px-2 py-0.5 text-xs font-bold text-[#0c8f74]">
                   {product.levelName}
                 </span>
               ) : null}
               {/* Minimum siparis adedi urun verisinden (products.min_quantity) */}
               {minQtyBadge ? (
-                <span className="rounded-full bg-[#fff1e2] px-2 py-0.5 text-[10px] font-bold text-[#d96f12]">
+                <span className="rounded-full bg-[#fff1e2] px-2 py-0.5 text-xs font-bold text-[#d96f12]">
                   {minQtyBadge}
                 </span>
               ) : null}
@@ -215,14 +215,14 @@ export default function WoodyStoreShowcase({
           {product.purchaseMode === 'online' && !product.isFree && product.price ? (
             <div className="mt-auto pt-3 sm:pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-display text-[16px] font-black text-[#d96f12] sm:text-[22px]">
+                <span className="font-display text-base font-black text-[#d96f12] sm:text-lg">
                   {product.price}
                 </span>
                 {product.videoUrl ? (
                   <button
                     type="button"
                     onClick={() => setProductVideo({ url: product.videoUrl!, title: product.name })}
-                    className={`inline-flex w-full basis-full items-center justify-center gap-1.5 rounded-full border border-[#eadfce] bg-white px-2 py-2 text-[11px] font-black text-[#5f6871] transition hover:border-[#f58220] hover:text-[#d96f12] sm:w-auto sm:basis-auto sm:px-3 sm:text-[12px] ${FOCUS_RING}`}
+                    className={`inline-flex w-full basis-full items-center justify-center gap-1.5 rounded-full border border-[#eadfce] bg-white px-2 py-2 text-xs font-black text-[#5f6871] transition hover:border-[#f58220] hover:text-[#d96f12] sm:w-auto sm:basis-auto sm:px-3 sm:text-sm ${FOCUS_RING}`}
                     data-testid={`store-video-btn-${product.id}`}
                   >
                     <Play className="h-3.5 w-3.5" fill="currentColor" aria-hidden />
@@ -253,7 +253,7 @@ export default function WoodyStoreShowcase({
                       label={ui.addToCart || ''}
                       addedLabel={ui.cartAdded}
                       viewCartLabel={ui.viewCart}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#f58220] px-2 py-2 text-[11px] font-black text-white transition hover:bg-[#d96f12] sm:px-3 sm:py-2.5 sm:text-[13px]"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#f58220] px-2 py-2 text-xs font-black text-white transition hover:bg-[#d96f12] sm:px-3 sm:py-2.5 sm:text-sm"
                       testId={`store-cart-btn-${product.id}`}
                     />
                     <AddToCartButton
@@ -261,7 +261,7 @@ export default function WoodyStoreShowcase({
                       locale={locale}
                       label={ui.buyNow || ''}
                       goToCart
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#f58220] bg-white px-2 py-2 text-[11px] font-black text-[#d96f12] transition hover:bg-[#fff3e6] sm:px-3 sm:py-2 sm:text-[13px]"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#f58220] bg-white px-2 py-2 text-xs font-black text-[#d96f12] transition hover:bg-[#fff3e6] sm:px-3 sm:py-2 sm:text-sm"
                       testId={`store-buy-btn-${product.id}`}
                     />
                   </div>
@@ -273,7 +273,7 @@ export default function WoodyStoreShowcase({
               {product.isFree && product.slug ? (
                 <Link
                   href={`/${locale}/store/${product.slug}`}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#f58220] px-3 py-2.5 text-[12px] font-black text-white transition hover:bg-[#d96f12] ${FOCUS_RING}`}
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#f58220] px-3 py-2.5 text-sm font-black text-white transition hover:bg-[#d96f12] ${FOCUS_RING}`}
                 >
                   {freeCta}
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
@@ -282,7 +282,7 @@ export default function WoodyStoreShowcase({
                 <WhatsAppLink
                   phone={catalog.quoteWhatsApp}
                   text={quoteText(catalog.quoteMessage, product.name)}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#f58220] px-3 py-2.5 text-[12px] font-black text-white transition hover:bg-[#d96f12] ${FOCUS_RING}`}
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#f58220] px-3 py-2.5 text-sm font-black text-white transition hover:bg-[#d96f12] ${FOCUS_RING}`}
                   data-testid={`store-quote-btn-${product.id}`}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden />
@@ -298,7 +298,12 @@ export default function WoodyStoreShowcase({
 
   return (
     <main className="bg-white text-[#24333f]">
-      <WoodyPageLogoHeader title="Woody Store" locale={locale} logoSrc={STORE_LOGO} logoAlt="Woody Store" />
+      <WoodyPageLogoHeader
+        title={locale === 'tr' ? 'Woody Store | Yaşa Uygun İngilizce Eğitim Setleri' : 'Woody Store'}
+        locale={locale}
+        logoSrc={STORE_LOGO}
+        logoAlt="Woody Store"
+      />
 
       {ui.heroSubtitle ? (
         <div className="mx-auto max-w-[820px] px-6 pt-4 text-center">
@@ -306,7 +311,7 @@ export default function WoodyStoreShowcase({
           {ui.ageCta ? (
             <Link
               href={localizePath(locale as never, '/level-finder')}
-              className={`mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0c8f74] px-5 py-2.5 text-[13px] font-black text-white transition hover:bg-[#0a7a63] ${FOCUS_RING}`}
+              className={`mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0c8f74] px-5 py-2.5 text-sm font-black text-white transition hover:bg-[#0a7a63] ${FOCUS_RING}`}
             >
               <GraduationCap className="h-4 w-4" aria-hidden />
               {ui.ageCta}
@@ -325,7 +330,7 @@ export default function WoodyStoreShowcase({
               <h2 className="font-display text-2xl font-black leading-tight text-[#24333f] md:text-3xl">
                 {group.category?.name || group.slug}
               </h2>
-              <span className="rounded-full bg-[#0c8f74]/10 px-3 py-1 text-[12px] font-black text-[#0c8f74]">
+              <span className="rounded-full bg-[#0c8f74]/10 px-3 py-1 text-sm font-black text-[#0c8f74]">
                 {group.items.length} {tUi(locale, 'products')}
               </span>
             </div>
@@ -349,7 +354,7 @@ export default function WoodyStoreShowcase({
                 {minOrderNotes.map((note) => (
                   <div key={note} className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0c8f74]" aria-hidden />
-                    <p className="text-[13px] font-semibold leading-6 text-[#5f6871]">{note}</p>
+                    <p className="text-sm font-semibold leading-6 text-[#5f6871]">{note}</p>
                   </div>
                 ))}
               </div>
@@ -359,7 +364,7 @@ export default function WoodyStoreShowcase({
               <div className="mt-5">
                 <Link
                   href={localizePath(locale as never, group.category.route)}
-                  className={`inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-black text-[#0c8f74] ring-1 ring-[#eadfce] transition hover:ring-[#0c8f74] ${FOCUS_RING}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-black text-[#0c8f74] ring-1 ring-[#eadfce] transition hover:ring-[#0c8f74] ${FOCUS_RING}`}
                 >
                   {ui.goToSeries || ''}
                   <ChevronRight className="h-4 w-4" aria-hidden />
@@ -402,7 +407,7 @@ export default function WoodyStoreShowcase({
             <X className="size-9" aria-hidden />
           </button>
           <div className="flex flex-col items-center gap-3">
-            <p className="max-w-[80vw] truncate text-[16px] font-bold text-white">{productVideo.title}</p>
+            <p className="max-w-[80vw] truncate text-base font-bold text-white">{productVideo.title}</p>
             <div className="aspect-[9/16] h-[80vh] max-w-full">
               {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
               <video src={productVideo.url} controls autoPlay playsInline className="size-full rounded-lg object-contain" />

@@ -70,28 +70,28 @@ const Hero: React.FC<{ locale?: string }> = ({ locale: explicitLocale }) => {
       <div className="relative z-10 max-w-5xl mx-auto">
         <div className="hero-fade-up hero-fade-up-1 mb-8 inline-flex items-center gap-4 text-[var(--gm-gold-deep)]">
           <div className="w-8 h-[1px] bg-[var(--gm-gold)]" />
-          <span className="font-display text-[11px] tracking-[0.42em] uppercase">{heroSub}</span>
+          <span className="font-display text-xs tracking-[0.42em] uppercase">{heroSub}</span>
           <div className="w-8 h-[1px] bg-[var(--gm-gold)]" />
         </div>
 
-        <h1 className="hero-fade-up hero-fade-up-2 font-display text-[clamp(3rem,8vw,7.5rem)] text-[var(--gm-gold)] leading-none mb-2">
+        <h1 className="hero-fade-up hero-fade-up-2 font-display text-hero-title text-[var(--gm-gold)] leading-none mb-2">
           {ui('ui_hero_title', appName)}
         </h1>
 
         <div className="hero-fade-up hero-fade-up-3 mb-14 flex items-center justify-center gap-6 text-[var(--gm-gold-deep)]">
           <div className="w-14 h-[1px] bg-[var(--gm-gold)]" />
-          <span className="font-display text-[clamp(14px,1.6vw,18px)] tracking-[0.5em] uppercase">
+          <span className="font-display text-sm tracking-[0.5em] uppercase">
             {ui('ui_hero_accent_word', 'ZİRAAT')}
           </span>
           <div className="w-14 h-[1px] bg-[var(--gm-gold)]" />
         </div>
 
         <h2 
-          className="hero-fade-up hero-fade-up-4 font-serif text-[clamp(1.75rem,4.5vw,3.5rem)] italic font-light leading-[1.15] tracking-tight text-[var(--gm-text)] max-w-4xl mx-auto mb-8"
+          className="hero-fade-up hero-fade-up-4 font-serif text-hero-title italic font-light leading-[1.15] tracking-tight text-[var(--gm-text)] max-w-4xl mx-auto mb-8"
           dangerouslySetInnerHTML={{ __html: heroHeadline }}
         />
 
-        <p className="hero-fade-up hero-fade-up-4 animation-delay-1000 text-[clamp(16px,1.4vw,19px)] text-[var(--gm-text-dim)] max-w-2xl mx-auto mb-12 leading-relaxed">
+        <p className="hero-fade-up hero-fade-up-4 animation-delay-1000 text-lg text-[var(--gm-text-dim)] max-w-2xl mx-auto mb-12 leading-relaxed">
           {heroTagline}
         </p>
 
@@ -110,7 +110,7 @@ const Hero: React.FC<{ locale?: string }> = ({ locale: explicitLocale }) => {
 
       {/* Scroll Hint */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-[var(--gm-muted)] opacity-0 animate-fade-in animation-delay-2000">
-        <span className="font-display text-[10px] tracking-[0.4em] uppercase">SCROLL</span>
+        <span className="font-display text-xs tracking-[0.4em] uppercase">SCROLL</span>
         <div className="w-px h-12 bg-gradient-to-b from-[var(--gm-gold)] to-transparent" />
       </div>
     </section>

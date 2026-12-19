@@ -1,21 +1,19 @@
 'use client';
 
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { tUi } from '@/i18n/staticUi';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Languages, Menu, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Languages, ShoppingBag } from 'lucide-react';
 
-import HeaderOffcanvas from './HeaderOffcanvas';
 import MegaMenuPanel from './MegaMenuPanel';
 import { SiteLogo } from '@/layout/SiteLogo';
-import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
+import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import type { PublicMenuItemDto } from '@/integrations/shared';
 import { localizePath } from '@/integrations/shared';
 import { useLocaleShort, useUiSection } from '@/i18n';
-import { useAuthStore } from '@/features/auth/auth.store';
-import { IconUser } from '@/components/ui/icons';
 import {
   getHeaderFallbackMenu,
   getPublicAppName,
@@ -23,6 +21,9 @@ import {
 import { WOODY_LOCALES } from '@/components/woody/routes';
 import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
 import { FOCUS_RING } from '@/lib/a11y';
+
+const loadOffcanvas = () => import('./HeaderOffcanvas');
+const HeaderOffcanvas = dynamic(loadOffcanvas, { ssr: false });
 
 // Menu API boş gelirse src/config/site-defaults.json (navigation.headerFallbackMenu)
 type FallbackMenuItem = {
@@ -126,9 +127,14 @@ type HeaderClientProps = {
 const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, initialMenuItems }) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => {
+    setOpen(false);
+    // The lazy dialog unmounts on close, so native dialog focus restoration
+    // can run after its opener has lost focus. Restore after the DOM commit.
+    requestAnimationFrame(() => menuButtonRef.current?.focus());
+  };
   const pathname = usePathname();
-  const { isAuthenticated } = useAuthStore();
 
   const locale = useLocaleShort(localeProp);
   const { ui } = useUiSection('ui_header', locale);
@@ -194,14 +200,20 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  const previousPathname = useRef(pathname);
+  useEffect(() => {
+    // Close on navigation, not on the initial hydration after an early menu click.
+    if (previousPathname.current !== pathname) setOpen(false);
+    previousPathname.current = pathname;
+  }, [pathname]);
 
   const homeHref = localizePath(locale, '/');
-  const profileHref = localizePath(locale, '/profile');
+  // The logo remains the home link; omit the duplicate item in both menus.
+  const visibleHeaderMenuItems = headerMenuItems.filter((item) => cleanHashLink(item.url || '') !== '/');
 
   return (
     <Fragment>
-      <HeaderOffcanvas open={open} onClose={() => setOpen(false)} brand={resolvedBrand} locale={locale} />
+      {open ? <HeaderOffcanvas open onClose={closeMenu} brand={resolvedBrand} locale={locale} menuItems={visibleHeaderMenuItems} /> : null}
 
       <header className="relative z-[1000]">
         <nav
@@ -227,9 +239,9 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
             </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            <ul className="flex gap-5 lg:gap-7 list-none m-0 p-0 items-center">
-              {headerMenuItems.map((item) => {
+          <div className="hidden min-[1360px]:flex items-center gap-4">
+            <ul className="flex gap-4 list-none m-0 p-0 items-center">
+              {visibleHeaderMenuItems.map((item) => {
                 const rawUrl = (item.url || '') as string;
                 const label = item.title || 'Link';
                 const children = item.children ?? [];
@@ -245,7 +257,7 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
                     <li key={item.id} className="static group/dd">
                       <button
                         type="button"
-                        className={`inline-flex items-center gap-1.5 rounded-md font-serif text-[13px] font-normal tracking-[0.05em] text-[var(--gm-text)] hover:text-[var(--gm-primary)] transition-colors cursor-default ${FOCUS_RING}`}
+                        className={`inline-flex items-center gap-1.5 rounded-md font-serif text-sm font-normal tracking-[0.05em] text-[var(--gm-text)] hover:text-[var(--gm-primary)] transition-colors cursor-default ${FOCUS_RING}`}
                         aria-haspopup="true"
                       >
                         {label}
@@ -270,8 +282,8 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
                       href={href}
                       className={
                         cleanUrl === '/store'
-                          ? `inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[var(--gm-primary)] px-4 py-2 text-[11px] font-semibold tracking-[0.10em] text-white shadow-[var(--gm-shadow-soft)] transition hover:-translate-y-0.5 hover:bg-[var(--gm-primary-dark)] lg:text-[12px] ${FOCUS_RING}`
-                          : `relative rounded-md pb-1 text-[11px] lg:text-[12px] font-medium tracking-[0.15em] text-gray-600 transition-colors hover:text-black ${active ? 'border-b-2 border-black text-black' : ''} ${FOCUS_RING}`
+                          ? `inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--gm-primary)] px-4 py-2 text-sm font-semibold leading-snug tracking-[0.04em] text-white shadow-[var(--gm-shadow-soft)] transition hover:-translate-y-0.5 hover:bg-[var(--gm-primary-dark)] ${FOCUS_RING}`
+                          : `relative whitespace-nowrap rounded-md pb-1 text-sm font-medium leading-snug tracking-[0.04em] text-gray-600 transition-colors hover:text-black ${active ? 'border-b-2 border-black text-black' : ''} ${FOCUS_RING}`
                       }
                     >
                       {cleanUrl === '/store' ? <ShoppingBag className="size-3.5" aria-hidden /> : null}
@@ -285,7 +297,7 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
             <div className="flex items-center gap-4">
               <details className="group/lang relative">
                 <summary
-                  className={`flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/70 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--gm-text)] ${FOCUS_RING}`}
+                  className={`flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/70 px-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--gm-text)] ${FOCUS_RING}`}
                   aria-label={ui('ui_header_language', tUi(locale, 'Language selection'))}
                 >
                   <Languages className="size-4 text-[var(--gm-primary)]" aria-hidden />
@@ -296,117 +308,26 @@ const HeaderClient: React.FC<HeaderClientProps> = ({ brand, locale: localeProp, 
                   <LanguageSwitcher />
                 </div>
               </details>
-              {isAuthenticated && (
-                <Link
-                  href={profileHref}
-                  className={`inline-flex items-center gap-2 rounded-md text-[12px] font-bold uppercase tracking-[0.18em] text-[var(--gm-text)] transition-colors hover:text-[var(--gm-gold-deep)] ${FOCUS_RING}`}
-                  aria-label={tUi(locale, 'My profile')}
-                >
-                  <IconUser className="w-4 h-4" />
-                  {tUi(locale, 'Profile')}
-                </Link>
-              )}
             </div>
           </div>
 
-          {/* Mobile Right */}
-          <div className="flex md:hidden items-center gap-3">
-            <details className="group/lang relative">
-              <summary
-                className={`flex cursor-pointer list-none items-center rounded-md border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/70 p-2 text-[var(--gm-text)] ${FOCUS_RING}`}
-                aria-label={ui('ui_header_language', tUi(locale, 'Language selection'))}
-              >
-                <Languages className="size-4" aria-hidden />
-              </summary>
-              <div className="absolute right-0 top-full mt-2 min-w-40 rounded-lg border border-[var(--gm-border-soft)] bg-[var(--gm-surface)] p-3 shadow-[var(--gm-shadow-card)]">
-                <LanguageSwitcher />
-              </div>
-            </details>
-            {isAuthenticated && (
-              <Link
-                href={localizePath(locale, '/profile')}
-                className={`rounded-md p-2 text-[var(--gm-text)] ${FOCUS_RING}`}
-                aria-label={tUi(locale, 'My profile')}
-              >
-                <IconUser className="w-5 h-5" aria-hidden />
-              </Link>
-            )}
-            <button
-              type="button"
-              aria-label={
-                mobileOpen
-                  ? (tUi(locale, 'Close mobile menu'))
-                  : (tUi(locale, 'Open mobile menu'))
-              }
-              aria-expanded={mobileOpen}
-              aria-controls="header-mobile-nav"
-              className={`rounded-md p-2 text-black ${FOCUS_RING}`}
-              onClick={() => setMobileOpen(!mobileOpen)}
-            >
-              {mobileOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label={tUi(locale, 'Menüyü aç')}
+            aria-expanded={open}
+            aria-controls="header-offcanvas"
+            ref={menuButtonRef}
+            onPointerEnter={() => { void loadOffcanvas(); }}
+            onFocus={() => { void loadOffcanvas(); }}
+            onClick={() => setOpen(true)}
+            className={`ml-4 flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-full border border-[var(--gm-border-soft)] bg-white text-[var(--gm-text)] hover:bg-orange-50 ${FOCUS_RING}`}
+          >
+            <span aria-hidden className="h-0.5 w-5 bg-current" />
+            <span aria-hidden className="h-0.5 w-5 bg-current" />
+          </button>
           </div>
         </nav>
 
-        {/* Mobile Menu Dropdown */}
-        <div
-          id="header-mobile-nav"
-          aria-hidden={!mobileOpen}
-          aria-label={tUi(locale, 'Mobile menu')}
-          className={`fixed left-0 right-0 top-[72px] z-[49] border-t border-gray-100 bg-white px-6 py-4 shadow-lg transition-all duration-300 md:hidden
-            ${mobileOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0 pointer-events-none'}`}
-        >
-          <ul className="m-0 flex max-h-[70vh] list-none flex-col gap-0 overflow-y-auto p-0">
-            {headerMenuItems.map((item) => {
-              const children = item.children ?? [];
-              const hasChildren = children.length > 0;
-              const itemUrl = item.url || '';
-              const cleanUrl = cleanHashLink(itemUrl);
-              return (
-                <li key={item.id} className="text-left">
-                  {hasChildren ? (
-                    <details className="group/m">
-                      <summary className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-md py-3 text-[13px] font-medium tracking-[0.15em] text-gray-600 ${FOCUS_RING}`}>
-                        {item.title}
-                        <ChevronDown className="w-4 h-4 transition-transform group-open/m:rotate-180" />
-                      </summary>
-                      <ul className="mt-4 flex flex-col gap-3 list-none p-0">
-                        {children.map((c) => {
-                          const cu = c.url || '#';
-                          return (
-                            <li key={c.id}>
-                              <Link
-                                href={isExternalHref(cu) ? cu : localizePath(locale, cleanHashLink(cu))}
-                                className={`rounded-md font-serif text-lg italic text-[var(--gm-text-dim)] hover:text-[var(--gm-gold)] ${FOCUS_RING}`}
-                                onClick={() => setMobileOpen(false)}
-                              >
-                                {c.title}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </details>
-                  ) : (
-                    <Link
-                      href={itemUrl ? (isExternalHref(itemUrl) ? itemUrl : localizePath(locale, cleanHashLink(itemUrl))) : '#'}
-                      className={
-                        cleanUrl === '/store'
-                          ? `my-2 flex items-center justify-center gap-2 rounded-lg bg-[var(--gm-primary)] px-4 py-3 text-center text-[13px] font-semibold tracking-[0.10em] text-white shadow-[var(--gm-shadow-soft)] ${FOCUS_RING}`
-                          : `block rounded-md py-3 text-[13px] font-medium tracking-[0.15em] text-gray-600 ${FOCUS_RING}`
-                      }
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {cleanUrl === '/store' ? <ShoppingBag className="size-4" aria-hidden /> : null}
-                      {item.title}
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       </header>
     </Fragment>
   );

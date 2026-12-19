@@ -158,7 +158,7 @@ const AboutPageContent: React.FC = () => {
         {/* Header */}
         <div className="mb-12 text-center">
           <div className="mb-4">
-            <span className="block text-[var(--gm-primary)] font-bold uppercase tracking-[0.32em] mb-3 text-[10px] md:text-xs">
+            <span className="block text-[var(--gm-primary)] font-bold uppercase tracking-[0.32em] mb-3 text-xs md:text-xs">
               <span>{headerSubtitlePrefix}</span>
               {headerSubtitleLabel ? ` ${headerSubtitleLabel}` : null}
             </span>
@@ -283,7 +283,7 @@ const AboutPageContent: React.FC = () => {
           {/* Manifesto card — mor accent + soft glow */}
           <div className="rounded-3xl border border-[var(--gm-primary)]/25 bg-[var(--gm-surface)] p-7 md:p-12 shadow-[var(--gm-shadow-card)] relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--gm-primary)] via-[var(--gm-accent)] to-[var(--gm-gold)]" />
-            <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[var(--gm-primary)]">
+            <p className="text-xs font-bold uppercase tracking-[0.32em] text-[var(--gm-primary)]">
               {copy.eyebrow}
             </p>
             <h1 className="mt-4 text-3xl font-serif leading-tight text-[var(--gm-text)] md:text-5xl">
@@ -321,7 +321,7 @@ const AboutPageContent: React.FC = () => {
 
           <section className="mt-12">
             <div className="text-center mb-8">
-              <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[var(--gm-primary)] mb-2">
+              <p className="text-xs font-bold uppercase tracking-[0.32em] text-[var(--gm-primary)] mb-2">
                 ✦ {tUi(locale, 'Our Edge')} ✦
               </p>
               <h2 className="text-2xl md:text-3xl font-serif text-[var(--gm-text)]">{copy.differentiatorsTitle}</h2>

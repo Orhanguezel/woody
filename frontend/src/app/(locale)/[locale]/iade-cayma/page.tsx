@@ -1,22 +1,17 @@
-'use client';
+import LegalCmsRoute, { legalMetadata } from '@/components/woody/legal/LegalCmsRoute.server';
 
-import React from 'react';
-import Banner from '@/layout/banner/Breadcrum';
-import CmsLegalPageContent from '@/components/containers/legal/CmsLegalPageContent';
-import { LayoutSeoBridge } from '@/seo';
+type Props = { params: Promise<{ locale: string }> };
 
-const MODULE_KEY = 'refund';
-const FALLBACK_TITLE = 'İptal, İade ve Geri Ödeme Koşulları';
+const moduleKey = 'refund';
+const pathname = '/iade-cayma';
+const fallbackTitle = 'İptal, İade ve Geri Ödeme Koşulları';
 
-export default function RefundPolicyPage() {
-  return (
-    <>
-      <LayoutSeoBridge title={FALLBACK_TITLE} noindex={false} />
-      <Banner title={FALLBACK_TITLE} variant="legal" />
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  return legalMetadata({ locale, moduleKey, pathname, fallbackTitle });
+}
 
-      <main className="bg-(--gm-bg) min-h-screen">
-        <CmsLegalPageContent moduleKey={MODULE_KEY} />
-      </main>
-    </>
-  );
+export default async function LegalPage({ params }: Props) {
+  const { locale } = await params;
+  return <LegalCmsRoute locale={locale} moduleKey={moduleKey} fallbackTitle={fallbackTitle} />;
 }

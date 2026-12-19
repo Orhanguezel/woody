@@ -37,7 +37,7 @@ export default function HomeCTABanner({
         }}
       />
       <div className="max-w-[700px] mx-auto text-center relative reveal">
-        <h2 className="font-serif text-[clamp(2rem,4.5vw,3.6rem)] font-light leading-[1.15] mb-5">
+        <h2 className="font-serif text-section-title font-light leading-[1.15] mb-5">
           {copy.title}
         </h2>
         <p className="text-text-secondary font-light leading-[1.8] text-base mb-10 max-w-[480px] mx-auto">

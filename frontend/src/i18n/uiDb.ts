@@ -4,7 +4,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useListSiteSettingsQuery } from '@/integrations/rtk/hooks';
+import { useListSiteSettingsQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import { useResolvedLocale,UI_FALLBACK_EN } from '@/i18n';
 import type { SiteSettingRow } from '@/integrations/shared';
 import type { TranslatedLabel } from '@/integrations/shared';

@@ -30,6 +30,7 @@ export const metahubTags = [
   'Newsletter',
   'Notifications',
   'Notification',
+  'Orders',
   'Support',
   'Storage',
   'Health',

@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import Link from 'next/link';
+import guideCopy from '@/config/pages/tr/guide-links.json';
 
 import { tUi } from '@/i18n/staticUi';
 
@@ -12,6 +14,7 @@ export default function CertificationSection({
   content?: WoodyPageContent | null;
   locale: string;
 }) {
+  const guide = locale === 'tr' ? guideCopy.links.find((item) => item.key === 'cambridge') : undefined;
   const heading =
     content?.title ||
     (tUi(locale, 'Transition to the Cambridge English Certificate System with Woody'));
@@ -22,12 +25,22 @@ export default function CertificationSection({
     <section className="w-full bg-white pb-0 pt-6">
       <div className="mx-auto max-w-[1200px] px-6">
         <div className="flex flex-col items-center justify-center text-center">
-          <h2 className="max-w-[800px] text-[24px] font-bold leading-tight text-text-secondary md:text-[32px] lg:text-[36px]">
+          <h2 className="max-w-[800px] text-section-title font-bold leading-tight text-text-secondary">
             {heading}
           </h2>
-          <p className="mt-2 max-w-[650px] text-[12px] leading-relaxed text-gray-600 md:text-[13px]">
+          <p className="mt-3 max-w-[650px] text-base leading-relaxed text-gray-600">
             {subtitle}
           </p>
+          {guide ? (
+            <Link
+              href={guide.href}
+              prefetch={false}
+              className="mt-3 inline-flex items-center gap-2 rounded-sm text-sm font-medium text-gray-700 underline decoration-orange-300 underline-offset-4 transition-colors hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
+            >
+              {guide.homeLabel}
+              <span aria-hidden="true">→</span>
+            </Link>
+          ) : null}
           <div className="mt-6 flex flex-nowrap items-center justify-center gap-5">
             {CERTIFICATE_IMAGES.map((image) => (
               <div key={image.src} className="relative h-[120px] w-[96px] md:h-[180px] md:w-[144px] lg:h-[240px] lg:w-[192px]">

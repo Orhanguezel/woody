@@ -38,7 +38,7 @@ export default async function WoodyGrayBanner({ locale, eyebrow }: { locale: str
         {displayItems.map((item, index) => (
           <div key={item} className="flex items-center gap-3">
             {index > 0 ? <span className="hidden h-5 w-px bg-gray-300 md:inline-block" aria-hidden /> : null}
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-gray-600 md:text-[14px]">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gray-600 md:text-sm">
               {item}
             </p>
           </div>

@@ -177,7 +177,7 @@ export default function ContactPage() {
                     >
                       <Phone className="size-[18px] shrink-0 text-brand-primary" aria-hidden />
                       <span className="min-w-0">
-                        <span className="block text-[13px] text-text-muted">
+                        <span className="block text-sm text-text-muted">
                           {tUi(locale, 'Call Us')}
                         </span>
                         <span className="block font-medium">{primaryPhone}</span>
@@ -197,7 +197,7 @@ export default function ContactPage() {
                     >
                       <MessageCircle className="size-[18px] shrink-0 text-brand-primary" aria-hidden />
                       <span className="min-w-0">
-                        <span className="block text-[13px] text-text-muted">WhatsApp</span>
+                        <span className="block text-sm text-text-muted">WhatsApp</span>
                         <span className="block font-medium">{details.whatsapp}</span>
                       </span>
                     </a>
@@ -213,7 +213,7 @@ export default function ContactPage() {
                     >
                       <Mail className="size-[18px] shrink-0 text-brand-primary" aria-hidden />
                       <span className="min-w-0">
-                        <span className="block text-[13px] text-text-muted">
+                        <span className="block text-sm text-text-muted">
                           {tUi(locale, 'Send Email')}
                         </span>
                         <span className="block break-all font-medium">{emailTo}</span>

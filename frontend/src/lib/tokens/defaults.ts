@@ -1,4 +1,5 @@
 import type { DesignTokens } from './types';
+import { normalizeSiteTypography } from '@shared/shared-types/site-typography';
 import { getDefaultTokenBranding } from '@/lib/site-config';
 
 // Woody tema sözleşmesi ile uyumlu — API erişilemezse bu palet.
@@ -58,13 +59,7 @@ export const DEFAULT_TOKENS: DesignTokens = {
     text_secondary_dark: '#D8EAFF',
     text_muted_dark: '#A8C4DF',
   },
-  typography: {
-    font_display: 'var(--font-baloo), var(--font-fredoka), var(--font-quicksand), system-ui, sans-serif',
-    font_serif: 'var(--font-source-serif), Georgia, serif',
-    font_sans: 'var(--font-quicksand), var(--font-inter), system-ui, sans-serif',
-    font_mono: 'var(--font-ibm-mono), ui-monospace, monospace',
-    base_size: '16px',
-  },
+  typography: normalizeSiteTypography(),
   radius: {
     xs: '4px',
     sm: '6px',

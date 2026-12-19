@@ -10,8 +10,8 @@ import MapPicker from './MapPicker';
 import { addressApi, ApiError, type AddressDraft, type BookAddress, type GeoSuggestion } from './address-api';
 
 const INPUT_CLS =
-  'w-full rounded-lg border border-[#eadfce] bg-white px-3.5 py-2.5 text-[14px] text-[#24333f] outline-none transition focus:border-[#f58220] focus:ring-2 focus:ring-[#f58220]/20';
-const LABEL_CLS = 'mb-1.5 block text-[12px] font-black uppercase tracking-[0.08em] text-[#9a8a74]';
+  'w-full rounded-lg border border-[#eadfce] bg-white px-3.5 py-2.5 text-sm text-[#24333f] outline-none transition focus:border-[#f58220] focus:ring-2 focus:ring-[#f58220]/20';
+const LABEL_CLS = 'mb-1.5 block text-sm font-black uppercase tracking-[0.08em] text-[#9a8a74]';
 
 export const ADDRESS_ERROR_KEYS: Record<string, keyof StoreUiCopy> = {
   address_name_required: 'errorAddressName',
@@ -60,7 +60,7 @@ function Field({
         autoComplete={autoComplete}
         data-testid={testId}
       />
-      {hint ? <span className="mt-1 block text-[11px] font-semibold text-[#9a8a74]">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs font-semibold text-[#9a8a74]">{hint}</span> : null}
     </label>
   );
 }
@@ -142,7 +142,7 @@ export default function AddressForm({ ui, initial, addressId, showInvoice = true
               type="button"
               onClick={() => set('title')(title)}
               aria-pressed={draft.title === title}
-              className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold ring-1 transition ${draft.title === title ? 'bg-[#24333f] text-white ring-[#24333f]' : 'bg-white text-[#5f6871] ring-[#eadfce] hover:ring-[#f58220]'} ${FOCUS_RING}`}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-bold ring-1 transition ${draft.title === title ? 'bg-[#24333f] text-white ring-[#24333f]' : 'bg-white text-[#5f6871] ring-[#eadfce] hover:ring-[#f58220]'} ${FOCUS_RING}`}
             >
               {title}
             </button>
@@ -186,8 +186,8 @@ export default function AddressForm({ ui, initial, addressId, showInvoice = true
 
       {showInvoice ? (
         <fieldset className="mt-5 rounded-xl bg-white p-4 ring-1 ring-[#eadfce]">
-          <legend className="px-1 text-[13px] font-black text-[#24333f]">{ui.invoiceForAddress}</legend>
-          <div className="flex flex-wrap gap-4 text-[14px] font-bold" role="radiogroup" aria-label={ui.invoiceType || ''}>
+          <legend className="px-1 text-sm font-black text-[#24333f]">{ui.invoiceForAddress}</legend>
+          <div className="flex flex-wrap gap-4 text-sm font-bold" role="radiogroup" aria-label={ui.invoiceType || ''}>
             {(['individual', 'corporate'] as const).map((type) => (
               <label key={type} className="inline-flex items-center gap-2">
                 <input type="radio" name={`invoice-${addressId || 'new'}`} checked={draft.invoiceType === type} onChange={() => set('invoiceType')(type)} className="h-4 w-4 accent-[#f58220]" />
@@ -209,7 +209,7 @@ export default function AddressForm({ ui, initial, addressId, showInvoice = true
         </fieldset>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-semibold text-[#5f6871]">
+      <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#5f6871]">
         <label className="inline-flex items-center gap-2">
           <input type="checkbox" checked={draft.isDefaultShipping} onChange={(event) => set('isDefaultShipping')(event.target.checked)} className="h-4 w-4 accent-[#f58220]" />
           {ui.defaultShipping}
@@ -221,7 +221,7 @@ export default function AddressForm({ ui, initial, addressId, showInvoice = true
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700" role="alert">
+        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">
           {error}
         </p>
       ) : null}
@@ -231,14 +231,14 @@ export default function AddressForm({ ui, initial, addressId, showInvoice = true
           type="button"
           onClick={() => void save()}
           disabled={busy}
-          className={`inline-flex items-center gap-2 rounded-full bg-[#24333f] px-5 py-2.5 text-[14px] font-black text-white transition hover:bg-[#1a262f] disabled:opacity-60 ${FOCUS_RING}`}
+          className={`inline-flex items-center gap-2 rounded-full bg-[#24333f] px-5 py-2.5 text-sm font-black text-white transition hover:bg-[#1a262f] disabled:opacity-60 ${FOCUS_RING}`}
           data-testid="address-save"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
           {ui.saveAddress}
         </button>
         {onCancel ? (
-          <button type="button" onClick={onCancel} className={`rounded-full px-5 py-2.5 text-[14px] font-bold text-[#5f6871] ring-1 ring-[#eadfce] hover:bg-white ${FOCUS_RING}`}>
+          <button type="button" onClick={onCancel} className={`rounded-full px-5 py-2.5 text-sm font-bold text-[#5f6871] ring-1 ring-[#eadfce] hover:bg-white ${FOCUS_RING}`}>
             {ui.cancel}
           </button>
         ) : null}

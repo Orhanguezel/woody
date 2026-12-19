@@ -64,6 +64,10 @@ export default function WoodyBlogIndexClient({
   const locale = useLocaleShort();
   const [openFaq, setOpenFaq] = useState(0);
   const posts = useMemo(() => initialPosts.filter((post) => post?.slug && post?.title), [initialPosts]);
+  const categories = useMemo(
+    () => Array.from(new Set(posts.map((post) => String(post.category || '').trim()).filter(Boolean))),
+    [posts],
+  );
   const visibleFaq = useMemo(() => (faqItems.length > 0 ? faqItems : fallbackFaq).slice(0, 8), [faqItems]);
   const title = bannerTitleOverride || (tUi(locale, 'Everything About Preschool English Education'));
   const description =
@@ -94,6 +98,26 @@ export default function WoodyBlogIndexClient({
           <div className="mx-auto max-w-[820px] px-6 pt-4 text-center">
             <p className="text-base font-semibold leading-7 text-[#5f6871] md:text-lg">{description}</p>
           </div>
+        ) : null}
+
+        {categories.length > 0 ? (
+          <nav aria-label={locale === 'tr' ? 'Blog kategorileri' : 'Blog categories'} className="container mt-7 flex flex-wrap gap-2">
+            {activeCategory ? (
+              <Link href={localizePath(locale as any, '/blog')} className={`rounded-full border border-[#eadfce] bg-white px-4 py-2 text-sm font-semibold text-[#24333f] ${FOCUS_RING}`}>
+                {locale === 'tr' ? 'Tüm yazılar' : 'All posts'}
+              </Link>
+            ) : null}
+            {categories.map((category) => (
+              <Link
+                key={category}
+                href={localizePath(locale as any, `/blog/category/${encodeURIComponent(category)}`)}
+                aria-current={activeCategory === category ? 'page' : undefined}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${activeCategory === category ? 'border-[#0c8f74] bg-[#0c8f74] text-white' : 'border-[#eadfce] bg-white text-[#24333f] hover:border-[#0c8f74]'} ${FOCUS_RING}`}
+              >
+                {tCategory(locale, category)}
+              </Link>
+            ))}
+          </nav>
         ) : null}
 
         <section className="container py-12 lg:py-16">
@@ -163,11 +187,14 @@ export default function WoodyBlogIndexClient({
                   ) : null}
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-3 text-[11px] font-black uppercase tracking-[0.16em] text-[#f58220]">
+                  <div className="flex items-center justify-between gap-3 text-xs font-black uppercase tracking-[0.16em] text-[#f58220]">
                     <span>{tCategory(locale, post.category)}</span>
-                    <span className="text-[#9a8a74]">{formatDate(post.created_at, locale)}</span>
+                    {post.created_at ? (
+                      <time className="text-[#9a8a74]" dateTime={post.created_at}>{formatDate(post.created_at, locale)}</time>
+                    ) : null}
                   </div>
                   <h3 className="mt-4 font-display text-xl font-black leading-tight text-[#24333f]">{post.title}</h3>
+                  {post.author ? <p className="mt-2 text-sm text-[#68727b]">{post.author}</p> : null}
                   <p className="mt-3 line-clamp-4 text-sm leading-7 text-[#68727b]">{post.summary}</p>
                   <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-black text-[#0c8f74]">
                     {tUi(locale, 'Read more')}

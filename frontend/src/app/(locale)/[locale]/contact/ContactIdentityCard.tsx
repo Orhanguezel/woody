@@ -32,10 +32,10 @@ function InfoItem({
         <Icon className="size-[18px]" />
       </span>
       <div className="min-w-0">
-        <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-text-muted">
+        <dt className="text-xs font-bold uppercase tracking-[0.14em] text-text-muted">
           {label}
         </dt>
-        <dd className="mt-1 break-words text-[15px] leading-6 text-text-primary">{children}</dd>
+        <dd className="mt-1 break-words text-base leading-6 text-text-primary">{children}</dd>
       </div>
     </div>
   );

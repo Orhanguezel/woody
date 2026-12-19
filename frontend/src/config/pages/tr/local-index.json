@@ -1,0 +1,19 @@
+{
+  "title": "Anaokulu İngilizce Eğitimi: Şehir Rehberleri",
+  "description": "İstanbul, Ankara, İzmir ve Bursa'daki anaokulları için İngilizce programı seçerken müfredat, materyal ve öğretmen desteğini değerlendirme rehberleri.",
+  "intro": "Anaokulunuz için İngilizce programı seçerken yalnızca şehir veya ders saati değil; çocukların yaş grubu, öğretmenin uygulama desteği, kullanılan materyaller ve aileyle kurulan iletişim birlikte değerlendirilmelidir. Bu sayfa, mevcut şehir rehberlerini bir araya getirir. Rehberler genel seçim ölçütlerini açıklar; okul listesi, yerel şube veya o şehirde uygulanmış bir sınıf vakası sunmaz.",
+  "sectionTitle": "Şehir rehberini seçin",
+  "cities": {
+    "local-istanbul": "İstanbul anaokulu İngilizce eğitimi",
+    "local-ankara": "Ankara anaokulu İngilizce eğitimi",
+    "local-izmir": "İzmir anaokulu İngilizce eğitimi",
+    "local-bursa": "Bursa anaokulu İngilizce eğitimi"
+  },
+  "stepsTitle": "Görüşme öncesi hazırlık",
+  "steps": [
+    "Yaş gruplarını, sınıf mevcudunu ve haftalık uygulanabilir ders akışını belirleyin.",
+    "Öğrenci ve öğretmen materyallerinin kapsamını, dijital erişimi ve eğitim desteğini ayrı ayrı sorun.",
+    "Örnek ders akışını inceleyin; programın sınıfınızın ihtiyaçlarına nasıl uyarlanacağını görüşün."
+  ],
+  "contactLabel": "Okulunuzun ihtiyaçlarını paylaşın"
+}

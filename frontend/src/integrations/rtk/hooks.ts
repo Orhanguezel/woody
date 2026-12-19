@@ -5,6 +5,7 @@
 
 // Auth
 export * from './public/auth.endpoints';
+export * from './public/orders.endpoints';
 
 export * from './public/storage_public.endpoints';
 export * from './public/school_assets.endpoints';

@@ -4,6 +4,7 @@
 // =============================================================
 
 import { baseApi } from '@/integrations/rtk/baseApi';
+import { persistAuthSession } from '@/integrations/rtk/token';
 import type { FetchArgs } from '@reduxjs/toolkit/query';
 import type {
   LoginBody,
@@ -28,8 +29,12 @@ const BASE = '/auth';
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
+    googleConfig: b.query<{ enabled: boolean; client_id: string | null }, void>({
+      query: () => ({ url: `${BASE}/google/config`, method: 'GET' }),
+    }),
     /** POST /auth/token  (password grant) */
     token: b.mutation<TokenResp, { email: string; password: string }>({
+      transformResponse: persistAuthSession<TokenResp>,
       query: ({ email, password }): FetchArgs => ({
         url: `${BASE}/token`,
         method: 'POST',
@@ -44,6 +49,7 @@ export const authApi = baseApi.injectEndpoints({
 
     /** POST /auth/signup */
     signUp: b.mutation<TokenResp, SignUpBody>({
+      transformResponse: persistAuthSession<TokenResp>,
       query: (body): FetchArgs => ({
         url: `${BASE}/signup`,
         method: 'POST',
@@ -62,10 +68,11 @@ export const authApi = baseApi.injectEndpoints({
     }),
 
     /** GET /auth/user (me) */
-    me: b.query<UserResp, void>({
+    me: b.query<{ user: UserResp['user'] | null }, void>({
       query: (): FetchArgs => ({
         url: `${BASE}/user`,
         method: 'GET',
+        params: { optional: '1' },
       }),
       providesTags: ['Auth', 'User'],
     }),
@@ -90,6 +97,7 @@ export const authApi = baseApi.injectEndpoints({
 
     /** POST /auth/google  (ID token ile sign in) */
     signInWithGoogle: b.mutation<TokenResp, { idToken: string }>({
+      transformResponse: persistAuthSession<TokenResp>,
       query: ({ idToken }): FetchArgs => ({
         url: `${BASE}/google`,
         method: 'POST',
@@ -179,6 +187,7 @@ export const authApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGoogleConfigQuery,
   useTokenMutation,
   useSignUpMutation,
   useRefreshMutation,

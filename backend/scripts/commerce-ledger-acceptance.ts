@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {pool} from '../src/db/client';
 import {loadCommerceMeasurement} from '../src/modules/checkout/commerceMeasurement';
-import {markPaymentResult} from '../src/modules/checkout/paymentResult';
+import {chooseCommerceMeasurementDestination,markPaymentResult} from '../src/modules/checkout/paymentResult';
 import {commerceLedgerSql} from '../src/modules/contentSource/commerce';
 const c=await pool.getConnection();
 let cloneId=0;
@@ -39,6 +39,8 @@ try {
  await c.execute(`INSERT INTO order_attribution VALUES ('o','123.456','123','granted')`);
  await c.execute(`INSERT INTO order_items VALUES ('o','sku',1,3000,NOW(3))`);
  assert.equal(await markPaymentResult('o','p',true,{}),true);
+ assert.equal(chooseCommerceMeasurementDestination({consent_state:'granted',ga_client_id:'123.456'},true),'ga4');
+ assert.equal(chooseCommerceMeasurementDestination({consent_state:'denied',ga_client_id:null},true),'ga4_browser');
  assert.equal(await markPaymentResult('o','p',true,{}),false);
  assert.equal(await markPaymentResult('o','old-ref',true,{}),false);
  assert.equal((await loadCommerceMeasurement('o'))?.value,3000);
@@ -60,5 +62,12 @@ try {
  assert.equal(await loadCommerceMeasurement('o'),null);
  const [excluded]=await ledgerQuery(`SELECT COUNT(*) n FROM (${commerceLedgerSql}) e`);
  assert.equal(Number((excluded as Array<{n:number}>)[0].n),0);
- console.log(JSON.stringify({passed:true,temporaryTablesOnly:true,cases:['duplicate callback','stale payment reference','partial refund amount','cumulative net revenue','refunded callback guard','consent denied','test payment excluded']}));
+ await c.execute(`INSERT INTO orders VALUES ('o2',1000,'pending','pending','p2',NOW(3))`);
+ await c.execute(`INSERT INTO payment_attempts VALUES ('p2','pending','{"testMode":false}',NULL,NOW(3))`);
+ await c.execute(`INSERT INTO order_attribution VALUES ('o2',NULL,NULL,'denied')`);
+ await c.execute(`INSERT INTO order_items VALUES ('o2','sku',1,1000,NOW(3))`);
+ assert.equal(await markPaymentResult('o2','p2',true,{}),true);
+ const [fallback]=await c.query(`SELECT destination FROM commerce_measurement_outbox WHERE order_id='o2' AND event_name='purchase'`);
+ assert.equal((fallback as Array<{destination:string}>)[0]?.destination,'ga4_browser');
+ console.log(JSON.stringify({passed:true,temporaryTablesOnly:true,cases:['duplicate callback','stale payment reference','partial refund amount','cumulative net revenue','refunded callback guard','consent denied','test payment excluded','consent denied browser fallback']}));
 } finally { pool.execute=originalExecute;pool.getConnection=originalConnection;c.release=originalRelease;await c.destroy();await pool.end(); }

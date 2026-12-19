@@ -125,7 +125,7 @@ const BlogPageContent: React.FC<{
       <div className="max-w-[1300px] mx-auto relative">
         {/* Hero header — eyebrow + lead */}
         <header className="text-center mb-14 md:mb-20">
-          <p className="text-[10px] md:text-[11px] font-bold tracking-[0.32em] uppercase text-[var(--gm-primary)] mb-4">
+          <p className="text-xs md:text-xs font-bold tracking-[0.32em] uppercase text-[var(--gm-primary)] mb-4">
             {t(
               'ui_blog_eyebrow',
               locale === 'tr'
@@ -135,7 +135,7 @@ const BlogPageContent: React.FC<{
                   : `${app} journal`,
             )}
           </p>
-          <h1 className="font-serif text-[clamp(2rem,5vw,3.5rem)] leading-[1.1] text-[var(--gm-text)] max-w-3xl mx-auto mb-5">
+          <h1 className="font-serif text-page-title leading-[1.1] text-[var(--gm-text)] max-w-3xl mx-auto mb-5">
             {t(
               'ui_blog_hero_title',
               locale === 'tr'
@@ -256,7 +256,7 @@ const BlogPageContent: React.FC<{
                   {/* Content */}
                   <div className="flex flex-col grow p-7">
                     {dateStr && (
-                      <p className="text-[0.7rem] tracking-[0.2em] uppercase text-[var(--gm-muted)] mb-3">{dateStr}</p>
+                      <p className="text-xs tracking-[0.2em] uppercase text-[var(--gm-muted)] mb-3">{dateStr}</p>
                     )}
 
                     <h2 className="font-serif text-xl font-light leading-[1.3] mb-3 text-[var(--gm-text)] group-hover:text-[var(--gm-primary)] transition-colors">
@@ -264,13 +264,13 @@ const BlogPageContent: React.FC<{
                     </h2>
 
                     {summary && (
-                      <p className="text-[0.9rem] text-[var(--gm-text-dim)] font-light leading-[1.7] mb-5 grow">{summary}</p>
+                      <p className="text-sm text-[var(--gm-text-dim)] font-light leading-[1.7] mb-5 grow">{summary}</p>
                     )}
 
                     <div className="pt-4 border-t border-[var(--gm-border-soft)] mt-auto">
                       <Link
                         href={href}
-                        className={`inline-flex items-center gap-2 rounded-sm text-[0.78rem] font-bold uppercase tracking-[0.15em] text-[var(--gm-primary)] no-underline transition-colors hover:text-[var(--gm-primary-dark)] ${FOCUS_RING}`}
+                        className={`inline-flex items-center gap-2 rounded-sm text-xs font-bold uppercase tracking-[0.15em] text-[var(--gm-primary)] no-underline transition-colors hover:text-[var(--gm-primary-dark)] ${FOCUS_RING}`}
                       >
                         {readMore}
                         <span className="sr-only">: {title}</span>

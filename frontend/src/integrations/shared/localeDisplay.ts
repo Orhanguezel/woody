@@ -26,6 +26,10 @@ const DISPLAY_LABELS: Record<string, string> = {
   fr: 'Français',
   es: 'Español',
   it: 'Italiano',
+  ar: 'العربية',
+  ru: 'Русский',
+  nl: 'Nederlands',
+  'pt-br': 'Português (Brasil)',
 };
 
 /**

@@ -517,7 +517,7 @@ export default function AdminStorageClient() {
                   <div className="aspect-square bg-gm-bg-deep">
                     {isImage ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.url ?? ''} alt={item.name} className="size-full object-cover" />
+                      <img src={item.url ?? ''} alt={item.name} className="size-full object-contain" loading="lazy" />
                     ) : (
                       <div className="flex size-full items-center justify-center">
                         <Icon className="size-12 text-gm-muted/50" />

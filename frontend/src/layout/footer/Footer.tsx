@@ -9,7 +9,8 @@ import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import SocialLinks from '@/components/common/public/SocialLinks';
 import PaymentTrustStrip from './PaymentTrustStrip';
 import { SiteLogo } from '@/layout/SiteLogo';
-import { useGetSiteSettingByKeyQuery, useListMenuItemsQuery } from '@/integrations/rtk/hooks';
+import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/public/site_settings.endpoints';
+import { useListMenuItemsQuery } from '@/integrations/rtk/public/menu_items.endpoints';
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { localizePath, type PublicMenuItemDto } from '@/integrations/shared';
 import { FOCUS_RING } from '@/lib/a11y';
@@ -20,6 +21,12 @@ type FooterLink = {
   id: string;
   url: string;
   title: string;
+};
+
+const ABOUT_LABELS: Record<string, string> = {
+  tr: 'Hakkımızda', en: 'About Us', de: 'Über uns', ar: 'من نحن',
+  fr: 'À propos', ru: 'О нас', es: 'Sobre nosotros', it: 'Chi siamo',
+  nl: 'Over ons', 'pt-br': 'Sobre nós',
 };
 
 const isExternalHref = (href: string) =>
@@ -185,7 +192,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
                 priority={false}
               />
             </Link>
-            <p className="max-w-[320px] text-[14px] leading-relaxed text-gray-400">
+            <p className="max-w-[320px] text-sm leading-relaxed text-gray-400">
               {ui(
                 'ui_footer_tagline',
                 tUi(locale, 'A play-based and structured preschool English learning model.'),
@@ -194,7 +201,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
 
             {/* Açık adres — mesafeli satışta ve ödeme sağlayıcı denetiminde her sayfada aranır */}
             {addressLine ? (
-              <div className="mt-6 flex max-w-[340px] gap-3 text-[14px] leading-relaxed text-gray-400">
+              <div className="mt-6 flex max-w-[340px] gap-3 text-sm leading-relaxed text-gray-400">
                 <MapPin className="mt-0.5 size-[18px] shrink-0" aria-hidden />
                 <address className="not-italic">
                   {companyLine ? (
@@ -207,7 +214,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
 
             <Link
               href={contactHref}
-              className={`mt-5 inline-flex items-center gap-2 rounded-md text-[14px] font-medium text-white transition-colors hover:text-brand-primary ${FOCUS_RING}`}
+              className={`mt-5 inline-flex items-center gap-2 rounded-md text-sm font-medium text-white transition-colors hover:text-brand-primary ${FOCUS_RING}`}
             >
               <span>{tUi(locale, 'Contact Us')}</span>
               <ArrowRight className="size-4" aria-hidden />
@@ -215,15 +222,35 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
           </div>
 
           <div>
-            <h4 className="mb-6 text-[16px] font-semibold tracking-wide text-white">
+            <h4 className="mb-6 text-base font-semibold tracking-wide text-white">
               {tUi(locale, 'Corporate')}
             </h4>
             <ul className="m-0 list-none space-y-3 p-0">
+              {!menuItems.some((item) => /(^|\/)about\/?(?:[?#].*)?$/.test(item.url)) ? (
+                <li>
+                  <Link
+                    href={localizePath(locale, '/about')}
+                    className={`rounded-md text-sm text-gray-400 transition-colors hover:text-white ${FOCUS_RING}`}
+                  >
+                    {ABOUT_LABELS[locale] || ABOUT_LABELS.en}
+                  </Link>
+                </li>
+              ) : null}
+              {!menuItems.some((item) => /(^|\/)faqs\/?(?:[?#].*)?$/.test(item.url)) ? (
+                <li>
+                  <Link
+                    href={localizePath(locale, '/faqs')}
+                    className={`rounded-md text-sm text-gray-400 transition-colors hover:text-white ${FOCUS_RING}`}
+                  >
+                    {tUi(locale, 'Frequently Asked Questions')}
+                  </Link>
+                </li>
+              ) : null}
               {menuItems.map((item) => (
                 <li key={item.id}>
                   <Link
                     href={isExternalHref(item.url) ? item.url : localizePath(locale, cleanHashLink(item.url))}
-                    className={`rounded-md text-[14px] text-gray-400 transition-colors hover:text-white ${FOCUS_RING}`}
+                    className={`rounded-md text-sm text-gray-400 transition-colors hover:text-white ${FOCUS_RING}`}
                   >
                     {item.title}
                   </Link>
@@ -233,10 +260,10 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
           </div>
 
           <div>
-            <h4 className="mb-6 text-[16px] font-semibold tracking-wide text-white">
+            <h4 className="mb-6 text-base font-semibold tracking-wide text-white">
               {tUi(locale, 'Contact')}
             </h4>
-            <ul className="m-0 list-none space-y-4 p-0 text-[14px] text-gray-400">
+            <ul className="m-0 list-none space-y-4 p-0 text-sm text-gray-400">
               {phone ? (
                 <li className="flex gap-3">
                   <Phone className="mt-0.5 size-[18px] shrink-0" aria-hidden />
@@ -298,7 +325,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
               </li>
             </ul>
 
-            <h4 className="mb-4 mt-8 text-[16px] font-semibold tracking-wide text-white">
+            <h4 className="mb-4 mt-8 text-base font-semibold tracking-wide text-white">
               {tUi(locale, 'Follow Us')}
             </h4>
             <SocialLinks socials={socials} size="lg" tone="dark" />
@@ -317,10 +344,9 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
             target="_blank"
             rel="noopener noreferrer"
             className={`group mx-auto block max-w-[600px] rounded-lg bg-white/5 p-4 text-center no-underline transition-all duration-300 hover:bg-white/10 ${FOCUS_RING}`}
-            aria-label={tUi(locale, 'Woody Academy teacher application')}
           >
-            <p className="mb-1 text-[12px] text-gray-400 md:text-[13px]">Woody Academy {tUi(locale, 'Career')}</p>
-            <p className="flex items-center justify-center gap-1 text-[13px] font-medium text-white md:text-[14px]">
+            <p className="mb-1 text-sm text-gray-400 md:text-sm">Woody Academy {tUi(locale, 'Career')}</p>
+            <p className="flex items-center justify-center gap-1 text-sm font-medium text-white md:text-sm">
               <span>{tUi(locale, 'Teacher Application')}</span>
               <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden>
                 →
@@ -332,7 +358,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
 
         <nav
           aria-label={tUi(locale, 'Legal')}
-          className="mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/10 pt-6 text-[12px]"
+          className="mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/10 pt-6 text-sm"
         >
           {getLegalLinks(locale).map((link) => (
             <Link
@@ -347,13 +373,13 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
 
         <PaymentTrustStrip locale={locale} />
 
-        <div className="flex flex-col items-center justify-between gap-4 text-[12px] text-gray-200 md:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 text-sm text-gray-200 md:flex-row">
           <p className="text-white/85">
             &copy; {new Date().getFullYear()} {getCopyrightHolder()}.{' '}
             {ui('ui_footer_rights', tUi(locale, 'ALL RIGHTS RESERVED.'))}
           </p>
           {developerUrl && developerLabel ? (
-            <div className="flex gap-6 text-[11px] uppercase tracking-[0.1em]">
+            <div className="flex gap-6 text-xs uppercase tracking-[0.1em]">
               <a
                 href={developerUrl}
                 target="_blank"

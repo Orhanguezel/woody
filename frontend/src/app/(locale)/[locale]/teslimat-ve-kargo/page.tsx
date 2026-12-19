@@ -1,22 +1,17 @@
-'use client';
+import LegalCmsRoute, { legalMetadata } from '@/components/woody/legal/LegalCmsRoute.server';
 
-import React from 'react';
-import Banner from '@/layout/banner/Breadcrum';
-import CmsLegalPageContent from '@/components/containers/legal/CmsLegalPageContent';
-import { LayoutSeoBridge } from '@/seo';
+type Props = { params: Promise<{ locale: string }> };
 
-const MODULE_KEY = 'shipping';
-const FALLBACK_TITLE = 'Teslimat ve Kargo Koşulları';
+const moduleKey = 'shipping';
+const pathname = '/teslimat-ve-kargo';
+const fallbackTitle = 'Teslimat ve Kargo Koşulları';
 
-export default function ShippingPolicyPage() {
-  return (
-    <>
-      <LayoutSeoBridge title={FALLBACK_TITLE} noindex={false} />
-      <Banner title={FALLBACK_TITLE} variant="legal" />
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  return legalMetadata({ locale, moduleKey, pathname, fallbackTitle });
+}
 
-      <main className="bg-(--gm-bg) min-h-screen">
-        <CmsLegalPageContent moduleKey={MODULE_KEY} />
-      </main>
-    </>
-  );
+export default async function LegalPage({ params }: Props) {
+  const { locale } = await params;
+  return <LegalCmsRoute locale={locale} moduleKey={moduleKey} fallbackTitle={fallbackTitle} />;
 }

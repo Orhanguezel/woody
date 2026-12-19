@@ -47,7 +47,7 @@ export function IndexStatusPanel({
 
   React.useEffect(() => {
     setFreshItem(null);
-  }, []);
+  }, [type, locale, cleanSlug]);
 
   async function requestInspection() {
     if (!cleanSlug) return;
@@ -57,7 +57,14 @@ export function IndexStatusPanel({
       toast.success("Google indeks durumu güncellendi");
     } catch (error) {
       const data = (error as { data?: { error?: { message?: string } } })?.data;
-      toast.error(data?.error?.message || "GSC incelemesi başarısız");
+      const message = data?.error?.message || "";
+      toast.error(
+        /permission|forbidden|403|404/i.test(message)
+          ? "Google Search Console erişimi eksik. Servis hesabını mülke kullanıcı olarak ekleyin."
+          : /google_oauth_missing|invalid_grant|client_missing/i.test(message)
+            ? "Google Search Console bağlantısı kurulmalı."
+            : message || "GSC incelemesi başarısız",
+      );
     }
   }
 
@@ -89,6 +96,23 @@ export function IndexStatusPanel({
       </div>
 
       <div className="space-y-4 p-6">
+        {statusQuery.data?.connected === false && !freshItem ? (
+          <div className="rounded-2xl border border-gm-border-soft bg-gm-bg-deep/30 p-4 text-sm text-gm-muted">
+            <p>Canlı Google Search Console erişimi yok. Aşağıdaki kayıt son başarılı denetimin sonucudur.</p>
+            {statusQuery.data.error === "site_permission_missing" && statusQuery.data.service_account_email ? (
+              <p className="mt-2">
+                Search Console → Ayarlar → Kullanıcılar ve izinler bölümünde{" "}
+                <code className="break-all font-semibold text-gm-text">{statusQuery.data.service_account_email}</code>{" "}
+                hesabını bu mülke Tam yetkili kullanıcı olarak ekleyin. Ardından Yeniden Denetle düğmesine basın.
+              </p>
+            ) : (
+              <p className="mt-2">Bağlantı ayarlarını Search Console modülünden kontrol edin.</p>
+            )}
+            <a href="/admin/search-console?tab=connection" className="mt-2 inline-block font-semibold text-gm-gold underline underline-offset-2">
+              Bağlantı ayarlarını aç
+            </a>
+          </div>
+        ) : null}
         {!cleanSlug ? (
           <p className="font-serif text-gm-muted text-sm italic">
             İçeriği kaydedip slug oluşturduktan sonra indeks durumu denetlenebilir.
@@ -126,7 +150,7 @@ export function IndexStatusPanel({
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 onClick={requestInspection}
-                disabled={disabled || inspectState.isLoading || statusQuery.data?.connected === false}
+                disabled={disabled || inspectState.isLoading}
                 className="h-11 rounded-full px-6 font-bold text-[10px] uppercase tracking-widest"
               >
                 <RefreshCcw className={cn("mr-2 size-4", inspectState.isLoading && "animate-spin")} />

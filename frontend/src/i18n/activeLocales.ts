@@ -6,7 +6,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useGetAppLocalesPublicQuery } from '@/integrations/rtk/hooks';
+import { useGetAppLocalesPublicQuery } from '@/integrations/rtk/public/site_settings.endpoints';
 import { FALLBACK_LOCALE, normLocaleTag, normalizeLocales } from '@/integrations/shared';
 
 type AppLocaleMeta = {

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { BookOpenText, Eye, Gauge, ImageIcon, Plus, RefreshCcw, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   Table,
   TableBody,
@@ -30,10 +32,16 @@ import type { BlogSeoQualityScore } from '@/integrations/shared';
 import {
   useDeleteBlogPostAdminMutation,
   useGscEntityIndexQuery,
+  useGscStatusQuery,
   useListBlogPostsAdminQuery,
 } from '@/integrations/hooks';
 import { IndexBadge } from '@/app/(main)/admin/_components/common/IndexBadge';
+import { GscListSummary } from '@/app/(main)/admin/_components/common/GscListSummary';
 import { useContentLocales } from '@/app/(main)/admin/_components/common/useContentLocales';
+
+const BlogDetailClient = dynamic(() => import('./blog-detail-client'), {
+  loading: () => <Skeleton className="m-6 h-96 rounded-2xl" />,
+});
 
 const INPUT_CLS =
   'bg-gm-surface/40 border-gm-border-soft rounded-2xl h-12 focus:ring-gm-gold/50 text-sm';
@@ -55,15 +63,20 @@ function formatDate(value: string | null, locale: string) {
   });
 }
 
-function StatusPill({ status, active }: { status: string; active: boolean }) {
-  const published = status === 'published' && active;
-  const label = published ? 'Yayında' : active ? 'Taslak' : 'Pasif';
+function StatusPill({ status, active, publishedAt }: { status: string; active: boolean; publishedAt: string | null }) {
+  const live = status === 'published' && active;
+  // Yayın tarihi ileride olan yazı public tarafta henüz görünmez (404, sitemap dışı).
+  const scheduled = live && !!publishedAt && new Date(publishedAt).getTime() > Date.now();
+  const published = live && !scheduled;
+  const label = published ? 'Yayında' : scheduled ? 'Planlandı' : active ? 'Taslak' : 'Pasif';
   const tone = published
     ? 'bg-gm-success/10 text-gm-success'
-    : active
-      ? 'bg-gm-gold/10 text-gm-gold'
-      : 'bg-gm-error/10 text-gm-error';
-  const dot = published ? 'bg-gm-success' : active ? 'bg-gm-gold' : 'bg-gm-error';
+    : scheduled
+      ? 'bg-sky-500/10 text-sky-600'
+      : active
+        ? 'bg-gm-gold/10 text-gm-gold'
+        : 'bg-gm-error/10 text-gm-error';
+  const dot = published ? 'bg-gm-success' : scheduled ? 'bg-sky-500' : active ? 'bg-gm-gold' : 'bg-gm-error';
   return (
     <div
       className={cn(
@@ -103,10 +116,12 @@ export default function BlogListClient() {
   const [locale, setLocale] = React.useState('tr');
   const [searchInput, setSearchInput] = React.useState('');
   const [search, setSearch] = React.useState('');
+  const [panel, setPanel] = React.useState<{ id: string; title: string; locale: string } | null>(null);
 
   const { codes: LOCALES } = useContentLocales();
   const postsQ = useListBlogPostsAdminQuery({ locale });
   const indexQuery = useGscEntityIndexQuery({ type: 'blog', locale });
+  const gscStatus = useGscStatusQuery();
   const [deletePost, deleteState] = useDeleteBlogPostAdminMutation();
 
   const indexItems = indexQuery.data?.items ?? {};
@@ -130,9 +145,8 @@ export default function BlogListClient() {
     }
   }
 
-  // URL'de id yerine slug (yoksa id fallback). Detay sayfası slug'ı blog_post_id'ye çözer.
-  const editHref = (post: { id: string; slug?: string | null }) =>
-    `/admin/blog/${encodeURIComponent(post.slug || post.id)}?locale=${encodeURIComponent(locale)}`;
+  const openPanel = (post: { id: string; title: string; slug: string }) =>
+    setPanel({ id: post.id, title: post.title || 'Blog yazısı', locale });
 
   return (
     <div className="space-y-8 pb-12 animate-in fade-in duration-700">
@@ -186,6 +200,8 @@ export default function BlogListClient() {
           </Button>
         </div>
       </div>
+
+      <GscListSummary data={indexQuery.data} connected={gscStatus.data?.connected} />
 
       {/* Filters Card */}
       <Card className="bg-gm-bg-deep/50 border-gm-border-soft rounded-[32px] overflow-hidden backdrop-blur-md shadow-2xl">
@@ -277,7 +293,8 @@ export default function BlogListClient() {
                 filteredPosts.map((post) => (
                   <TableRow
                     key={post.id}
-                    className="border-gm-border-soft hover:bg-gm-primary/[0.03] transition-colors group"
+                    onClick={() => openPanel(post)}
+                    className="border-gm-border-soft hover:bg-gm-primary/[0.03] transition-colors group cursor-pointer"
                   >
                     <TableCell className="py-6 px-8">
                       <div className="flex items-center gap-4">
@@ -294,12 +311,13 @@ export default function BlogListClient() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <Link
-                            href={editHref(post)}
+                          <button
+                            type="button"
+                            onClick={(event) => { event.stopPropagation(); openPanel(post); }}
                             className="font-serif text-lg text-gm-text group-hover:text-gm-primary transition-colors block truncate"
                           >
                             {post.title || '-'}
-                          </Link>
+                          </button>
                           <div className="text-[10px] text-gm-muted font-mono opacity-60 lowercase tracking-tighter truncate">
                             {post.slug || '-'}
                           </div>
@@ -310,13 +328,13 @@ export default function BlogListClient() {
                       {post.category}
                     </TableCell>
                     <TableCell className="py-6 text-center">
-                      <StatusPill status={post.status} active={post.is_active} />
+                      <StatusPill status={post.status} active={post.is_active} publishedAt={post.published_at} />
                     </TableCell>
                     <TableCell className="py-6 text-center">
                       <QualityBadge q={post.seo_quality} />
                     </TableCell>
                     <TableCell className="py-6 text-center">
-                      <IndexBadge item={indexItems[post.slug]} />
+                      <IndexBadge item={indexItems[post.slug]} connected={gscStatus.data?.connected !== false} />
                     </TableCell>
                     <TableCell className="py-6 text-sm text-gm-muted font-mono">
                       {formatDate(post.published_at, locale)}
@@ -324,19 +342,18 @@ export default function BlogListClient() {
                     <TableCell className="py-6 px-8 text-right">
                       <div className="flex justify-end gap-1 opacity-30 group-hover:opacity-100 transition-all">
                         <Button
-                          asChild
                           variant="ghost"
                           size="icon"
+                          aria-label={`${post.title || 'Blog yazısı'} detayını aç`}
+                          onClick={(event) => { event.stopPropagation(); openPanel(post); }}
                           className="rounded-full hover:bg-gm-gold/10 hover:text-gm-gold transition-colors"
                         >
-                          <Link prefetch={false} href={editHref(post)}>
-                            <Eye className="size-4" />
-                          </Link>
+                          <Eye className="size-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => removePost(post.id)}
+                          onClick={(event) => { event.stopPropagation(); void removePost(post.id); }}
                           disabled={deleteState.isLoading}
                           className="rounded-full hover:bg-gm-error/10 hover:text-gm-error transition-colors"
                         >
@@ -357,6 +374,17 @@ export default function BlogListClient() {
           {filteredPosts.length} yazı · {locale.toUpperCase()}
         </div>
       </div>
+      <Sheet open={Boolean(panel)} onOpenChange={(open) => { if (!open) setPanel(null); }}>
+        <SheetContent side="right" className="w-screen max-w-none gap-0 overflow-hidden border-gm-border-soft bg-background p-0 text-foreground shadow-2xl sm:w-[min(94vw,56rem)] sm:max-w-none">
+          <SheetHeader className="shrink-0 border-b border-gm-border-soft bg-gm-surface/40 px-6 py-5 pr-14">
+            <SheetTitle className="font-serif text-xl text-gm-text">{panel?.title || 'Blog yazısı'}</SheetTitle>
+            <SheetDescription>Yazı detayları ve Google indeks durumu</SheetDescription>
+          </SheetHeader>
+          {panel ? <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-6 py-5">
+            <BlogDetailClient id={panel.id} embedded initialLocale={panel.locale} onClose={() => setPanel(null)} />
+          </div> : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

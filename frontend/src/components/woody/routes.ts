@@ -54,7 +54,7 @@ export const WOODY_PAGE_ROUTES: WoodyRouteDefinition[] = WOODY_STATIC_SEO_PAGES
         : ROUTE_KIND_BY_GROUP[page.group] || 'page',
     ...(page.trOnly ? { trOnly: true } : {}),
     priority: PRIORITY_BY_KEY[page.key] ?? 0.6,
-  }));
+  })).concat([{ key: 'local-index', path: '/lokal', kind: 'local', trOnly: true, priority: 0.75 }]);
 
 export const WOODY_DIGITAL_LEVELS = ['basic', 'junior', 'senior'] as const;
 export const WOODY_DIGITAL_PRODUCTS = ['storyland', 'movieland', 'musicland', 'library'] as const;

@@ -140,7 +140,7 @@ export function UserActivityPanel({ userId }: { userId: string }) {
               <Activity className="h-5 w-5 text-gm-gold" /> Kullanıcı Hareketleri
             </CardTitle>
             <CardDescription className="mt-1 font-serif text-sm italic text-gm-muted opacity-70">
-              Hangi sayfalarda gezdiği, ne zaman geldiği ve ne yaptığı.
+              Kayıtlı API istekleri, yönlendiren sayfalar ve siparişler. Tam tarayıcı geçmişi değildir.
             </CardDescription>
           </div>
           <div className="flex shrink-0 items-center gap-1 rounded-full border border-gm-border-soft bg-gm-surface/30 p-1">
@@ -195,8 +195,8 @@ export function UserActivityPanel({ userId }: { userId: string }) {
                 ) : data.resolvedBy === 'order_ip' ? (
                   <>
                     Bu kullanıcı hiç giriş yapmamış — hesabı sipariş sırasında açılmış.
-                    Hareketler <strong>siparişin geldiği IP adresi</strong> üzerinden eşleştirildi,
-                    yani misafir gezintisi de görünüyor.
+                    Gösterilen misafir istekleri <strong>siparişin geldiği IP adresiyle olası eşleşmedir</strong>.
+                    Ortak ağlarda başka kişilerin istekleri de bulunabilir; kesin kullanıcı hareketi sayılmamalıdır.
                     {data.ips.length ? (
                       <span className="ml-1 font-mono text-xs opacity-70">({data.ips.join(', ')})</span>
                     ) : null}

@@ -56,7 +56,7 @@ export default function WoodyNewsCarousel({
   return (
     <section className="w-full bg-gradient-to-b from-white to-gray-50 py-16 md:py-20">
       <div className="mx-auto mb-10 max-w-[1400px] px-6 md:px-12">
-        <h2 className="text-center text-[28px] font-bold text-text-secondary md:text-[36px] lg:text-[42px]">
+        <h2 className="text-center text-2xl font-bold text-text-secondary md:text-4xl lg:text-4xl">
           {title}
         </h2>
         <div className="mx-auto mt-4 h-1 w-20 bg-gradient-to-r from-brand-primary-light to-brand-primary" />
@@ -129,10 +129,10 @@ export default function WoodyNewsCarousel({
                   </div>
 
                   <div className="flex flex-1 flex-col p-4">
-                    <h3 className="line-clamp-2 text-[13px] font-bold leading-tight text-text-secondary md:text-[14px]">
+                    <h3 className="line-clamp-2 text-sm font-bold leading-tight text-text-secondary md:text-sm">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 line-clamp-3 text-[11px] leading-relaxed text-gray-600 md:text-[12px]">
+                    <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-gray-600 md:text-sm">
                       {item.summary}
                     </p>
                   </div>
@@ -148,11 +148,14 @@ export default function WoodyNewsCarousel({
               key={`${item.title}-dot`}
               type="button"
               onClick={() => scrollToCard(index)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                index === activeIndex ? 'w-6 bg-brand-primary-light' : 'w-2 bg-gray-300'
-              } ${FOCUS_RING}`}
+              className={`flex size-10 items-center justify-center rounded-full ${FOCUS_RING}`}
               aria-label={`${title} ${index + 1}`}
-            />
+              aria-current={index === activeIndex ? 'true' : undefined}
+            >
+              <span aria-hidden className={`h-2 rounded-full transition-all duration-300 ${
+                index === activeIndex ? 'w-6 bg-brand-primary-light' : 'w-2 bg-gray-300'
+              }`} />
+            </button>
           ))}
         </div>
       </div>

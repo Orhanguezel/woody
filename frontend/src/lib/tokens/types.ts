@@ -55,6 +55,7 @@ export interface DesignTokenColors {
 }
 
 export interface DesignTokenTypography {
+  font_family?: string;
   font_display: string;
   font_serif: string;
   font_sans: string;

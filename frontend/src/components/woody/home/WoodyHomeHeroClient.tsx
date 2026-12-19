@@ -1,5 +1,6 @@
 'use client';
 
+import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState } from 'react';
 
 import { tUi } from '@/i18n/staticUi';
@@ -51,43 +52,50 @@ export function WoodyHeroBackgroundVideo() {
 }
 
 export function WoodyHeroVideoButton({ locale }: { locale: string }) {
-  const [showVideo, setShowVideo] = useState(false);
+  const playLabel = tUi(locale, 'Play intro video');
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setShowVideo(true)}
-        className={`group mb-6 flex size-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-white/70 bg-transparent transition-all duration-300 hover:scale-110 hover:border-white ${FOCUS_RING}`}
-        aria-label={tUi(locale, 'Play intro video')}
-      >
-        <svg
-          aria-hidden
-          className="ml-1 size-[26px] text-white/80 group-hover:text-white"
-          fill="currentColor"
-          viewBox="0 0 24 24"
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
+        <button
+          type="button"
+          className={`group mb-6 flex size-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-white/70 bg-transparent transition-all duration-300 hover:scale-110 hover:border-white ${FOCUS_RING}`}
+          aria-label={playLabel}
         >
-          <path d="M8 5v14l11-7z" />
-        </svg>
-      </button>
-
-      {showVideo ? (
-        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/90 p-4">
-          <button
-            type="button"
-            onClick={() => setShowVideo(false)}
-            className={`absolute right-6 top-6 z-[1110] bg-transparent text-white/80 transition-colors hover:text-white ${FOCUS_RING}`}
-            aria-label={tUi(locale, 'Close video')}
+          <svg
+            aria-hidden
+            className="ml-1 size-[26px] text-white/80 group-hover:text-white"
+            fill="currentColor"
+            viewBox="0 0 24 24"
           >
-            <svg aria-hidden className="size-9" fill="none" viewBox="0 0 24 24">
-              <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
-            </svg>
-          </button>
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+      </Dialog.Trigger>
+
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[1100] bg-black/90" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[1110] flex items-center justify-center p-4"
+        >
+          <Dialog.Title className="sr-only">{playLabel}</Dialog.Title>
+          <Dialog.Close asChild>
+            <button
+              type="button"
+              className={`absolute right-6 top-6 flex size-11 items-center justify-center bg-transparent text-white/80 transition-colors hover:text-white ${FOCUS_RING}`}
+              aria-label={tUi(locale, 'Close video')}
+            >
+              <svg aria-hidden className="size-9" fill="none" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
+              </svg>
+            </button>
+          </Dialog.Close>
           <div className="aspect-video w-full max-w-[1100px]">
             <video autoPlay controls className="size-full rounded-lg" src={HERO_VIDEO} />
           </div>
-        </div>
-      ) : null}
-    </>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import { normalizeSiteTypography } from '@shared/shared-types/site-typography';
 
 import { getServerApiBase } from '@/i18n/apiBase.server';
 import { DEFAULT_TOKENS } from './defaults';
@@ -16,7 +17,7 @@ function mergeTokens(value: DesignTokens): DesignTokens {
     ...DEFAULT_TOKENS,
     ...value,
     colors: { ...DEFAULT_TOKENS.colors, ...value.colors },
-    typography: { ...DEFAULT_TOKENS.typography, ...value.typography },
+    typography: normalizeSiteTypography({ ...value.typography }),
     radius: { ...DEFAULT_TOKENS.radius, ...value.radius },
     shadows: { ...DEFAULT_TOKENS.shadows, ...value.shadows },
     branding: { ...DEFAULT_TOKENS.branding, ...value.branding },
@@ -31,7 +32,7 @@ export async function fetchDesignTokens(): Promise<DesignTokens> {
     if (!API_BASE) return DEFAULT_TOKENS;
 
     // getServerApiBase: host sonunda /api yoksa ekler — fetchSetting ile aynı kök.
-    const response = await fetch(`${API_BASE}/site_settings/design_tokens`, {
+    const response = await fetch(`${API_BASE}/site_settings/design_tokens?locale=*`, {
       next: { revalidate: 30, tags: ['design_tokens'] },
     });
 

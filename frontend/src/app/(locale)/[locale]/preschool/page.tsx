@@ -1,4 +1,5 @@
 import JsonLd from '@/seo/JsonLd';
+import RelatedGuides from '@/components/woody/RelatedGuides';
 import WoodyFallback from '@/components/woody/WoodyFallback';
 import { loadWoodyPageContent } from '@/components/woody/content-loader.server';
 import PreschoolPageClient from '@/components/woody/preschool/PreschoolPageClient';
@@ -23,6 +24,7 @@ export default async function PreschoolPage({ params }: Props) {
     <>
       <JsonLd id="woody-preschool" data={woodyPageGraph({ locale, pathname: PATHNAME, content, schemaType: 'EducationalOrganization' })} />
       <PreschoolPageClient content={content} locale={locale} />
+      <RelatedGuides locale={locale} keys={['plan', 'methods', 'local']} />
     </>
   );
 }

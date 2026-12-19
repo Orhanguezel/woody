@@ -30,7 +30,7 @@ export default function ContentViewerClient({
   const cleanTitle = title || ui.content || '';
 
   return (
-    <main className="min-h-screen bg-gray-950 pt-24 text-white">
+    <main className="overflow-hidden rounded-2xl bg-gray-950 pt-6 text-white">
       <div className="container pb-6">
         <Link
           href={`/${locale}/me/library`}

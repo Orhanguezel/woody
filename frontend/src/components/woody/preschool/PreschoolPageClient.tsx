@@ -140,7 +140,7 @@ export default function PreschoolPageClient({
         </video>
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative z-10 flex min-h-[620px] flex-col items-center justify-center px-4 pb-24 pt-10 text-center text-white sm:min-h-[600px] sm:px-6 md:min-h-[620px] md:py-24">
-          <h1 className="font-display text-[clamp(2.65rem,13vw,3.75rem)] font-black uppercase leading-[0.92] tracking-[0.06em] text-white drop-shadow-2xl md:text-[80px] md:tracking-[0.08em] lg:text-[104px]">
+          <h1 className="font-display text-hero-title font-black uppercase leading-[0.92] tracking-[0.06em] text-white drop-shadow-2xl md:text-7xl md:tracking-[0.08em] lg:text-8xl">
             {content.hero?.title || content.title}
           </h1>
           <button
@@ -168,7 +168,7 @@ export default function PreschoolPageClient({
 
       <section className="bg-gradient-to-r from-yellow-400 via-yellow-500 to-orange-400 py-4 shadow-md">
         <div className="mx-auto max-w-[1400px] px-6">
-          <h2 className="text-center font-display text-[22px] font-bold leading-tight tracking-[0.08em] text-white drop-shadow sm:text-[24px] sm:tracking-[0.12em] md:text-[32px] md:tracking-[0.15em]">
+          <h2 className="text-center font-display text-lg font-bold leading-tight tracking-[0.08em] text-white drop-shadow sm:text-xl sm:tracking-[0.12em] md:text-3xl md:tracking-[0.15em]">
             {content.eyebrow}
           </h2>
         </div>
@@ -176,9 +176,57 @@ export default function PreschoolPageClient({
 
       <section className="bg-white py-6">
         <div className="mx-auto max-w-[1000px] px-6 text-center">
-          <p className="text-[16px] font-medium text-gray-700 md:text-[18px]">{intro || setSection.title}</p>
+          <p className="text-base font-medium text-gray-700 md:text-base">{intro || setSection.title}</p>
         </div>
       </section>
+
+      {locale === 'tr' ? (
+        <section className="bg-white py-10 md:py-14" aria-labelledby="preschool-materials">
+          <div className="mx-auto max-w-[1000px] px-6">
+            <h2 id="preschool-materials" className="mb-5 text-2xl font-semibold text-gray-900 md:text-3xl">
+              Okul Serisi setleri ve seviyeleri
+            </h2>
+            <table className="w-full table-fixed border-collapse text-left text-sm leading-6 md:text-base">
+              <caption className="sr-only">Öğretmen ve öğrenci materyali, seviyeler ve kurum koşulu</caption>
+              <thead className="bg-gray-50 text-gray-900">
+                <tr>
+                  <th scope="col" className="w-[34%] px-3 py-3 md:px-4">Başlık</th>
+                  <th scope="col" className="px-3 py-3 md:px-4">Kurumda nasıl kullanılır?</th>
+                </tr>
+              </thead>
+              <tbody className="text-gray-700">
+                <tr className="border-b border-gray-200">
+                  <th scope="row" className="px-3 py-3 align-top font-semibold md:px-4">Öğretmen seti</th>
+                  <td className="px-3 py-3 md:px-4">Haftalık plan, oyun ve görsellerle sınıfta aynı temayı işler.</td>
+                </tr>
+                <tr className="border-b border-gray-200">
+                  <th scope="row" className="px-3 py-3 align-top font-semibold md:px-4">Öğrenci seti</th>
+                  <td className="px-3 py-3 md:px-4">Çocuklar temayı kitap ve sınıf etkinlikleriyle tekrar eder. Hikâye ve şarkı çalışmaları tekrarı destekler.</td>
+                </tr>
+                <tr className="border-b border-gray-200">
+                  <th scope="row" className="px-3 py-3 align-top font-semibold md:px-4">Dört seviye</th>
+                  <td className="px-3 py-3 md:px-4">Basic, Junior, Senior ve PRO. Başlangıç seviyesi seçilirken yaş ve İngilizce deneyimi birlikte değerlendirilir.</td>
+                </tr>
+                <tr className="border-b border-gray-200">
+                  <th scope="row" className="px-3 py-3 align-top font-semibold md:px-4">Kurum koşulu</th>
+                  <td className="px-3 py-3 md:px-4">Okul Serisi için kurum mevcudu en az 30 öğrenci. Öğretmen seti, anlaşma sağlanan kurumlara öğrenci setleriyle birlikte sunulur.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="mt-5 max-w-[780px] text-sm leading-7 text-gray-700 md:text-base">
+              Örneğin beş yaş grubunda öğretmen renk kartlarıyla “Show me red” yönergesini verir, çocuklar kart seçme ve hareket oyunuyla tekrar eder.{' '}
+              <Link href="/tr/blog/5-yas-ingilizce-ders-programi" className={`font-semibold text-gray-900 underline underline-offset-2 ${FOCUS_RING}`}>
+                Haftalık örnek ders planını inceleyin
+              </Link>
+              .{' '}
+              <Link href="#quote-form" className={`font-semibold text-gray-900 underline underline-offset-2 ${FOCUS_RING}`}>
+                Kurumunuz için teklif formunu açın
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       <section className="bg-gray-50 py-10 md:py-14">
         <div className="mx-auto max-w-[1100px] px-6 md:px-12">
@@ -198,7 +246,7 @@ export default function PreschoolPageClient({
                     className="absolute inset-0 size-full"
                   />
                 </div>
-                <p className="mt-4 text-center text-[18px] font-bold tracking-wide text-gray-800 md:text-[22px]">
+                <p className="mt-4 text-center text-base font-bold tracking-wide text-gray-800 md:text-lg">
                   {label}
                 </p>
               </div>
@@ -207,8 +255,8 @@ export default function PreschoolPageClient({
 
           {notice ? (
             <div className="mt-8 rounded-xl border border-gray-200 bg-white px-5 py-4">
-              <p className="text-[13px] leading-[1.7] text-gray-700 md:text-[14px]">
-                <span className="mr-1.5 text-[18px] font-bold text-red-500">!</span>
+              <p className="text-sm leading-[1.7] text-gray-700 md:text-sm">
+                <span className="mr-1.5 text-base font-bold text-red-500">!</span>
                 {notice}
               </p>
             </div>
@@ -222,13 +270,13 @@ export default function PreschoolPageClient({
             <Image src={DIGITAL_BANNER_IMAGE} alt="" aria-hidden fill sizes="100vw" className="object-cover" />
             <div className="absolute left-8 top-8 max-w-[380px] md:left-12 md:top-12 md:max-w-[420px] lg:left-16 lg:top-16">
               <div className="rounded-xl bg-white/90 px-6 py-5 backdrop-blur-sm md:px-7 md:py-6">
-                <h2 className="text-[22px] font-semibold leading-tight text-gray-900 md:text-[28px]">
+                <h2 className="text-lg font-semibold leading-tight text-gray-900 md:text-2xl">
                   {pageUi.digitalTitle}
                 </h2>
-                <p className="mt-3 text-[13px] leading-relaxed text-gray-700 md:text-[14px]">
+                <p className="mt-3 text-sm leading-relaxed text-gray-700 md:text-sm">
                   {pageUi.digitalDescription}
                 </p>
-                <span className="mt-4 inline-flex rounded-lg bg-gray-900 px-5 py-2.5 text-[13px] font-medium text-white md:text-[14px]">
+                <span className="mt-4 inline-flex rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white md:text-sm">
                   {pageUi.digitalCta}
                 </span>
               </div>
@@ -239,7 +287,7 @@ export default function PreschoolPageClient({
 
       <section className="bg-white py-16 md:py-20">
         <div className="mx-auto max-w-[1200px] px-6 md:px-12">
-          <h2 className="mb-12 text-center text-[28px] font-light tracking-wide text-gray-900 md:text-[36px]">
+          <h2 className="mb-12 text-center text-2xl font-light tracking-wide text-gray-900 md:text-4xl">
             {levelsSection.title}
           </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
@@ -251,7 +299,7 @@ export default function PreschoolPageClient({
                     <button
                       type="button"
                       onClick={() => setSelectedLevel(level)}
-                      className={`flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[13px] font-medium text-gray-900 shadow-lg transition hover:bg-gray-100 md:text-[14px] ${FOCUS_RING}`}
+                      className={`flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-gray-900 shadow-lg transition hover:bg-gray-100 md:text-sm ${FOCUS_RING}`}
                     >
                       <Play className="size-4" fill="currentColor" aria-hidden />
                       {videoWatch}
@@ -259,27 +307,27 @@ export default function PreschoolPageClient({
                   </div>
                 </div>
                 <div className="mt-4 text-center">
-                  <h3 className="relative inline-block text-[16px] font-semibold text-gray-800 md:text-[18px]">
+                  <h3 className="relative inline-block text-base font-semibold text-gray-800 md:text-base">
                     {level.copy?.title || level.name}
                     <span
                       className={`absolute bottom-0 left-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full ${LEVEL_UNDERLINE[index % LEVEL_UNDERLINE.length]}`}
                     />
                   </h3>
-                  <p className="mb-3 mt-1 text-[13px] text-gray-500">{level.copy?.description}</p>
+                  <p className="mb-3 mt-1 text-sm text-gray-500">{level.copy?.description}</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     <WhatsAppLink
                       phone="905331570373"
                       text={
                         (pageUi.quoteMessageTemplate || '').replace('{{level}}', level.name)
                       }
-                      className={`inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-[13px] font-medium text-white shadow-sm transition hover:bg-green-600 md:text-[14px] ${FOCUS_RING}`}
+                      className={`inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-green-600 md:text-sm ${FOCUS_RING}`}
                     >
                       {quote}
                     </WhatsAppLink>
                     {quoteForm?.linkLabel ? (
                       <a
                         href="#quote-form"
-                        className={`inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-[13px] font-medium text-gray-800 shadow-sm transition hover:bg-gray-50 md:text-[14px] ${FOCUS_RING}`}
+                        className={`inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-800 shadow-sm transition hover:bg-gray-50 md:text-sm ${FOCUS_RING}`}
                       >
                         {quoteForm.linkLabel}
                       </a>
@@ -297,16 +345,16 @@ export default function PreschoolPageClient({
       {content.faq?.length ? (
         <section className="bg-gray-50 py-16 md:py-20" aria-labelledby="preschool-faq-title">
           <div className="mx-auto max-w-[900px] px-6 md:px-12">
-            <h2 id="preschool-faq-title" className="text-center text-[28px] font-semibold text-gray-900 md:text-[36px]">
+            <h2 id="preschool-faq-title" className="text-center text-2xl font-semibold text-gray-900 md:text-4xl">
               {pageUi.faqTitle || 'Frequently Asked Questions'}
             </h2>
             <div className="mt-10 space-y-4">
               {content.faq.map((item) => (
                 <details key={item.question} className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                  <summary className={`cursor-pointer list-none pr-8 text-[17px] font-semibold text-gray-900 ${FOCUS_RING}`}>
+                  <summary className={`cursor-pointer list-none pr-8 text-base font-semibold text-gray-900 ${FOCUS_RING}`}>
                     {item.question}
                   </summary>
-                  <p className="mt-3 text-[15px] leading-7 text-gray-600">{item.answer}</p>
+                  <p className="mt-3 text-base leading-7 text-gray-600">{item.answer}</p>
                 </details>
               ))}
             </div>
@@ -335,8 +383,8 @@ export default function PreschoolPageClient({
                     />
                   </div>
                   <Icon className="sr-only" aria-hidden />
-                  <h3 className="mb-3 text-[19px] font-semibold tracking-tight text-gray-900">{item.title}</h3>
-                  <p className="px-3 text-[14px] leading-relaxed text-gray-500">{item.description}</p>
+                  <h3 className="mb-3 text-lg font-semibold tracking-tight text-gray-900">{item.title}</h3>
+                  <p className="px-3 text-sm leading-relaxed text-gray-500">{item.description}</p>
                 </Link>
               );
             })}
@@ -355,11 +403,11 @@ export default function PreschoolPageClient({
             >
               <X className="size-6" aria-hidden />
             </button>
-            <h3 className="mb-2 text-center text-[20px] font-bold text-gray-900 md:text-[24px]">
+            <h3 className="mb-2 text-center text-lg font-bold text-gray-900 md:text-xl">
               {selectedLevel.name}
             </h3>
             {selectedLevel.name === 'PRO Level' ? (
-              <p className="py-6 text-center text-[15px] leading-relaxed text-gray-600 md:text-[16px]">
+              <p className="py-6 text-center text-base leading-relaxed text-gray-600 md:text-base">
                 {pageUi.proMessage}
               </p>
             ) : (

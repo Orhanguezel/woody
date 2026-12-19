@@ -1,45 +1,37 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useMeQuery } from '@/integrations/rtk/hooks';
-import { tokenStore } from '@/integrations/rtk/token';
+import { useMeQuery } from '@/integrations/rtk/public/auth.endpoints';
 import type { User } from '@/integrations/shared';
 
 type AuthState = {
   isAuthenticated: boolean;
   /** True iken ME sorgusu hala beklemekte; redirect kararı vermeyin. */
   isLoading: boolean;
-  /** True olunca isAuthenticated nihai cevabı verir (token yok ya da ME tamamlandı). */
+  /** True olunca ilk oturum sorgusu tamamlanmıştır. */
   isReady: boolean;
   user: User | null;
 };
 
 export function useAuthStore(): AuthState {
-  const hasToken = typeof window !== 'undefined' ? !!tokenStore.get() : false;
-  const { data, isLoading, isFetching, isUninitialized, isError } = useMeQuery(undefined, {
-    skip: !hasToken,
-  });
+  // Cookie sessions are valid even without a localStorage bearer token.
+  const { data, isLoading, isUninitialized, isError } = useMeQuery();
 
   return useMemo<AuthState>(() => {
     const user = data?.user ?? null;
 
-    // Token yok → hemen "unauthenticated/ready" durumu
-    if (!hasToken) {
-      return { isAuthenticated: false, isLoading: false, isReady: true, user: null };
-    }
-
-    // Token var ama sorgu bitmedi → loading
-    const stillLoading = isUninitialized || isLoading || isFetching;
+    // İlk oturum sorgusu bitmeden giriş kararı verme; arka plan yenilemesinde kullanıcıyı gizleme.
+    const stillLoading = isUninitialized || isLoading;
     if (stillLoading && !isError) {
       return { isAuthenticated: false, isLoading: true, isReady: false, user: null };
     }
 
     // Sorgu bitti
     return {
-      isAuthenticated: !!user,
+      isAuthenticated: !isError && !!user,
       isLoading: false,
       isReady: true,
-      user,
+      user: isError ? null : user,
     };
-  }, [data, hasToken, isLoading, isFetching, isUninitialized, isError]);
+  }, [data, isLoading, isUninitialized, isError]);
 }

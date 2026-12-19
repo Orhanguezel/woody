@@ -56,7 +56,7 @@ export default function PaymentTrustStrip({ locale }: { locale: string }) {
 
   return (
     <div className="mb-6 flex flex-col items-center gap-4 border-t border-white/10 pt-6 md:flex-row md:justify-between">
-      <p className="flex items-center gap-2 text-[12px] text-gray-300">
+      <p className="flex items-center gap-2 text-sm text-gray-300">
         <Lock className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
         <span>{secureText}</span>
       </p>
@@ -66,7 +66,7 @@ export default function PaymentTrustStrip({ locale }: { locale: string }) {
           {cards.map((card) => (
             <li
               key={card}
-              className="rounded-md bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-gray-200"
+              className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-gray-200"
             >
               {card}
             </li>
@@ -77,7 +77,7 @@ export default function PaymentTrustStrip({ locale }: { locale: string }) {
       {hasProvider ? (
         <div className="flex items-center gap-2.5">
           {providerLabel ? (
-            <span className="text-[11px] uppercase tracking-[0.1em] text-gray-400">
+            <span className="text-xs uppercase tracking-[0.1em] text-gray-400">
               {providerLabel}
             </span>
           ) : null}
@@ -91,7 +91,7 @@ export default function PaymentTrustStrip({ locale }: { locale: string }) {
               unoptimized
             />
           ) : (
-            <span className="text-[13px] font-bold text-white">{providerName}</span>
+            <span className="text-sm font-bold text-white">{providerName}</span>
           )}
         </div>
       ) : null}

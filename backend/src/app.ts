@@ -18,6 +18,7 @@ import { getStorageSettings } from '@shared/shared-backend/modules/siteSettings'
 import { registerAllRoutes } from './routes';
 import { parseCorsOrigins, pickUploadsRoot, pickUploadsPrefix } from './app.helpers';
 import { startCommerceMeasurementWorker } from '@/modules/checkout/commerceMeasurement';
+import { startGscRefreshWorker } from '@/modules/searchConsole';
 
 export async function createApp() {
   const { default: buildFastify } =
@@ -86,6 +87,7 @@ export async function createApp() {
   await app.register(requestLoggerPlugin);
   await registerAllRoutes(app);
   startCommerceMeasurementWorker(app);
+  startGscRefreshWorker(app);
   registerErrorHandlers(app);
 
   return app;

@@ -33,6 +33,11 @@ export type LocalGuideContent = {
   faq?: { question: string; answer: string }[];
   relatedBlogs?: { slug: string; title: string }[];
   cta?: { title: string; description: string };
+  sources?: {
+    title: string;
+    description: string;
+    items: { title: string; url: string; scope: string }[];
+  };
 };
 
 const icons = [BookOpen, Users, Sparkles, GraduationCap, Trophy] as const;
@@ -128,10 +133,11 @@ export default function LocalIstanbulGuide({ content }: { content: LocalGuideCon
     <main className="min-h-screen bg-white text-gray-900">
       <section className="relative mt-[72px] overflow-hidden bg-gradient-to-b from-orange-50 via-white to-white px-6 py-16 md:py-24">
         <div className="mx-auto max-w-5xl text-center">
+          <Link href="/tr/lokal" className="mb-5 inline-block text-sm font-semibold text-blue-800 underline underline-offset-4">Tüm şehir rehberleri</Link>
           {content.hero?.eyebrow ? (
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-orange-600">{content.hero.eyebrow}</p>
           ) : null}
-          <h1 className="text-[40px] font-black leading-tight text-gray-950 md:text-[60px]">
+          <h1 className="text-4xl font-black leading-tight text-gray-950 md:text-6xl">
             {content.hero?.title || content.title}
             {content.hero?.accentTitle ? <span className="block text-orange-600">{content.hero.accentTitle}</span> : null}
           </h1>
@@ -183,6 +189,20 @@ export default function LocalIstanbulGuide({ content }: { content: LocalGuideCon
               </section>
             ) : null}
 
+            {content.sources ? (
+              <section id="kaynaklar" className="mt-12 scroll-mt-24 rounded-xl border border-gray-200 bg-gray-50 p-6">
+                <h2 className="text-2xl font-bold text-gray-900">{content.sources.title}</h2>
+                <p className="mt-4 leading-7 text-gray-700">{content.sources.description}</p>
+                <ul className="mt-5 space-y-5">
+                  {content.sources.items.map((source) => (
+                    <li key={source.url}>
+                      <a href={source.url} className={`font-semibold text-blue-800 underline underline-offset-4 ${FOCUS_RING}`}>{source.title}</a>
+                      <p className="mt-2 text-sm leading-6 text-gray-700">{source.scope}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {content.relatedBlogs?.length ? (
               <section className="mt-16 border-t-2 border-gray-100 pt-12">
                 <div className="mb-6 flex items-center gap-3">
@@ -192,7 +212,7 @@ export default function LocalIstanbulGuide({ content }: { content: LocalGuideCon
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {content.relatedBlogs.map((blog) => (
                     <Link key={blog.slug} href={`/tr/blog/${blog.slug}`} className={`block rounded-xl border border-gray-200 p-5 transition hover:border-orange-300 hover:bg-orange-50 ${FOCUS_RING}`}>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-orange-600">BLOG</p>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-orange-600">BLOG</p>
                       <h3 className="font-bold text-gray-900">{blog.title}</h3>
                     </Link>
                   ))}

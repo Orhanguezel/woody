@@ -17,7 +17,6 @@ import JsonLd from '@/seo/JsonLd';
 import { graph, org, website } from '@/seo/jsonld';
 import type { PublicMenuItemDto } from '@/integrations/shared';
 import {
-  getDefaultContactInfo,
   getDefaultSocialUrls,
   getOrgJsonLdDescription,
   getPlaceholderSameAsUrls,
@@ -30,6 +29,7 @@ import {
 import { WOODY_LOCALES } from '@/components/woody/routes';
 import FloatingCartButton from '@/features/cart/FloatingCartButton';
 import { loadPageContent } from '@/config/pages/loader';
+import { loadContactDetails } from './contact/contact-details.server';
 
 const API_BASE = getPublicApiBaseUrl().replace(/\/+$/, '');
 
@@ -107,9 +107,11 @@ export default async function LocaleRootLayout({
   // proxy.ts bilinmeyen segmentleri /tr'ye yonlendirir; yine de lang icin sanitize et
   const locale = (WOODY_LOCALES as readonly string[]).includes(rawLocale) ? rawLocale : 'tr';
   // SSR fetch: header menu items — hidrasyon mismatch'i önlemek için server'da çekilir
-  const initialMenuItems = await fetchHeaderMenuItems(locale);
-  const storeCopy = await loadPageContent<{ ui?: { cartTitle?: string } }>('store-products', locale);
-  const contact = getDefaultContactInfo();
+  const [initialMenuItems, storeCopy, contact] = await Promise.all([
+    fetchHeaderMenuItems(locale),
+    loadPageContent<{ ui?: { cartTitle?: string } }>('store-products', locale),
+    loadContactDetails(locale),
+  ]);
   const founder = getSiteAuthor(locale);
   const aboutUrl = `${SITE_URL}/${locale}/about`;
 
@@ -123,6 +125,17 @@ export default async function LocaleRootLayout({
       description: getOrgJsonLdDescription(locale),
       ...(contact.phone ? { telephone: contact.phone } : {}),
       ...(contact.email ? { email: contact.email } : {}),
+      ...(contact.address.addressLocality && contact.address.addressCountry
+        ? {
+            address: {
+              addressLocality: contact.address.addressLocality,
+              addressCountry: contact.address.addressCountry,
+              ...(contact.address.streetAddress ? { streetAddress: contact.address.streetAddress } : {}),
+              ...(contact.address.addressRegion ? { addressRegion: contact.address.addressRegion } : {}),
+              ...(contact.address.postalCode ? { postalCode: contact.address.postalCode } : {}),
+            },
+          }
+        : {}),
       contactPoint: [
         {
           contactType: 'customer support',

@@ -41,11 +41,11 @@ export default function LibraryPageClient({
 
       <section className="bg-gradient-to-b from-gray-50 to-white py-16 md:py-20">
         <div className="mx-auto max-w-[1000px] px-6 text-center md:px-12">
-          <h1 className="mb-6 text-[36px] font-light leading-tight text-gray-900 md:text-[48px] lg:text-[56px]">
+          <h1 className="mb-6 text-4xl font-light leading-tight text-gray-900 md:text-5xl lg:text-6xl">
             {content.hero?.title || content.title}
           </h1>
           {paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mx-auto mb-4 max-w-[800px] text-[16px] leading-[1.8] text-gray-600 md:text-[18px]">
+            <p key={paragraph} className="mx-auto mb-4 max-w-[800px] text-base leading-[1.8] text-gray-600 md:text-base">
               {paragraph}
             </p>
           ))}

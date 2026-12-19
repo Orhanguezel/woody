@@ -78,7 +78,7 @@ export default function WoodyPage({ content, locale }: { content: WoodyPageConte
                 {hero?.eyebrow || content.eyebrow}
               </p>
             ) : null}
-            <h1 className="mt-5 max-w-4xl text-balance font-display text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[0.98] text-[var(--gm-text)]">
+            <h1 className="mt-5 max-w-4xl text-balance font-display text-page-title font-extrabold leading-[0.98] text-[var(--gm-text)]">
               {hero?.title || content.title}
             </h1>
             {(hero?.subtitle || hero?.description || content.description) ? (

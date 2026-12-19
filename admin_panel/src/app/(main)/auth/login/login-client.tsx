@@ -13,6 +13,7 @@ import { useLocaleContext } from "@/i18n";
 import { FOCUS_RING } from "@/lib/a11y";
 import { getAdminAppName } from "@/lib/admin-brand";
 
+import { GoogleAdminLogin } from "../_components/google-admin-login";
 import { LoginForm } from "../_components/login-form";
 
 function LoginFormFallback() {
@@ -103,6 +104,7 @@ export function LoginClient({ branding }: { branding: AdminBrandingConfig }) {
           <div className="space-y-6 rounded-lg border border-[#ffd24b]/45 bg-white/82 p-6 shadow-[0_26px_80px_rgba(11,31,58,0.14)] backdrop-blur sm:p-8">
             <Suspense fallback={<LoginFormFallback />}>
               <LoginForm />
+              <GoogleAdminLogin />
             </Suspense>
 
             <div className="border-[#ffd24b]/55 border-t pt-4">

@@ -11,6 +11,7 @@ import AddToCartButton from './AddToCartButton';
 import { tokenStore } from '@/integrations/rtk/token';
 import type { StoreProduct, StoreUiCopy } from './types';
 import { assuranceHrefs, storeAssurance } from './assurance';
+import { tUi } from '@/i18n/staticUi';
 
 type LibraryItem = {
   productId?: string;
@@ -29,10 +30,12 @@ export default function WoodyStoreProductDetail({
   product,
   locale,
   ui = {},
+  children,
 }: {
   product: StoreProduct;
   locale: string;
   ui?: StoreUiCopy;
+  children?: React.ReactNode;
 }) {
   const [libraryItem, setLibraryItem] = React.useState<LibraryItem | null>(null);
   const [message, setMessage] = React.useState('');
@@ -227,7 +230,7 @@ export default function WoodyStoreProductDetail({
           ) : null}
           {product.purchaseMode === 'online' && unitPrice > 0 && !product.isFree ? (
             // Teslimat / iade / odeme guvencesi urun kararina yakin; hedefler CMS yasal sayfalari.
-            <div className="mt-4 grid gap-1.5 text-[13px] font-semibold text-gray-600" data-testid="store-assurance">
+            <div className="mt-4 grid gap-1.5 text-sm font-semibold text-gray-600" data-testid="store-assurance">
               {product.hasPhysical ? (
                 <Link href={assuranceHrefs(locale).shipping} className={`inline-flex items-center gap-2 hover:text-orange-700 ${FOCUS_RING}`}>
                   <Truck className="size-4 shrink-0 text-emerald-700" aria-hidden />
@@ -244,6 +247,17 @@ export default function WoodyStoreProductDetail({
               </span>
             </div>
           ) : null}
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-800">
+            <Link href={`/${locale}/level-finder`} className={`underline underline-offset-2 hover:text-blue-950 ${FOCUS_RING}`}>
+              {tUi(locale, 'Level finder')}
+            </Link>
+            <Link href={`/${locale}/preschool`} className={`underline underline-offset-2 hover:text-blue-950 ${FOCUS_RING}`}>
+              {tUi(locale, 'School')}
+            </Link>
+            <Link href={`/${locale}/home-tutor`} className={`underline underline-offset-2 hover:text-blue-950 ${FOCUS_RING}`}>
+              {tUi(locale, 'Home & Private Lesson')}
+            </Link>
+          </div>
           {libraryItem ? (
             <p className="mt-4 text-sm font-semibold text-green-700">{remainingText(libraryItem, ui)}</p>
           ) : null}
@@ -263,11 +277,11 @@ export default function WoodyStoreProductDetail({
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <div className="mb-2 flex flex-wrap gap-2">
-                          <span className="rounded-full bg-gray-100 px-2 py-1 text-[11px] font-bold uppercase">
+                          <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-bold uppercase">
                             {content.kind === 'physical' ? (ui.physical || '') : content.mediaType || ui.digital || ''}
                           </span>
                           {content.isPreview ? (
-                            <span className="rounded-full bg-green-50 px-2 py-1 text-[11px] font-bold text-green-700">
+                            <span className="rounded-full bg-green-50 px-2 py-1 text-xs font-bold text-green-700">
                               {ui.preview || ''}
                             </span>
                           ) : null}
@@ -300,6 +314,7 @@ export default function WoodyStoreProductDetail({
           </div>
         </section>
       ) : null}
+      {children}
     </main>
   );
 }

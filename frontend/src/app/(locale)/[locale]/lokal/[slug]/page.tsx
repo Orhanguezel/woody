@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import JsonLd from '@/seo/JsonLd';
 import LocalIstanbulGuide from '@/components/woody/local/LocalIstanbulGuide';
+import LocalCityNavigation from '@/components/woody/local/LocalCityNavigation';
 import type { LocalGuideContent } from '@/components/woody/local/LocalIstanbulGuide';
 import { woodyMetadata, woodyPageGraph } from '@/components/woody/seo';
 import { loadPageContent } from '@/config/pages/loader';
@@ -26,7 +27,7 @@ function cloneForCity(content: LocalGuideContent, city: string): LocalGuideConte
   cloned.hero = {
     ...(cloned.hero ?? {}),
     title: `${city} Anaokulu İngilizce Eğitimi`,
-    description: `${city}'daki anaokulu yöneticileri ve öğretmenleri için 3-6 yaş grubunda İngilizce öğretiminin bilimsel temellerinden uygulamaya, ideal müfredattan doğru materyal seçimine kadar kapsamlı rehber.`,
+    description: `${city}'daki anaokulu yöneticileri ve öğretmenleri için İngilizce programı, materyal ve öğretmen desteğini değerlendirme rehberi. Genel seçim ölçütleri içerir; şehirde uygulanmış bir sınıf vakası veya okul listesi değildir.`,
   };
   return cloned;
 }
@@ -56,7 +57,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
   const route = LOCAL_CITY_ROUTES[slug];
-  if (locale !== 'tr' || !route) return {};
+  if (locale !== 'tr' || !route) notFound();
   const base = await loadPageContent<LocalGuideContent>('local-istanbul', 'tr');
   if (!base) return {};
   const raw = cloneForCity(base, route.city);
@@ -76,8 +77,9 @@ export default async function LocalCityPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd id={`woody-local-${route.locality.toLowerCase()}`} data={woodyPageGraph({ locale, pathname, content, schemaType: 'LocalBusiness' })} />
+      <JsonLd id={`woody-local-${route.locality.toLowerCase()}`} data={woodyPageGraph({ locale, pathname, content })} />
       <LocalIstanbulGuide content={raw} />
+      <LocalCityNavigation currentSlug={slug} />
     </>
   );
 }

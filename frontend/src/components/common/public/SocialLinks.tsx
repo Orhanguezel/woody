@@ -97,7 +97,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
             className={`inline-flex ${sz.box} items-center justify-center rounded-full no-underline shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.22)] ${toneCls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gm-primary)]/40 focus-visible:ring-offset-2`}
           >
             <Icon className={`${sz.icon} ${iconClassName ?? ''}`} />
-            {withLabels ? <span className="ml-2 text-[13px] leading-none">{label}</span> : null}
+            {withLabels ? <span className="ml-2 text-sm leading-none">{label}</span> : null}
           </Link>
         </li>
       ))}

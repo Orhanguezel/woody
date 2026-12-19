@@ -59,11 +59,11 @@ export default function FeaturesNew({
     <section className="py-32 px-6 bg-[var(--gm-bg-deep)] relative border-t border-[var(--gm-border-soft)]">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-24 reveal">
-          <span className="font-display text-[11px] tracking-[0.42em] text-[var(--gm-gold-deep)] uppercase mb-6 block">
+          <span className="font-display text-xs tracking-[0.42em] text-[var(--gm-gold-deep)] uppercase mb-6 block">
             {copy.eyebrow}
           </span>
           <h2
-            className="font-serif text-[clamp(2.5rem,5vw,4.5rem)] font-light leading-tight text-[var(--gm-text)]"
+            className="font-serif text-section-title font-light leading-tight text-[var(--gm-text)]"
             dangerouslySetInnerHTML={{ __html: copy.title }}
           />
         </div>
@@ -80,13 +80,13 @@ export default function FeaturesNew({
                 className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 items-center reveal"
               >
                 <div className={isRtl ? 'md:order-2' : ''}>
-                  <div className="font-display text-[14px] tracking-[0.2em] text-[var(--gm-gold)] mb-6">{feat.num}</div>
+                  <div className="font-display text-sm tracking-[0.2em] text-[var(--gm-gold)] mb-6">{feat.num}</div>
                   <h3
                     className="font-serif text-3xl lg:text-4xl text-[var(--gm-text)] leading-snug mb-6 [&>em]:text-[var(--gm-gold)] [&>em]:italic"
                     dangerouslySetInnerHTML={{ __html: feat.title }}
                   />
                   <p className="text-[var(--gm-text-dim)] font-light leading-relaxed text-lg mb-8">{feat.body}</p>
-                  <div className="flex flex-wrap gap-4 font-display text-[9px] tracking-[0.3em] uppercase text-[var(--gm-gold-deep)]">
+                  <div className="flex flex-wrap gap-4 font-display text-xs tracking-[0.3em] uppercase text-[var(--gm-gold-deep)]">
                     {feat.meta.map((m, i) => (
                       <span key={i} className="border border-[var(--gm-gold)]/30 py-2 px-4 rounded-full">
                         {m}
@@ -110,7 +110,7 @@ export default function FeaturesNew({
                       <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[var(--gm-text)]/90 via-[var(--gm-text)]/40 to-transparent">
                         <div className="flex items-center gap-3">
                           <div className="w-2 h-2 rounded-full bg-[var(--gm-gold)] animate-pulse shadow-[0_0_10px_var(--gm-gold)]" />
-                          <span className="font-display text-[10px] tracking-[0.25em] text-[var(--gm-gold)] uppercase font-medium">
+                          <span className="font-display text-xs tracking-[0.25em] text-[var(--gm-gold)] uppercase font-medium">
                             {feat.overlayLabel}
                           </span>
                         </div>

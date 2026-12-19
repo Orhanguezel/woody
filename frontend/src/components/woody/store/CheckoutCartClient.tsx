@@ -251,19 +251,21 @@ export default function CheckoutCartClient({
 
   if (!isReady || !isAuthenticated || legacyProductSlug) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fff9ee] pt-28">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#fff9ee] pt-28">
+        <h1 className="font-display text-2xl font-bold text-[#24333f]">{ui.stepPayment || ui.cartTitle || 'Checkout'}</h1>
         <Loader2 className="h-8 w-8 animate-spin text-[#f58220]" aria-label={ui.loading || ''} />
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#fff9ee] pb-16 pt-28 text-[#24333f] lg:pt-32">
+    <main className="min-h-screen bg-[#fff9ee] pb-16 pt-28 text-[#24333f] lg:pt-32">
       <div className="container max-w-[1120px]">
+        <h1 className="mb-5 font-display text-2xl font-bold">{ui.stepPayment || ui.cartTitle || 'Checkout'}</h1>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href={`/${locale}/cart`}
-            className={`inline-flex items-center gap-1.5 text-[13px] font-black text-[#d96f12] transition hover:text-[#b85c0e] ${FOCUS_RING}`}
+            className={`inline-flex items-center gap-1.5 text-sm font-black text-[#d96f12] transition hover:text-[#b85c0e] ${FOCUS_RING}`}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             {ui.cartTitle || ui.back || ''}
@@ -273,8 +275,8 @@ export default function CheckoutCartClient({
 
         {lines.length === 0 ? (
           <div className="mt-6 rounded-3xl bg-white p-10 text-center shadow-[0_14px_42px_rgba(49,64,79,0.08)] ring-1 ring-[#eadfce]">
-            <p className="text-[15px] font-semibold text-[#5f6871]">{ui.cartEmpty || ''}</p>
-            <Link href={`/${locale}/store`} className={`mt-4 inline-flex rounded-full bg-[#f58220] px-5 py-2.5 text-[14px] font-black text-white ${FOCUS_RING}`}>
+            <p className="text-base font-semibold text-[#5f6871]">{ui.cartEmpty || ''}</p>
+            <Link href={`/${locale}/store`} className={`mt-4 inline-flex rounded-full bg-[#f58220] px-5 py-2.5 text-sm font-black text-white ${FOCUS_RING}`}>
               {ui.goToStore || ui.checkoutReturnToStore || ''}
             </Link>
           </div>
@@ -286,8 +288,8 @@ export default function CheckoutCartClient({
           <form onSubmit={submit} className="mt-6 grid gap-8 lg:grid-cols-[1fr_360px]" data-testid="checkout-form">
             <div className="space-y-6">
               <Section icon={<Mail className="h-4 w-4" aria-hidden />} title={ui.contactInfo}>
-                <p className="text-[15px] font-bold">{account.name}</p>
-                <p className="text-[14px] text-[#68727b]" data-testid="checkout-email">{account.email}</p>
+                <p className="text-base font-bold">{account.name}</p>
+                <p className="text-sm text-[#68727b]" data-testid="checkout-email">{account.email}</p>
               </Section>
 
               {needsShipping ? (
@@ -311,14 +313,14 @@ export default function CheckoutCartClient({
 
               <Section icon={<Receipt className="h-4 w-4" aria-hidden />} title={ui.billingAddress} testId="billing-section">
                 {needsShipping ? (
-                  <label className="mb-4 flex items-center gap-2.5 text-[14px] font-bold text-[#24333f]">
+                  <label className="mb-4 flex items-center gap-2.5 text-sm font-bold text-[#24333f]">
                     <input type="checkbox" checked={billingSame} onChange={(event) => setBillingSame(event.target.checked)} className="h-4 w-4 accent-[#f58220]" />
                     {ui.billingSameAsShipping}
                   </label>
                 ) : null}
                 {needsShipping && billingSame ? (
                   shippingEntry ? (
-                    <p className="rounded-xl bg-[#fff9ee] p-3 text-[13px] font-semibold text-[#5f6871] ring-1 ring-[#f0dcb6]/70">
+                    <p className="rounded-xl bg-[#fff9ee] p-3 text-sm font-semibold text-[#5f6871] ring-1 ring-[#f0dcb6]/70">
                       {invoiceSummary(shippingEntry, ui)}
                     </p>
                   ) : null
@@ -339,7 +341,7 @@ export default function CheckoutCartClient({
 
               <div className="rounded-3xl bg-white p-5 ring-1 ring-[#eadfce] md:p-7">
                 {ui.termsContract || ui.termsInfo ? (
-                  <label className="flex items-start gap-2.5 text-[13px] leading-6 text-[#5f6871]">
+                  <label className="flex items-start gap-2.5 text-sm leading-6 text-[#5f6871]">
                     <input required type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} className="mt-1 h-4 w-4 accent-[#f58220]" />
                     <span>
                       <Link href={`/${locale}/on-bilgilendirme`} target="_blank" rel="noopener noreferrer" className={`font-bold underline ${FOCUS_RING}`}>
@@ -353,7 +355,7 @@ export default function CheckoutCartClient({
                   </label>
                 ) : null}
                 {ui.termsKvkkAccept ? (
-                  <label className="mt-3 flex items-start gap-2.5 text-[13px] leading-6 text-[#5f6871]">
+                  <label className="mt-3 flex items-start gap-2.5 text-sm leading-6 text-[#5f6871]">
                     <input required type="checkbox" checked={kvkk} onChange={(event) => setKvkk(event.target.checked)} className="mt-1 h-4 w-4 accent-[#f58220]" />
                     <span>
                       {ui.termsKvkk ? (
@@ -371,40 +373,40 @@ export default function CheckoutCartClient({
             </div>
 
             <aside className="h-fit space-y-5 rounded-3xl bg-white p-6 shadow-[0_18px_48px_rgba(49,64,79,0.10)] ring-1 ring-[#eadfce] lg:sticky lg:top-28">
-              <p className="text-[13px] font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.orderSummary || ''}</p>
+              <p className="text-sm font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.orderSummary || ''}</p>
               <ul className="space-y-3">
                 {lines.map((item) => (
                   <li key={item.productId} className="flex items-center gap-3">
                     <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-linear-to-br from-[#fff3e0] to-[#eef6f3]">
                       {item.image ? <Image src={item.image} alt="" aria-hidden fill sizes="56px" className="object-contain p-1" /> : null}
                     </div>
-                    <span className="line-clamp-2 flex-1 text-[13px] font-semibold text-[#5f6871]">
+                    <span className="line-clamp-2 flex-1 text-sm font-semibold text-[#5f6871]">
                       {item.title} × {item.quantity}
                     </span>
-                    <span className="text-[13px] font-black">{money(item.unitPrice * item.quantity, locale)}</span>
+                    <span className="text-sm font-black">{money(item.unitPrice * item.quantity, locale)}</span>
                   </li>
                 ))}
               </ul>
               {shippingEntry && needsShipping ? (
-                <div className="rounded-xl bg-[#fff9ee] p-3 text-[12px] leading-5 text-[#5f6871] ring-1 ring-[#f0dcb6]/70">
+                <div className="rounded-xl bg-[#fff9ee] p-3 text-sm leading-5 text-[#5f6871] ring-1 ring-[#f0dcb6]/70">
                   <p className="font-black text-[#24333f]">{ui.shippingAddress}</p>
                   <p>{shippingEntry.name} · {[shippingEntry.district, shippingEntry.city].filter(Boolean).join(' / ')}</p>
                 </div>
               ) : null}
               <div className="flex items-center justify-between border-t border-[#f0dcb6]/70 pt-4">
-                <span className="text-[13px] font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.total}</span>
-                <span className="font-display text-[28px] font-black text-[#d96f12]">{money(total, locale)}</span>
+                <span className="text-sm font-black uppercase tracking-[0.1em] text-[#9a8a74]">{ui.total}</span>
+                <span className="font-display text-2xl font-black text-[#d96f12]">{money(total, locale)}</span>
               </div>
 
               {error ? (
-                <p className="rounded-lg bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700" role="alert">
+                <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">
                   {error}
                 </p>
               ) : null}
               {paymentUnavailable && quoteWhatsApp ? (
                 <div className="rounded-lg bg-[#eef6f3] px-4 py-3" role="alert">
-                  <p className="text-[13px] font-semibold text-[#0c8f74]">{ui.checkoutFailed}</p>
-                  <a href={`https://wa.me/${quoteWhatsApp}`} target="_blank" rel="noopener noreferrer" className={`mt-2 inline-flex rounded-full bg-[#0c8f74] px-4 py-2 text-[13px] font-black text-white ${FOCUS_RING}`}>
+                  <p className="text-sm font-semibold text-[#0c8f74]">{ui.checkoutFailed}</p>
+                  <a href={`https://wa.me/${quoteWhatsApp}`} target="_blank" rel="noopener noreferrer" className={`mt-2 inline-flex rounded-full bg-[#0c8f74] px-4 py-2 text-sm font-black text-white ${FOCUS_RING}`}>
                     WhatsApp
                   </a>
                 </div>
@@ -413,14 +415,14 @@ export default function CheckoutCartClient({
               <button
                 type="submit"
                 disabled={busy}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f58220] px-5 py-3.5 text-[15px] font-black text-white shadow-[0_10px_24px_rgba(245,130,32,0.35)] transition hover:bg-[#d96f12] disabled:opacity-60 ${FOCUS_RING}`}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f58220] px-5 py-3.5 text-base font-black text-white shadow-[0_10px_24px_rgba(245,130,32,0.35)] transition hover:bg-[#d96f12] disabled:opacity-60 ${FOCUS_RING}`}
                 data-testid="checkout-pay"
               >
                 {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <LockKeyhole className="h-5 w-5" aria-hidden />}
                 {busy ? ui.checkoutBusy : ui.payWithPaytr || ui.buyNow || ''}
               </button>
               <TrustList locale={locale} ui={ui} />
-              <Link href={`/${locale}/me/addresses`} className={`flex items-center justify-center gap-1.5 text-[12px] font-bold text-[#9a8a74] hover:text-[#d96f12] ${FOCUS_RING}`}>
+              <Link href={`/${locale}/me/addresses`} className={`flex items-center justify-center gap-1.5 text-sm font-bold text-[#9a8a74] hover:text-[#d96f12] ${FOCUS_RING}`}>
                 <MapPinned className="h-3.5 w-3.5" aria-hidden />
                 {ui.manageAddresses}
               </Link>
@@ -428,6 +430,6 @@ export default function CheckoutCartClient({
           </form>
         )}
       </div>
-    </div>
+    </main>
   );
 }

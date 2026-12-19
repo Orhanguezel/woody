@@ -37,7 +37,6 @@ export function org(input: {
   telephone?: string;
   email?: string;
   description?: string;
-  priceRange?: string;
   areaServed?: string | string[];
   contactPoint?: Array<{
     telephone?: string;
@@ -46,9 +45,16 @@ export function org(input: {
     availableLanguage?: string[];
   }>;
   founder?: { id?: string; name: string; url?: string };
+  address?: {
+    streetAddress?: string;
+    addressLocality: string;
+    addressRegion?: string;
+    postalCode?: string;
+    addressCountry: string;
+  };
 }): Thing {
   return {
-    '@type': ['Organization', 'ProfessionalService'],
+    '@type': 'Organization',
     ...(input.id ? { '@id': input.id } : {}),
     name: input.name,
     url: input.url,
@@ -56,6 +62,7 @@ export function org(input: {
     ...(input.sameAs?.length ? { sameAs: input.sameAs } : {}),
     ...(input.telephone ? { telephone: input.telephone } : {}),
     ...(input.email ? { email: input.email } : {}),
+    ...(input.address ? { address: { '@type': 'PostalAddress', ...input.address } } : {}),
     ...(input.contactPoint?.length
       ? {
           contactPoint: input.contactPoint.map((point) => ({
@@ -68,7 +75,6 @@ export function org(input: {
         }
       : {}),
     ...(input.description ? { description: input.description } : {}),
-    ...(input.priceRange ? { priceRange: input.priceRange } : {}),
     ...(input.areaServed
       ? {
           areaServed: (Array.isArray(input.areaServed) ? input.areaServed : [input.areaServed]).map((name) => ({
@@ -116,27 +122,30 @@ export function website(input: {
   return base;
 }
 
+type ProductOffer = {
+  price: number;
+  priceCurrency: string;
+  availability?: string;
+  url?: string;
+};
+
 export function product(input: {
   name: string;
   description?: string;
   image?: string | string[];
   sku?: string;
   brand?: string;
-  offers?:
-    | {
-        price: number;
-        priceCurrency: string;
-        availability?: string;
-        url?: string;
-      }
-    | Array<{
-        price: number;
-        priceCurrency: string;
-        availability?: string;
-        url?: string;
-      }>;
+  offers?: ProductOffer | ProductOffer[];
 }): Thing {
-  return { '@context': 'https://schema.org', '@type': 'Product', ...input };
+  const { brand, offers, ...properties } = input;
+  const offerNode = (offer: ProductOffer) => ({ '@type': 'Offer', ...offer });
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    ...properties,
+    ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
+    ...(offers ? { offers: Array.isArray(offers) ? offers.map(offerNode) : offerNode(offers) } : {}),
+  };
 }
 
 export function article(input: {
@@ -382,12 +391,14 @@ export function service(input: {
 export function itemList(input: {
   url: string;
   name?: string;
+  itemType?: 'Thing' | 'BlogPosting' | 'WebPage' | 'Person';
   items: Array<{
     name: string;
     url: string;
     image?: string;
     position?: number;
     rating?: { value: number; count: number };
+    article?: Pick<Parameters<typeof articleSchema>[0], 'author' | 'datePublished'>;
   }>;
 }): Thing {
   return {
@@ -400,8 +411,8 @@ export function itemList(input: {
       '@type': 'ListItem',
       position: it.position ?? i + 1,
       url: it.url,
-      item: {
-        '@type': 'Person',
+      item: it.article ? articleSchema({ ...it.article, headline: it.name, url: it.url, image: it.image }) : {
+        '@type': input.itemType ?? 'Thing',
         name: it.name,
         url: it.url,
         ...(it.image ? { image: it.image } : {}),
@@ -422,13 +433,13 @@ export function itemList(input: {
 }
 
 /**
- * Genişletilmiş Article schema — speakable + author + dateModified.
+ * Blog yazısında yazar, güncelleme tarihi ve okunabilir bölüm bilgisi.
  */
 export function articleEnhanced(input: {
   headline: string;
   description?: string;
   image?: string | string[];
-  datePublished: string; // ISO
+  datePublished?: string; // ISO; omitted when the source has no valid date
   dateModified?: string; // ISO
   author?: { id?: string; name: string; url?: string; jobTitle?: string; sameAs?: string[]; image?: string };
   publisherId?: string; // organization @id
@@ -438,13 +449,13 @@ export function articleEnhanced(input: {
 }): Thing {
   const node: Thing = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     headline: input.headline,
     ...(input.description ? { description: input.description } : {}),
     ...(input.image ? { image: input.image } : {}),
-    datePublished: input.datePublished,
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
     ...(input.dateModified ? { dateModified: input.dateModified } : {}),
-    ...(input.url ? { mainEntityOfPage: input.url } : {}),
+    ...(input.url ? { url: input.url, mainEntityOfPage: input.url } : {}),
     ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
   };
 

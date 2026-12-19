@@ -49,7 +49,7 @@ export function NotFoundContent({ locale, homePath }: Props) {
     <div className="relative flex flex-col items-center justify-center min-h-[75vh] px-4 text-center overflow-hidden">
       <div className="max-w-2xl w-full z-10 animate-fade-in">
         <div className="relative mb-6 overflow-hidden max-w-full">
-          <h1 className="text-8xl sm:text-9xl md:text-[14rem] font-serif font-light text-rose-100/40 select-none leading-none animate-slide-up">
+          <h1 className="text-8xl sm:text-9xl md:text-9xl font-serif font-light text-rose-100/40 select-none leading-none animate-slide-up">
             404
           </h1>
           <div className="absolute inset-0 flex items-center justify-center">

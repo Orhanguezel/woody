@@ -3,6 +3,8 @@
 // Shared Localization Utilities
 // =============================================================
 
+import { WOODY_SEO_LOCALES } from '@shared/shared-types/woody-seo-catalog';
+
 export const FALLBACK_LOCALE = 'tr'; // Default fallback if config missing
 
 /** RTL set sabit olabilir (bu bir “dil listesi yönetimi” değil, yazım yönü bilgisidir) */
@@ -175,15 +177,10 @@ function buildActiveSet(activeLocales?: string[]) {
   return new Set((activeLocales || []).map((x) => toShortLocale(x)).filter(Boolean));
 }
 
-function looksLikeLocale(seg: string): boolean {
-  const s = normLocaleTag(seg);
-  return /^[a-z]{2,3}(?:-[a-z]{2})?$/.test(s);
-}
-
 /**
  * Strips "/{locale}" prefix from a pathname.
  * - If activeLocales provided: strips only if prefix exists in activeLocales (strict).
- * - Else: strips if first segment looks like locale (heuristic).
+ * - Else: strips only a supported Woody locale, never short routes such as /me.
  */
 export function stripLocalePrefix(pathname: string, activeLocales?: string[]): string {
   const p = pathname.startsWith('/') ? pathname : `/${pathname}`;
@@ -194,7 +191,7 @@ export function stripLocalePrefix(pathname: string, activeLocales?: string[]): s
   const activeSet = buildActiveSet(activeLocales);
 
   const shouldStrip =
-    activeSet.size > 0 ? activeSet.has(cand) : looksLikeLocale(cand);
+    activeSet.size > 0 ? activeSet.has(cand) : WOODY_SEO_LOCALES.some((locale) => locale === cand);
 
   if (!shouldStrip) return p;
 

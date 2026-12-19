@@ -5,6 +5,8 @@
 
 'use client';
 
+import { tUi } from '@/i18n/staticUi';
+
 import React, { useState, useMemo, FormEvent } from 'react';
 import { useClientSearchParams } from '@/lib/useClientSearchParams';
 import Link from 'next/link';
@@ -13,7 +15,6 @@ import { useRouter } from 'next/navigation';
 import {
   useSignupMutation,
 } from '@/integrations/rtk/hooks';
-import { tokenStore } from '@/integrations/rtk/token';
 import { normalizeError } from '@/integrations/shared';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
 
@@ -26,6 +27,7 @@ import { getSampleEmailPlaceholder } from '@/lib/site-config';
 const Register: React.FC = () => {
   const router = useRouter();
   const locale = useLocaleShort();
+  const t = (key: string) => tUi(locale, key);
   const searchParams = useClientSearchParams();
   const { ui } = useUiSection('ui_auth', locale as any);
 
@@ -61,19 +63,19 @@ const Register: React.FC = () => {
     setFormError(null);
 
     if (!email.trim() || !password) {
-      setFormError(ui('register_error_required', 'E-posta ve şifre zorunludur.'));
+      setFormError(ui('register_error_required', t("E-posta ve şifre zorunludur.")));
       return;
     }
     if (password.length < 6) {
-      setFormError(ui('register_error_password_length', 'Şifre en az 6 karakter olmalıdır.'));
+      setFormError(ui('register_error_password_length', t("Password must be at least 6 characters.")));
       return;
     }
     if (password !== passwordAgain) {
-      setFormError(ui('register_error_password_mismatch', 'Şifreler eşleşmiyor.'));
+      setFormError(ui('register_error_password_mismatch', t("Passwords do not match.")));
       return;
     }
     if (!rulesAccepted) {
-      setFormError(ui('register_error_rules_required', 'Kullanım koşullarını ve KVKK metnini kabul etmelisiniz.'));
+      setFormError(ui('register_error_rules_required', t("Kullanım koşullarını ve KVKK metnini kabul etmelisiniz.")));
       return;
     }
 
@@ -92,8 +94,7 @@ const Register: React.FC = () => {
         },
       } as const;
 
-      const resp = await signup(payload).unwrap();
-      if (resp.access_token) tokenStore.set(resp.access_token);
+      await signup(payload).unwrap();
       router.push(
         `${localizePath(locale, '/verify-email')}?mode=pending&email=${encodeURIComponent(
           email.trim(),
@@ -119,15 +120,15 @@ const Register: React.FC = () => {
           
           <div className="text-center mb-8">
             <h3 className="text-3xl font-serif font-light text-text-primary mb-3">
-              {ui('register_title', 'Kayıt Ol')}
+              {ui('register_title', t("Kayıt Ol"))}
             </h3>
             <p className="text-text-secondary leading-relaxed">
-              {ui('register_lead_has_account', 'Zaten hesabınız var mı?')}{' '}
+              {ui('register_lead_has_account', t("Zaten hesabınız var mı?"))}{' '}
               <Link
                 href={loginHref}
                 className={`rounded-sm font-bold text-brand-primary transition-colors hover:text-brand-hover ${FOCUS_RING}`}
               >
-                {ui('register_login_link', 'Giriş yap')}
+                {ui('register_login_link', t("Sign in"))}
               </Link>
               .
             </p>
@@ -147,13 +148,13 @@ const Register: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="reg-fullname" className="block text-sm font-bold text-text-primary mb-1 uppercase tracking-wide">
-                {ui('register_fullname_label', 'Ad Soyad')}
+                {ui('register_fullname_label', t("Ad Soyad"))}
               </label>
               <input
                 id="reg-fullname"
                 type="text"
                 className={`${AUTH_FIELD_CLS} ${FOCUS_RING}`}
-                placeholder={ui('register_fullname_placeholder', 'Adınız ve soyadınız')}
+                placeholder={ui('register_fullname_placeholder', t("Adınız ve soyadınız"))}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 disabled={isLoading}
@@ -162,7 +163,7 @@ const Register: React.FC = () => {
 
             <div>
               <label htmlFor="reg-phone" className="block text-sm font-bold text-text-primary mb-1 uppercase tracking-wide">
-                {ui('register_phone_label', 'Telefon')}
+                {ui('register_phone_label', t("Phone"))}
               </label>
               <input
                 id="reg-phone"
@@ -177,7 +178,7 @@ const Register: React.FC = () => {
 
             <div>
               <label htmlFor="reg-email" className="block text-sm font-bold text-text-primary mb-1 uppercase tracking-wide">
-                {ui('register_email_label', 'E-posta')}
+                {ui('register_email_label', t("Email"))}
               </label>
               <input
                 id="reg-email"
@@ -198,13 +199,13 @@ const Register: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="reg-password" className="block text-sm font-bold text-text-primary mb-1 uppercase tracking-wide">
-                  {ui('register_password_label', 'Şifre')}
+                  {ui('register_password_label', t("Şifre"))}
                 </label>
                 <input
                   id="reg-password"
                   type="password"
                   className={`${AUTH_FIELD_CLS} ${FOCUS_RING}`}
-                  placeholder={ui('register_password_placeholder', 'Şifre')}
+                  placeholder={ui('register_password_placeholder', t("Şifre"))}
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -215,13 +216,13 @@ const Register: React.FC = () => {
 
               <div>
                 <label htmlFor="reg-password-again" className="block text-sm font-bold text-text-primary mb-1 uppercase tracking-wide">
-                  {ui('register_password_again_label', 'Tekrar')}
+                  {ui('register_password_again_label', t("Tekrar"))}
                 </label>
                 <input
                   id="reg-password-again"
                   type="password"
                   className={`${AUTH_FIELD_CLS} ${FOCUS_RING}`}
-                  placeholder={ui('register_password_again_placeholder', 'Şifreyi tekrar girin')}
+                  placeholder={ui('register_password_again_placeholder', t("Şifreyi tekrar girin"))}
                   autoComplete="new-password"
                   value={passwordAgain}
                   onChange={(e) => setPasswordAgain(e.target.value)}
@@ -241,8 +242,9 @@ const Register: React.FC = () => {
                 required
               />
               <label htmlFor="reg-rules" className="text-sm text-text-secondary leading-snug">
-                <Link href={localizePath(locale, '/kullanim-sartlari')} target="_blank" rel="noopener noreferrer" className={`rounded-sm text-brand-primary hover:underline ${FOCUS_RING}`}>Kullanım Koşullarını</Link> ve{' '}
-                <Link href={localizePath(locale, '/kvkk')} target="_blank" rel="noopener noreferrer" className={`rounded-sm text-brand-primary hover:underline ${FOCUS_RING}`}>KVKK Aydınlatma Metnini</Link> okudum, kabul ediyorum.
+                {t('Kabul ediyorum:')}{' '}
+                <Link href={localizePath(locale, '/kullanim-sartlari')} target="_blank" rel="noopener noreferrer" className={`rounded-sm text-brand-primary hover:underline ${FOCUS_RING}`}>{t("Kullanım Koşullarını")}</Link>{' '}{t('ve')}{' '}
+                <Link href={localizePath(locale, '/kvkk')} target="_blank" rel="noopener noreferrer" className={`rounded-sm text-brand-primary hover:underline ${FOCUS_RING}`}>{t("KVKK Aydınlatma Metnini")}</Link>
               </label>
             </div>
 
@@ -253,8 +255,8 @@ const Register: React.FC = () => {
                 disabled={isLoading}
               >
                 {signupState.isLoading
-                  ? ui('register_loading', 'Hesap oluşturuluyor...')
-                  : ui('register_submit', 'Kayıt Ol')}
+                  ? ui('register_loading', t("Hesap oluşturuluyor..."))
+                  : ui('register_submit', t("Kayıt Ol"))}
               </button>
             </div>
           </form>
@@ -265,7 +267,7 @@ const Register: React.FC = () => {
             </div>
             <div className="relative">
               <span className="px-3 bg-bg-card text-text-muted text-sm uppercase tracking-wider font-medium">
-                {ui('register_or', 'veya')}
+                {ui('register_or', t('veya'))}
               </span>
             </div>
           </div>
