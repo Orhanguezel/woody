@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Markadan bagimsiz sablon deploy — lokalden calistirilir.
-# Repoyu VPS'e rsync'ler, bun install + build yapar, PM2 ile (re)start eder.
+# Derlemeyi seçili işçi bilgisayarda yapar (lola-site-derle), kaynağı ve hazır çıktıyı VPS'e gönderir, PM2 ile (re)start eder.
 #
 # Slug ve portlar proje.json'dan; VPS bilgileri .secrets/credentials.env'den okunur.
 #
@@ -9,6 +9,7 @@
 #   ./deploy/deploy.sh admin          # sadece admin panel
 #   ./deploy/deploy.sh frontend       # sadece frontend
 #   ./deploy/deploy.sh backend admin  # birden fazla hedef
+#   ./deploy/deploy.sh --yalniz-derle # derler, sunucuya hiçbir şey göndermez
 #   ./deploy/deploy.sh --seed         # backend deploy + db:seed:nodrop (ilk kurulum)
 #   ./deploy/deploy.sh --fresh-seed   # backend + DROP+seed (DIKKAT: prod data silinir)
 #
@@ -49,6 +50,7 @@ for arg in "$@"; do
   case "$arg" in
     backend|admin|frontend) TARGETS+=("$arg") ;;
     all) TARGETS=(backend admin frontend) ;;
+    --yalniz-derle) export YALNIZ_DERLE=1 ;;
     --seed)        SEED_MODE="nodrop" ;;
     --fresh-seed)  SEED_MODE="fresh" ;;
     *) echo "Bilinmeyen arguman: $arg"; exit 2 ;;
@@ -72,6 +74,23 @@ echo "$SHA" > "$SRC/REVISION"
 
 echo "Proje: $SLUG → $SSH_TARGET:$DEPLOY_PATH  (hedefler: ${TARGETS[*]}, commit ${SHA:0:12})"
 
+say "Derleme (işçi bilgisayarlar): ${TARGETS[*]}"
+# ─── 0b. Derleme ─ işçide, çalışan sürüme ve koda dokunmadan ─────────────────────
+# Sunucu 2026-12-24'e kadar kendisi derliyordu; derleme düşerse artık sunucuda hiçbir şey değişmez.
+cd "$ROOT"
+# Site sayfaları herkese açık API'den dolar; adres sunucudaki ayardan okunur, koda alan adı yazılmaz.
+site="$(remote "sed -nE 's/^NEXT_PUBLIC_SITE_URL=\"?(https:[^\" ]+[^\"\/ ]).*/\1/p' '$DEPLOY_PATH/frontend/.env' '$DEPLOY_PATH/frontend/.env.local' 2>/dev/null | tail -n 1")"
+api=(--genel "$BACKEND_PORT=$site" --kapali "$FRONTEND_PORT" --kapali "$ADMIN_PORT")
+build() { lola-site-derle "$SSH_TARGET" "$DEPLOY_PATH" "$SHA" "$@" -- 'bun run build'; }
+# İşler birbirinden bağımsızdır, boş işçilere paralel dağılır.
+jobs=()
+if has backend;  then build backend/dist dist.yeni & jobs+=($!); fi
+if has admin;    then build admin_panel/.next .next.yeni "${api[@]}" & jobs+=($!); fi
+if has frontend; then build frontend/.next .next.yeni "${api[@]}" & jobs+=($!); fi
+failed=0; for j in "${jobs[@]}"; do wait "$j" || failed=1; done
+[[ "$failed" == 0 ]] || { echo "❌ Derleme başarısız, sunucu değişmedi"; exit 1; }
+[[ "${YALNIZ_DERLE:-0}" != 1 ]] || { ok "Yalnız derlendi, sunucu değişmedi"; exit 0; }
+
 # ─── 1. Repo → VPS rsync ─────────────────────────────────────────────────────────
 # --delete sunucuda yerelde olmayan her şeyi siler. Sunucuda üretilen yedekler (/backups)
 # ve yerel araç çıktıları (/output, /.playwright-cli) hariç tutulur: 2026-09-26'da bir
@@ -88,6 +107,8 @@ rsync -avz --delete \
   --exclude='/.playwright-cli' \
   --exclude='.next/' \
   --exclude='.next.previous/' \
+  --exclude='.next.yeni/' \
+  --exclude='dist.yeni/' \
   --exclude='.build-*/' \
   --exclude='dist/' \
   --exclude='.env' \
@@ -150,16 +171,17 @@ BASH
 
 # ─── 3. Backend ──────────────────────────────────────────────────────────────────
 if has backend; then
-  say "Backend build"
+  say "Backend devreye alma"
   remote_sh <<BASH
 set -euo pipefail
 cd "$DEPLOY_PATH/backend"
-rm -rf dist .tsbuildinfo
-$BUN_BIN run build
+test -n "\$(ls -A dist.yeni)"
+rm -rf dist
+mv dist.yeni dist
 $BUN_BIN scripts/apply-commerce-refund-ledger.ts
 $BUN_BIN scripts/apply-lead-followups.ts
 BASH
-  ok "Backend build tamam"
+  ok "Backend çıktısı yerinde"
 
   if [[ "$SEED_MODE" == "fresh" ]]; then
     say "DB seed (FRESH — DROP + recreate)"
@@ -186,12 +208,12 @@ fi
 
 # ─── 4. Admin panel ──────────────────────────────────────────────────────────────
 if has admin; then
-  say "Admin panel build"
+  say "Panel devreye alma"
   remote_sh <<BASH
 set -euo pipefail
-bash "$DEPLOY_PATH/deploy/build-next.sh" "$DEPLOY_PATH" admin_panel "${SLUG}-admin" "$BUN_BIN"
+bash "$DEPLOY_PATH/deploy/activate-next.sh" "$DEPLOY_PATH" admin_panel "${SLUG}-admin" "$BUN_BIN"
 BASH
-  ok "Admin build tamam"
+  ok "Panel çıktısı yerinde"
   say "PM2 (re)start — admin"
   start_app admin "$ADMIN_PORT"
   ok "Admin calisiyor"
@@ -199,12 +221,12 @@ fi
 
 # ─── 5. Frontend ─────────────────────────────────────────────────────────────────
 if has frontend; then
-  say "Frontend build"
+  say "Site devreye alma"
   remote_sh <<BASH
 set -euo pipefail
-bash "$DEPLOY_PATH/deploy/build-next.sh" "$DEPLOY_PATH" frontend "${SLUG}-frontend" "$BUN_BIN"
+bash "$DEPLOY_PATH/deploy/activate-next.sh" "$DEPLOY_PATH" frontend "${SLUG}-frontend" "$BUN_BIN"
 BASH
-  ok "Frontend build tamam"
+  ok "Site çıktısı yerinde"
   say "PM2 (re)start — frontend"
   start_app frontend "$FRONTEND_PORT"
   ok "Frontend calisiyor"

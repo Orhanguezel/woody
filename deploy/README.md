@@ -10,7 +10,7 @@ Bu klasor sablonun **deploy iskeletidir**. Slug ve portlar `proje.json`'dan, VPS
 
 | Dosya | Ne yapar |
 |---|---|
-| `deploy.sh` | rsync → VPS, `bun install` + build, PM2 (re)start, port smoke-test |
+| `deploy.sh` | rsync → VPS, seçili işçide derleme (`lola-site-derle`), `bun install`, PM2 (re)start, port smoke-test |
 | `credentials.env.example` | `.secrets/credentials.env` icin sablon (VPS_USER/HOST, SSH_KEY, domainler) |
 | `nginx/site.conf.template` | Reverse-proxy server block (token'li: domain + portlar) |
 | `../ecosystem.config.cjs` | PM2 app tanimi — `<slug>-backend/admin/frontend`, portlar proje.json'dan |
@@ -51,6 +51,6 @@ sed -e 's/__DOMAIN_FRONTEND__/.../; s/__BACKEND_PORT__/8101/; ...' \
 
 - **.env dosyalari rsync edilmez.** Production secret'lari VPS'te yasar (sync drift olmaz).
 - Canlıda genel/fresh seed çalıştırmayın. Backend deploy yalnız idempotent refund ledger CREATE TABLE scriptini çalıştırır; mevcut sipariş ve içerikleri değiştirmez.
-- Next.js ayrı geçici klasörde derlenir. Aktif build derleme boyunca korunur; aktivasyonda önceki build `.next.previous` altında kalır. Derleme hatası çalışan siteyi durdurmaz.
+- Next.js işçi bilgisayarda derlenir, çıktı `.next.yeni` olarak gelir. Sunucuda derleme yapılmaz, çalışan sürüm devreye almaya kadar korunur; aktivasyonda önceki build `.next.previous` altında kalır. Derleme hatası çalışan siteyi durdurmaz.
 - `packages/` (ortak `@shared/*`) 2026-12-19'dan beri bu depodadır: kaynak depo (tarim-dijital-ekosistem) artık bizde değil, tek kopya canlıdaydı. Yayın yalnız temiz `origin/main`'den `git archive` ile yapılır ve sunucuya `REVISION` yazılır. Kaynak hattı: `Orhanguezel/shared-ecosystem-packages` dalı `guvenlik/site-settings-sir-sizintisi` (6004c65, 2026-09-08) + Woody'ye özgü değişiklikler; o deponun main'inden Woody'yi ilgilendiren düzeltmeler alındı: 6bc7e5f (teklif PDF/SEO yedeğinde başka müşteri adı), 9d490c4 (tasarım ayarı/özel CSS sunucu doğrulaması; Woody'nin canlı 9 görünüm ayarı geçti), f2fbff4 (zamanlanmış yazı) zaten vardı. Main'deki diğer değişiklikler (contentIngest, telegram, analytics rollup, twitter) Woody'nin kullanmadığı modüller; ayrı ve test edilmiş yükseltmeyle alınır.
 - PM2 boot persist: VPS'te bir kere `pm2 startup` + `pm2 save`.
