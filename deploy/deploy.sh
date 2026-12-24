@@ -13,6 +13,7 @@
 #   ./deploy/deploy.sh --seed         # backend deploy + db:seed:nodrop (ilk kurulum)
 #   ./deploy/deploy.sh --fresh-seed   # backend + DROP+seed (DIKKAT: prod data silinir)
 #
+export LC_ALL=C.UTF-8
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -67,6 +68,8 @@ git -C "$ROOT" fetch -q origin main
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]] || { echo "❌ Commit'lenmemiş değişiklik var"; exit 1; }
 SHA="$(git -C "$ROOT" rev-parse HEAD)"
 [[ "$SHA" == "$(git -C "$ROOT" rev-parse origin/main)" ]] || { echo "❌ HEAD origin/main ile aynı değil (önce push)"; exit 1; }
+# Aynı sunucuya aynı anda tek yayın yapılır; kilit bu oturumda olmalıdır (K-041).
+[[ "${YALNIZ_DERLE:-0}" == 1 ]] || "$ROOT/../calisma-plani/yayin-kapisi" "${LOLA_ARAC:?LOLA_ARAC gerekli}" "$SSH_TARGET" >/dev/null
 SRC="$(mktemp -d "${TMPDIR:-/tmp}/woody-yayin.XXXXXX")"
 trap 'rm -rf "$SRC"' EXIT
 git -C "$ROOT" archive "$SHA" | tar -x -C "$SRC"
