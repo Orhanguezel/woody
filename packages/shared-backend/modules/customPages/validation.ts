@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { LOCALE_LIKE, SLUG, UUID36, boolLike, emptyToNull } from '../_shared';
 
 export const listQuerySchema = z.object({
@@ -27,7 +28,7 @@ export const createSchema = z.object({
   storage_image_ids: z.array(z.string().min(1).max(64)).optional().default([]),
 });
 
-export const updateSchema = createSchema.partial().extend({
+export const updateSchema = patchOf(createSchema).extend({
   locale: LOCALE_LIKE,
 });
 

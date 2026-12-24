@@ -16,5 +16,11 @@
     "build:backend": "cd backend && bun run build",
     "seed": "cd backend && bun run db:seed",
     "seed:nodrop": "cd backend && bun run db:seed:nodrop"
+  },
+  "overrides": {
+    "@opentelemetry/core": "2.10.0",
+    "qs": "6.16.3",
+    "sharp": "0.35.6",
+    "uuid": "11.1.1"
   }
 }

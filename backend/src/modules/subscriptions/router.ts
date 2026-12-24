@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { requireAuth, type JwtUser } from '@shared/shared-backend/middleware/auth';
 import { z } from 'zod';
+import { patchOf } from '@shared/shared-backend/modules/_shared/patch-schema';
 
 import { pool } from '@/db/client';
 
@@ -128,7 +129,7 @@ export async function registerSubscriptionsAdmin(app: FastifyInstance) {
 
   app.patch('/subscription-plans/:id', async (req, reply) => {
     const { id } = req.params as { id: string };
-    const parsed = planSchema.partial().safeParse(req.body || {});
+    const parsed = patchOf(planSchema).safeParse(req.body || {});
     if (!parsed.success) return badRequest(reply, 'invalid_subscription_plan', parsed.error.flatten());
     const entries = Object.entries(parsed.data);
     if (!entries.length) return badRequest(reply, 'empty_update');

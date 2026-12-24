@@ -2,6 +2,7 @@
 // FILE: src/modules/references/validation.ts
 // =============================================================
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 // ✅ Core i18n (dynamic locales runtime from site_settings)
 import { isSupported, normalizeLocale } from '../../core/i18n';
@@ -43,7 +44,7 @@ export const referencesListQuerySchema = z.object({
   slug: z.string().optional(),
   select: z.string().optional(),
 
-  category_id: z.string().uuid().optional(),
+  category_id: z.string().guid().optional(),
 
   module_key: z.string().optional(),
   has_website: boolLike.optional(),
@@ -76,7 +77,7 @@ export const upsertReferenceParentBodySchema = z.object({
 });
 
 export type UpsertReferenceParentBody = z.infer<typeof upsertReferenceParentBodySchema>;
-export const patchReferenceParentBodySchema = upsertReferenceParentBodySchema.partial();
+export const patchReferenceParentBodySchema = patchOf(upsertReferenceParentBodySchema);
 export type PatchReferenceParentBody = z.infer<typeof patchReferenceParentBodySchema>;
 
 /** i18n create/update */

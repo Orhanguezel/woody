@@ -2,6 +2,7 @@
 // FILE: src/modules/gallery/validation.ts
 // =============================================================
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { emptyToNull, boolLike } from '../_shared';
 
 /* ----------------- GALLERY ----------------- */
@@ -34,7 +35,7 @@ export const galleryCreateSchema = z.object({
   apply_all_locales: z.boolean().optional(),
 });
 
-export const galleryUpdateSchema = galleryCreateSchema.partial();
+export const galleryUpdateSchema = patchOf(galleryCreateSchema);
 
 export type GalleryCreateInput = z.infer<typeof galleryCreateSchema>;
 export type GalleryUpdateInput = z.infer<typeof galleryUpdateSchema>;
@@ -54,7 +55,7 @@ export const galleryImageCreateSchema = z.object({
   caption: emptyToNull(z.string().max(500).optional().nullable()),
 });
 
-export const galleryImageUpdateSchema = galleryImageCreateSchema.partial();
+export const galleryImageUpdateSchema = patchOf(galleryImageCreateSchema);
 
 export type GalleryImageCreateInput = z.infer<typeof galleryImageCreateSchema>;
 export type GalleryImageUpdateInput = z.infer<typeof galleryImageUpdateSchema>;

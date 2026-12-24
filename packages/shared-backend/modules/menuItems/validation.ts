@@ -3,6 +3,7 @@
 // ===================================================================
 
 import { z } from "zod";
+import { patchOf } from "../_shared/patch-schema";
 import { LOCALES } from "../../core/i18n";
 
 export const boolLike = z.union([
@@ -23,14 +24,14 @@ export const menuItemCreateSchema = z.object({
   title: z.string().min(1).max(100),
   url: z.string().min(1).max(500),
 
-  parent_id: z.string().uuid().nullable().optional(),
+  parent_id: z.string().guid().nullable().optional(),
   position: z.number().int().min(0).optional(),
   order_num: z.number().int().min(0).optional(),
   is_active: boolLike.optional().default(true),
 
   // FE tipinde var, DB’de olmayan/yoksayılacak alanlar:
   icon: z.string().nullable().optional(),
-  section_id: z.string().uuid().nullable().optional(),
+  section_id: z.string().guid().nullable().optional(),
   href: z.string().nullable().optional(),
   slug: z.string().nullable().optional(),
 
@@ -39,15 +40,15 @@ export const menuItemCreateSchema = z.object({
 });
 export type MenuItemCreateInput = z.infer<typeof menuItemCreateSchema>;
 
-export const menuItemUpdateSchema = menuItemCreateSchema.partial();
+export const menuItemUpdateSchema = patchOf(menuItemCreateSchema);
 export type MenuItemUpdateInput = z.infer<typeof menuItemUpdateSchema>;
 
 export const menuItemListQuerySchema = z.object({
   select: z.string().optional(),
-  parent_id: z.string().uuid().nullable().optional(),
+  parent_id: z.string().guid().nullable().optional(),
   is_active: boolLike.optional(),
   location: z.enum(["header", "footer"]).optional(),
-  section_id: z.string().uuid().nullable().optional(),
+  section_id: z.string().guid().nullable().optional(),
   site_id: z.string().max(36).optional(),
   locale: LOCALE_ENUM.optional(),
 
@@ -67,8 +68,8 @@ export type MenuItemListQuery = z.infer<typeof menuItemListQuerySchema>;
 export const adminMenuItemListQuerySchema = z.object({
   q: z.string().optional(),
   location: z.enum(["header", "footer"]).optional(),
-  section_id: z.string().uuid().nullable().optional(),
-  parent_id: z.string().uuid().nullable().optional(),
+  section_id: z.string().guid().nullable().optional(),
+  parent_id: z.string().guid().nullable().optional(),
   is_active: boolLike.optional(),
   sort: z.enum(["display_order", "created_at", "title"]).optional(),
   order: z.enum(["asc", "desc"]).optional(),
@@ -90,11 +91,11 @@ export const adminMenuItemUpsertBase = z.object({
 
   // parent
   type: z.enum(["page", "custom"]),
-  page_id: z.string().uuid().nullable().optional(),
-  parent_id: z.string().uuid().nullable().optional(),
+  page_id: z.string().guid().nullable().optional(),
+  parent_id: z.string().guid().nullable().optional(),
   location: z.enum(["header", "footer"]),
   icon: z.string().max(64).nullable().optional(),
-  section_id: z.string().uuid().nullable().optional(),
+  section_id: z.string().guid().nullable().optional(),
   is_active: boolLike.optional().default(true),
   display_order: z.number().int().min(0).optional(),
 
@@ -112,13 +113,13 @@ export const adminMenuItemCreateSchema = adminMenuItemUpsertBase.refine(
 );
 
 // Update: partial
-export const adminMenuItemUpdateSchema = adminMenuItemUpsertBase.partial();
+export const adminMenuItemUpdateSchema = patchOf(adminMenuItemUpsertBase);
 
 export const adminMenuItemReorderSchema = z.object({
   items: z
     .array(
       z.object({
-        id: z.string().uuid(),
+        id: z.string().guid(),
         display_order: z.number().int().min(0),
       }),
     )

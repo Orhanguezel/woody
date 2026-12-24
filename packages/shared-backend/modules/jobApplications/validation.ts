@@ -2,13 +2,13 @@
 import { z } from 'zod';
 
 export const jobApplicationCreateSchema = z.object({
-  job_listing_id: z.string().uuid(),
+  job_listing_id: z.string().guid(),
   full_name: z.string().min(1).max(255),
   email: z.string().email().max(255),
   phone: z.string().max(64).optional(),
   cover_letter: z.string().optional(),
   cv_url: z.string().max(512).optional(),
-  cv_asset_id: z.string().uuid().optional(),
+  cv_asset_id: z.string().guid().optional(),
 });
 
 export const jobApplicationStatusSchema = z.object({

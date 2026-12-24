@@ -1,0 +1,8 @@
+{
+  "adimlar": [
+    {
+      "ad": "Bağımlılık açıkları",
+      "komut": "bun audit --audit-level=high"
+    }
+  ]
+}

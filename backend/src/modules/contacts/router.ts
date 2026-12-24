@@ -15,7 +15,7 @@ const SELECT_COLS = `
 `;
 
 const contactCreateSchema = z.object({
-  request_id: z.string().uuid().optional(),
+  request_id: z.string().guid().optional(),
   name: z.string().trim().min(2).max(180),
   email: z.string().trim().email().max(255),
   phone: z.string().trim().min(3).max(64),

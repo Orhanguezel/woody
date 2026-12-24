@@ -60,7 +60,7 @@ export const adminTransactionCreateSchema = z.object({
   type: z.enum(TRANSACTION_TYPES),
   amount: z.string().regex(/^-?\d+(\.\d{1,2})?$/),
   description: z.string().max(500).optional(),
-  order_id: z.string().uuid().optional(),
+  order_id: z.string().guid().optional(),
   due_date: z.string().min(1).optional(),
 });
 export type AdminTransactionCreateInput = z.infer<typeof adminTransactionCreateSchema>;

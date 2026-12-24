@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 export const blogCategories = [
   'genel',
@@ -53,7 +54,7 @@ export const blogPostCreateSchema = z.object({
   meta_description: z.string().max(500).optional().nullable(),
 });
 
-export const blogPostUpdateSchema = blogPostCreateSchema.partial().extend({
+export const blogPostUpdateSchema = patchOf(blogPostCreateSchema).extend({
   locale: z.string().min(2).max(8).optional(),
 });
 

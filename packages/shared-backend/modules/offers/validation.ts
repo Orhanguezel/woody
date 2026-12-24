@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { patchOf } from "../_shared/patch-schema";
 
 import { boolLike } from "@shared/shared-backend/modules/_shared";
 
@@ -17,7 +18,7 @@ export type OfferStatus = (typeof OFFER_STATUSES)[number];
 export const offerStatusEnum = z.enum(OFFER_STATUSES);
 
 export const offerIdParamsSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
 });
 
 export const offerListQuerySchema = z.object({
@@ -27,7 +28,7 @@ export const offerListQuerySchema = z.object({
   locale: z.string().max(10).optional(),
   country_code: z.string().trim().min(2).max(80).optional(),
   email: z.string().optional(),
-  product_id: z.string().uuid().optional(),
+  product_id: z.string().guid().optional(),
   created_from: z.string().optional(),
   created_to: z.string().optional(),
   sort: z.enum(["created_at", "updated_at"]).optional(),
@@ -46,9 +47,9 @@ const baseOfferBodySchema = z.object({
   phone: z.string().max(50).trim().optional().nullable(),
   subject: z.string().max(255).trim().optional().nullable(),
   message: z.string().optional().nullable(),
-  product_id: z.string().uuid().optional().nullable(),
-  service_id: z.string().uuid().optional().nullable(),
-  form_data: z.record(z.any()).optional().default({}),
+  product_id: z.string().guid().optional().nullable(),
+  service_id: z.string().guid().optional().nullable(),
+  form_data: z.record(z.string(), z.any()).optional().default({}),
   consent_marketing: boolLike.optional(),
   consent_terms: boolLike.optional(),
 });
@@ -69,7 +70,7 @@ export const upsertOfferAdminBodySchema = baseOfferBodySchema.extend({
   email_sent_at: z.string().optional().nullable(),
 });
 
-export const patchOfferAdminBodySchema = upsertOfferAdminBodySchema.partial();
+export const patchOfferAdminBodySchema = patchOf(upsertOfferAdminBodySchema);
 
 export const PUBLIC_OFFER_ORG_TYPES = [
   "cooperative",

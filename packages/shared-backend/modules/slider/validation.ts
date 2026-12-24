@@ -3,6 +3,7 @@
 // Slider – parent + i18n (core/i18n runtime locale aware) [FINAL]
 // =============================================================
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 /** Ortak: id param (parent id = slider.id) */
 export const idParamSchema = z.object({
@@ -61,7 +62,7 @@ export const createSchema = z.object({
   description: z.string().optional().nullable(),
 
   image_url: z.string().refine((s) => s.startsWith('http://') || s.startsWith('https://') || s.startsWith('/'), 'URL veya relative path olmalı').optional().nullable(),
-  image_asset_id: z.string().uuid().optional().nullable(),
+  image_asset_id: z.string().guid().optional().nullable(),
 
   alt: z.string().max(255).optional().nullable(),
   buttonText: z.string().max(100).optional().nullable(),
@@ -74,7 +75,7 @@ export const createSchema = z.object({
 });
 
 /** Update: tamamen partial */
-export const updateSchema = createSchema.partial();
+export const updateSchema = patchOf(createSchema);
 
 /** Reorder */
 export const reorderSchema = z.object({
@@ -93,8 +94,8 @@ export const setStatusSchema = z.object({
  * - null/undefined ⇒ temizle
  */
 export const setImageSchema = z.object({
-  asset_id: z.string().uuid().nullable().optional(),
-  asset_ids: z.array(z.string().uuid()).optional(),
+  asset_id: z.string().guid().nullable().optional(),
+  asset_ids: z.array(z.string().guid()).optional(),
 });
 
 export type PublicListQuery = z.infer<typeof publicListQuerySchema>;

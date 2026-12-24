@@ -3,6 +3,7 @@
 // - productCreateSchema / updateSchema içine item_type eklendi
 // =============================================================
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 /* ----------------- helpers ----------------- */
 export const emptyToNull = <T extends z.ZodTypeAny>(schema: T) =>
@@ -110,7 +111,7 @@ export const productCreateSchema = z.object({
   meta_description: emptyToNull(z.string().max(500).optional().nullable()),
 });
 
-export const productUpdateSchema = productCreateSchema.partial();
+export const productUpdateSchema = patchOf(productCreateSchema);
 
 /* ------------ Images ------------ */
 export const productSetImagesSchema = z.object({
@@ -123,7 +124,7 @@ export type ProductSetImagesInput = z.infer<typeof productSetImagesSchema>;
 /* ----------------- FAQ ----------------- */
 export const productFaqCreateSchema = z.object({
   id: entityId.optional(),
-  product_id: z.string().uuid(),
+  product_id: z.string().guid(),
   locale: z.string().min(2).max(8).optional(),
   question: z.string().min(1).max(500),
   answer: z.string().min(1),
@@ -133,47 +134,47 @@ export const productFaqCreateSchema = z.object({
 
 /** Public: musteri soru gonderimi (answer bos, is_active=0 → admin onaylar) */
 export const productFaqPublicSubmitSchema = z.object({
-  product_id: z.string().uuid(),
+  product_id: z.string().guid(),
   locale: z.string().min(2).max(8).optional(),
   question: z.string().min(3).max(500),
 });
 export type ProductFaqPublicSubmitInput = z.infer<typeof productFaqPublicSubmitSchema>;
-export const productFaqUpdateSchema = productFaqCreateSchema.partial();
+export const productFaqUpdateSchema = patchOf(productFaqCreateSchema);
 export type ProductFaqCreateInput = z.infer<typeof productFaqCreateSchema>;
 export type ProductFaqUpdateInput = z.infer<typeof productFaqUpdateSchema>;
 
 /* ----------------- SPEC ----------------- */
 export const productSpecCreateSchema = z.object({
   id: entityId.optional(),
-  product_id: z.string().uuid(),
+  product_id: z.string().guid(),
   locale: z.string().min(2).max(8).optional(),
   name: z.string().min(1).max(255),
   value: z.string().min(1),
   category: z.enum(['physical', 'material', 'service', 'custom']).default('custom'),
   order_num: z.coerce.number().int().min(0).optional().default(0),
 });
-export const productSpecUpdateSchema = productSpecCreateSchema.partial();
+export const productSpecUpdateSchema = patchOf(productSpecCreateSchema);
 export type ProductSpecCreateInput = z.infer<typeof productSpecCreateSchema>;
 export type ProductSpecUpdateInput = z.infer<typeof productSpecUpdateSchema>;
 
 /* ----------------- REVIEW ----------------- */
 export const productReviewCreateSchema = z.object({
-  id: z.string().uuid().optional(),
-  product_id: z.string().uuid(),
-  user_id: emptyToNull(z.string().uuid().optional().nullable()),
+  id: z.string().guid().optional(),
+  product_id: z.string().guid(),
+  user_id: emptyToNull(z.string().guid().optional().nullable()),
   rating: z.coerce.number().int().min(1).max(5),
   comment: emptyToNull(z.string().optional().nullable()),
   is_active: boolLike.optional(),
   customer_name: emptyToNull(z.string().max(255).optional().nullable()),
   review_date: emptyToNull(z.string().datetime().optional().nullable()),
 });
-export const productReviewUpdateSchema = productReviewCreateSchema.partial();
+export const productReviewUpdateSchema = patchOf(productReviewCreateSchema);
 export type ProductReviewCreateInput = z.infer<typeof productReviewCreateSchema>;
 export type ProductReviewUpdateInput = z.infer<typeof productReviewUpdateSchema>;
 
 /** Public: musteri degerlendirme gonderimi (is_active=0 → admin onaylar) */
 export const productReviewPublicSubmitSchema = z.object({
-  product_id: z.string().uuid(),
+  product_id: z.string().guid(),
   rating: z.coerce.number().int().min(1).max(5),
   comment: z.string().min(5).max(1000),
   customer_name: z.string().min(2).max(255),

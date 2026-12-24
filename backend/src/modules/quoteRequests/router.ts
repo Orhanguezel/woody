@@ -9,7 +9,7 @@ const LEVELS = ['basic', 'junior', 'senior', 'pro', 'mixed'] as const;
 const STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost'] as const;
 
 const quoteRequestSchema = z.object({
-  request_id: z.string().uuid().optional(),
+  request_id: z.string().guid().optional(),
   org_name: z.string().trim().min(2).max(180),
   contact_name: z.string().trim().min(2).max(180),
   email: z.string().trim().email().max(255),

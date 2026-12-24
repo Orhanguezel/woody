@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { RowDataPacket } from 'mysql2/promise';
 import { randomUUID } from 'crypto';
 import { z } from 'zod';
+import { patchOf } from '@shared/shared-backend/modules/_shared/patch-schema';
 import { pool } from '@/db/client';
 
 type TaxonomyQuery = {
@@ -201,7 +202,7 @@ async function registerTaxonomyAdminRoutes(app: FastifyInstance, kind: TaxonomyK
 
   app.patch(`${routeBase}/:id`, async (req, reply) => {
     const { id } = req.params as { id: string };
-    const parsed = taxonomyBodySchema.partial().safeParse(req.body || {});
+    const parsed = patchOf(taxonomyBodySchema).safeParse(req.body || {});
     if (!parsed.success) {
       return reply.code(422).send({ error: { message: 'validation_error', details: parsed.error.flatten() } });
     }
@@ -341,7 +342,7 @@ export async function registerCatalogAdmin(app: FastifyInstance) {
 
   app.patch('/products/:id/contents/:contentId', async (req, reply) => {
     const { id, contentId } = req.params as { id: string; contentId: string };
-    const parsed = contentBodySchema.partial().safeParse(req.body || {});
+    const parsed = patchOf(contentBodySchema).safeParse(req.body || {});
     if (!parsed.success) {
       return reply.code(422).send({ error: { message: 'validation_error', details: parsed.error.flatten() } });
     }

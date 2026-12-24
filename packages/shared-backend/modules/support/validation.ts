@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { LOCALE_LIKE, UUID36, boolLike } from '@shared/shared-backend/modules/_shared';
 
 const supportCategories = ['genel', 'urunler', 'hesap', 'teknik'] as const;
@@ -22,7 +23,7 @@ export const faqCreateSchema = z.object({
   display_order: z.coerce.number().int().min(0).optional(),
 });
 
-export const faqUpdateSchema = faqCreateSchema.partial().extend({
+export const faqUpdateSchema = patchOf(faqCreateSchema).extend({
   locale: LOCALE_LIKE,
 });
 

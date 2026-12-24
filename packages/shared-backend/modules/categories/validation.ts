@@ -1,6 +1,7 @@
 // src/modules/categories/validation.ts
 
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { LOCALE_LIKE, SLUG, boolLike } from '../_shared';
 
 export const createCategorySchema = z.object({
@@ -19,7 +20,7 @@ export const createCategorySchema = z.object({
   meta_description: z.string().max(500).optional(),
 });
 
-export const updateCategorySchema = createCategorySchema.partial();
+export const updateCategorySchema = patchOf(createCategorySchema);
 
 export const listCategoriesSchema = z.object({
   locale: LOCALE_LIKE.optional(),

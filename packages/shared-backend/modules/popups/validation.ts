@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { patchOf } from "../_shared/patch-schema";
 import { LOCALE_LIKE, boolLike } from "@shared/shared-backend/modules/_shared";
 
 export const idParamSchema = z.object({
@@ -48,7 +49,7 @@ export const createSchema = z.object({
   target_paths: z.array(z.string().trim().min(1).max(255)).max(25).optional().default([]),
 
   image_url:      z.string().url().optional().nullable(),
-  image_asset_id: z.string().uuid().optional().nullable(),
+  image_asset_id: z.string().guid().optional().nullable(),
   alt:            z.string().max(255).optional().nullable(),
 
   text_behavior: z.enum(["static", "marquee"]).optional().default("marquee"),
@@ -65,7 +66,7 @@ export const createSchema = z.object({
   end_at:   z.coerce.date().optional().nullable(),
 });
 
-export const updateSchema = createSchema.partial();
+export const updateSchema = patchOf(createSchema);
 
 export const reorderSchema = z.object({
   ids: z.array(z.coerce.number().int().positive()).min(1),

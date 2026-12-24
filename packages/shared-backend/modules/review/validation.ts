@@ -2,6 +2,7 @@
 // FILE: src/modules/review/validation.ts
 // =============================================================
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 /* Query boolean coercion: "0"/"1"/"true"/"false"/boolean */
 const boolQuery = z.preprocess((v) => {
@@ -45,7 +46,7 @@ export const reviewCreateSchema = z.object({
 });
 
 /* ── UPDATE (partial) ── */
-export const reviewUpdateSchema = reviewCreateSchema.partial();
+export const reviewUpdateSchema = patchOf(reviewCreateSchema);
 
 /* ── TYPES ── */
 export type ReviewListQuery = z.infer<typeof reviewListQuerySchema>;

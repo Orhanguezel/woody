@@ -63,6 +63,9 @@ export const seoSchema = z
 
 export type SeoObject = z.infer<typeof seoSchema>;
 
+/** Kayıtta olmayan bölüm şemanın değil sitenin varsayılanını alır (zod 4 `.partial()` varsayılanı doldurur). */
+const storedSeoSchema = seoSchema.extend({ open_graph: seoOpenGraphSchema.optional(), twitter: seoTwitterSchema.optional(), robots: seoRobotsSchema.optional() }).partial();
+
 export const siteMetaDefaultSchema = z
   .object({
     title: nonEmpty,
@@ -166,7 +169,7 @@ export function parseSeoFromSettings(input: unknown): SeoObject {
 
   try {
     // DB value genelde "partial" olacağı için partial schema + merge kullanıyoruz
-    const partial = seoSchema.partial().parse(raw) as Partial<SeoObject>;
+    const partial = storedSeoSchema.parse(raw) as Partial<SeoObject>;
 
     return {
       ...base,

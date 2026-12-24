@@ -10,7 +10,7 @@ const orderItemInputSchema = z.object({
 
 export const orderCreateSchema = z.object({
   items: z.array(orderItemInputSchema).min(1, 'at least one item required'),
-  seller_id: z.string().uuid().nullable().optional(),
+  seller_id: z.string().guid().nullable().optional(),
   notes: z.string().max(2000).nullable().optional(),
 });
 
@@ -29,7 +29,7 @@ export const orderListQuerySchema = z.object({
   limit: z.string().optional(),
   status: z.enum(ORDER_STATUSES).optional(),
   payment_status: z.enum(ORDER_PAYMENT_STATUSES).optional(),
-  seller_id: z.string().uuid().optional(),
+  seller_id: z.string().guid().optional(),
   q: z.string().trim().max(200).optional(),
   shipping_pending: z.enum(['1', 'true']).optional(),
   date_from: z.string().optional(),
@@ -37,16 +37,16 @@ export const orderListQuerySchema = z.object({
 });
 
 export const adminAssignOrderSellerSchema = z.object({
-  seller_id: z.union([z.string().uuid(), z.null()]),
+  seller_id: z.union([z.string().guid(), z.null()]),
 });
 
 export const orderPaymentAttemptListQuerySchema = z.object({
   page: z.string().optional(),
   limit: z.string().optional(),
-  order_id: z.string().uuid().optional(),
+  order_id: z.string().guid().optional(),
   provider: z.string().min(1).max(32).optional(),
   status: z.enum(['pending', 'succeeded', 'failed', 'expired']).optional(),
-  payment_ref: z.string().uuid().optional(),
+  payment_ref: z.string().guid().optional(),
   date_from: z.string().optional(),
   date_to: z.string().optional(),
 });

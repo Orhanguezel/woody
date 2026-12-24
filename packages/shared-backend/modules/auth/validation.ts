@@ -8,7 +8,7 @@ export const signupBody = z.object({
   full_name: z.string().trim().min(2).max(100).optional(),
   phone: z.string().trim().min(6).max(50).optional(),
   role: z.enum(['customer', 'komisyoncu']).optional(),
-  rules_accepted: z.literal(true, { errorMap: () => ({ message: 'rules_accepted_required' }) }),
+  rules_accepted: z.literal(true, { error: () => ({ message: 'rules_accepted_required' }) }),
 
   // Supabase benzeri payload uyumu:
   options: z
