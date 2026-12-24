@@ -5,6 +5,7 @@ import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
 import { env } from '@/core/env';
 import { cleanSql, splitStatements, logStep } from './utils';
+import { isLoopbackHost } from '@/db/loopback';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,6 +46,7 @@ async function dropAndCreate(root: mysql.Connection) {
 async function createRoot(): Promise<mysql.Connection> {
   return mysql.createConnection({
     host: env.DB.host,
+    allowPublicKeyRetrieval: isLoopbackHost(env.DB.host),
     port: env.DB.port,
     user: process.env.DB_ROOT_USER || 'root',
     password: process.env.DB_ROOT_PASSWORD || process.env.MYSQL_ROOT_PASSWORD || env.DB.password,
@@ -55,6 +57,7 @@ async function createRoot(): Promise<mysql.Connection> {
 async function createConnToDb(): Promise<mysql.Connection> {
   return mysql.createConnection({
     host: env.DB.host,
+    allowPublicKeyRetrieval: isLoopbackHost(env.DB.host),
     port: env.DB.port,
     user: env.DB.user,
     password: env.DB.password,

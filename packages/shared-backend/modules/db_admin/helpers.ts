@@ -25,6 +25,7 @@ import { spawn } from "node:child_process";
 import { Buffer } from "node:buffer";
 import { escape as mysqlEscape } from "mysql2";
 import { z } from "zod";
+import { isLoopbackHost } from "../../db/loopback";
 
 const pump = promisify(pipeline);
 
@@ -51,12 +52,12 @@ export function pool(multipleStatements = false): Pool {
   if (multipleStatements) {
     if (_poolMulti) return _poolMulti;
     const cfg = DB();
-    _poolMulti = createPool({ ...cfg, database: cfg.database, charset: "utf8mb4", multipleStatements: true });
+    _poolMulti = createPool({ ...cfg, allowPublicKeyRetrieval: isLoopbackHost(cfg.host), database: cfg.database, charset: "utf8mb4", multipleStatements: true });
     return _poolMulti;
   }
   if (_poolSingle) return _poolSingle;
   const cfg = DB();
-  _poolSingle = createPool({ ...cfg, database: cfg.database, charset: "utf8mb4", multipleStatements: false });
+  _poolSingle = createPool({ ...cfg, allowPublicKeyRetrieval: isLoopbackHost(cfg.host), database: cfg.database, charset: "utf8mb4", multipleStatements: false });
   return _poolSingle;
 }
 

@@ -1,6 +1,7 @@
 import fp from 'fastify-plugin';
 import mysql from '@fastify/mysql';
 import { env } from '@/core/env';
+import { isLoopbackHost } from '@/db/loopback';
 
 type MysqlHealthRow = { ok: number };
 
@@ -9,7 +10,7 @@ export default fp(async (app) => {
     promise: true,
     connectionString:
       `mysql://${encodeURIComponent(env.DB.user)}:${encodeURIComponent(env.DB.password)}@` +
-      `${env.DB.host}:${env.DB.port}/${env.DB.name}?timezone=Z&charset=utf8mb4_unicode_ci`,
+      `${env.DB.host}:${env.DB.port}/${env.DB.name}?timezone=Z&charset=utf8mb4_unicode_ci&allowPublicKeyRetrieval=${isLoopbackHost(env.DB.host)}`,
   });
 
   if (!app.mysql) {
