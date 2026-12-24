@@ -120,38 +120,41 @@ export default function WoodyBlogIndexClient({
           </nav>
         ) : null}
 
-        <section className="container py-12 lg:py-16">
-          <Link
-            href={localGuideHref}
-            className={`group grid overflow-hidden rounded-lg bg-white shadow-[0_18px_55px_rgba(49,64,79,0.12)] ring-1 ring-[#f2d7a7] transition hover:-translate-y-1 hover:shadow-[0_24px_75px_rgba(49,64,79,0.16)] md:grid-cols-[1.15fr_0.85fr] ${FOCUS_RING}`}
-          >
-            <div className="p-7 md:p-10">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#f58220]">
-                {tUi(locale, 'Complete Guide')}
-              </p>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-[#24333f] md:text-5xl">
-                {tUi(locale, 'Complete Preschool English Education Guide')}
-              </h2>
-              <p className="mt-5 max-w-2xl text-base leading-8 text-[#5f6871]">
-                {tUi(locale, 'A long-form guide for building a preschool English system, planning teacher flow and presenting a trusted program to families.')}
-              </p>
-              <span className="mt-7 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.12em] text-[#0c8f74]">
-                {tUi(locale, 'Read guide')}
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
-              </span>
-            </div>
-            <div className="relative min-h-[260px] bg-[#0c8f74]">
-              <Image
-                src="/assets/woody/blog/blog-guide.svg"
-                alt=""
-                aria-hidden
-                fill
-                sizes="(max-width: 768px) 100vw, 520px"
-                className="object-cover"
-              />
-            </div>
-          </Link>
-        </section>
+        {/* Yerel rehber yalniz Turkce yayinda; diger dillerde bu adres 404 verir. */}
+        {locale === 'tr' ? (
+          <section className="container py-12 lg:py-16">
+            <Link
+              href={localGuideHref}
+              className={`group grid overflow-hidden rounded-lg bg-white shadow-[0_18px_55px_rgba(49,64,79,0.12)] ring-1 ring-[#f2d7a7] transition hover:-translate-y-1 hover:shadow-[0_24px_75px_rgba(49,64,79,0.16)] md:grid-cols-[1.15fr_0.85fr] ${FOCUS_RING}`}
+            >
+              <div className="p-7 md:p-10">
+                <p className="text-xs font-black uppercase tracking-[0.22em] text-[#f58220]">
+                  {tUi(locale, 'Complete Guide')}
+                </p>
+                <h2 className="mt-3 font-display text-3xl font-black leading-tight text-[#24333f] md:text-5xl">
+                  {tUi(locale, 'Complete Preschool English Education Guide')}
+                </h2>
+                <p className="mt-5 max-w-2xl text-base leading-8 text-[#5f6871]">
+                  {tUi(locale, 'A long-form guide for building a preschool English system, planning teacher flow and presenting a trusted program to families.')}
+                </p>
+                <span className="mt-7 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.12em] text-[#0c8f74]">
+                  {tUi(locale, 'Read guide')}
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
+                </span>
+              </div>
+              <div className="relative min-h-[260px] bg-[#0c8f74]">
+                <Image
+                  src="/assets/woody/blog/blog-guide.svg"
+                  alt=""
+                  aria-hidden
+                  fill
+                  sizes="(max-width: 768px) 100vw, 520px"
+                  className="object-cover"
+                />
+              </div>
+            </Link>
+          </section>
+        ) : null}
 
         <section className="container pb-14 lg:pb-20">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
