@@ -131,14 +131,9 @@ rsync -avz --delete \
 remote "chmod 755 '$DEPLOY_PATH'"
 ok "Senkronize edildi"
 
-# ─── 2. Bun workspaces install ───────────────────────────────────────────────────
-say "Bun install (root)"
-remote_sh <<BASH
-set -euo pipefail
-cd "$DEPLOY_PATH"
-$BUN_BIN install --frozen-lockfile || $BUN_BIN install
-BASH
-ok "Bagimliliklar kuruldu"
+# ─── 2. Paketler ─ çalışan sürümün yanında kilitten temiz kurulur ────────────────
+say "Paketler"
+BUN_BIN="$BUN_BIN" lola-paketler "$SSH_TARGET" "$DEPLOY_PATH" "$SHA"
 
 # ─── 2b. Referans medyasını CDN'den DOĞRUDAN sunucuya indir (git/rsync'te yok) ────
 say "Medya cekiliyor (CDN → VPS, fetch-media.sh)"
@@ -171,6 +166,34 @@ echo "  → port ${port} OK"
 BASH
 }
 
+# ─── 2c. Geçiş ─ bundan sonra bir adım düşerse çıktılar ve paketler birlikte geri konur ──
+roll_back() {
+  local code=$?
+  rm -rf "$SRC"
+  [[ "$code" != 0 ]] || return 0
+  echo "❌ Yayın tamamlanamadı, önceki sürüme dönülüyor"
+  remote_sh <<BASH || echo "❌ Önceki sürüm açılmadı, hemen bakılmalı"
+set -euo pipefail
+cd "$DEPLOY_PATH"
+bash .paketler/tasi.sh geri
+put_back() { if [ -d "\$1.previous" ]; then rm -rf "\${1:?}"; mv "\$1.previous" "\$1"; fi; }
+put_back backend/dist; put_back admin_panel/.next; put_back frontend/.next
+bash .paketler/tasi.sh temizle
+for s in backend admin frontend; do
+  pm2 delete "${SLUG}-\$s" >/dev/null 2>&1 || true
+  BUN_BIN="$BUN_BIN" pm2 start ecosystem.config.cjs --only "${SLUG}-\$s" --update-env >/dev/null
+done
+pm2 save >/dev/null
+for port in $BACKEND_PORT $ADMIN_PORT $FRONTEND_PORT; do
+  curl -sS --retry 30 --retry-delay 1 --retry-connrefused -m 20 -o /dev/null "http://127.0.0.1:\$port/"
+done
+echo "  önceki sürüm çalışıyor"
+BASH
+  exit "$code"
+}
+trap roll_back EXIT
+remote "cd '$DEPLOY_PATH' && rm -rf backend/dist.previous admin_panel/.next.previous frontend/.next.previous && bash .paketler/tasi.sh gec"
+
 # ─── 3. Backend ──────────────────────────────────────────────────────────────────
 if has backend; then
   say "Backend devreye alma"
@@ -178,7 +201,7 @@ if has backend; then
 set -euo pipefail
 cd "$DEPLOY_PATH/backend"
 test -n "\$(ls -A dist.yeni)"
-rm -rf dist
+if [ -d dist ]; then mv dist dist.previous; fi
 mv dist.yeni dist
 $BUN_BIN scripts/apply-commerce-refund-ledger.ts
 $BUN_BIN scripts/apply-lead-followups.ts
@@ -234,7 +257,14 @@ BASH
   ok "Frontend calisiyor"
 fi
 
-# ─── 6. Sonuc ────────────────────────────────────────────────────────────────────
+# ─── 6. Sonuc ─ yanıtlar doğrulanır, sonra önceki sürüm silinir ─────────────────
+say "Canlı denetim"
+remote "set -e; curl -fsS --retry 10 --retry-all-errors -m 20 -o /dev/null http://127.0.0.1:$BACKEND_PORT/api/health
+curl -fsSL --retry 10 --retry-all-errors -m 20 -o /dev/null http://127.0.0.1:$FRONTEND_PORT/
+curl -fsSL --retry 10 --retry-all-errors -m 20 -o /dev/null http://127.0.0.1:$ADMIN_PORT/"
+trap 'rm -rf "$SRC"' EXIT
+remote "cd '$DEPLOY_PATH' && rm -rf backend/dist.previous admin_panel/.next.previous frontend/.next.previous && bash .paketler/tasi.sh temizle"
+ok "Sağlam"
 say "PM2 listesi"
 remote 'pm2 list' || true
 echo
