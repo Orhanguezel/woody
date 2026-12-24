@@ -5,7 +5,8 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import Banner from '@/layout/banner/Breadcrum';
-import { getPublicApiBaseUrl, getPublicAppName } from '@/lib/site-config';
+import { getServerApiBase } from '@/i18n/apiBase.server';
+import { getPublicAppName } from '@/lib/site-config';
 import { downgradeH1ToH2, extractHtmlFromAny } from '@/integrations/shared/common';
 import { CMS_FALLBACK_CSS } from '@/integrations/shared/legal';
 import { buildPageMetadata } from '@/seo/serverMetadata';
@@ -21,7 +22,7 @@ type LegalRoute = {
 
 const loadByLocale = cache(async (moduleKey: string, locale: string): Promise<LegalRecord | null> => {
   const params = new URLSearchParams({ module_key: moduleKey, locale, limit: '10', sort: 'created_at', orderDir: 'asc' });
-  const response = await fetch(`${getPublicApiBaseUrl().replace(/\/+$/, '')}/custom-pages?${params}`, {
+  const response = await fetch(`${getServerApiBase()}/custom-pages?${params}`, {
     next: { revalidate: 60, tags: ['custom_pages', `legal_${moduleKey}`] },
   });
   if (!response.ok) throw new Error(`Legal CMS fetch failed: ${moduleKey} ${locale} (${response.status})`);

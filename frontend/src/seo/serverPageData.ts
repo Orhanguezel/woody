@@ -14,6 +14,7 @@ import { mapApiCustomPageToDto } from '@/integrations/shared';
 import { getDefaultLocale } from '@/i18n/server';
 import { getServerApiBase } from '@/i18n/apiBase.server';
 import { normLocaleShort } from '@/integrations/shared';
+import { readApiRecord } from '@/lib/api-record';
 
 const API = getServerApiBase();
 
@@ -26,13 +27,8 @@ function apiUrl(path: string): string {
 async function fetchApiJson<T>(path: string, opts?: { revalidate?: number }): Promise<T | null> {
   if (!API) return null;
 
-  try {
-    const res = await fetch(apiUrl(path), { next: { revalidate: opts?.revalidate ?? 300 } });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
+  const res = await fetch(apiUrl(path), { next: { revalidate: opts?.revalidate ?? 300 } });
+  return (await readApiRecord(res)) as T | null;
 }
 
 export const fetchCustomPagePublicBySlug = cache(

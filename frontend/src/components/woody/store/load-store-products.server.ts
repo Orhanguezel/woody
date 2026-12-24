@@ -1,7 +1,8 @@
 import 'server-only';
 
 import { readWoodyEducationDetails } from '@shared/shared-types/woody-product-education';
-import { getPublicApiBaseUrl } from '@/lib/site-config';
+import { getServerApiBase } from '@/i18n/apiBase.server';
+import { readApiList, readApiRecord } from '@/lib/api-record';
 import type {
   StoreProduct,
   StoreProductContent,
@@ -137,7 +138,7 @@ function normalizeTaxonomyItem(row: unknown): StoreTaxonomyItem | null {
 }
 
 function apiBase() {
-  return getPublicApiBaseUrl().replace(/\/+$/, '');
+  return getServerApiBase();
 }
 
 function productsUrl(locale: string, filters?: StoreProductFilters) {
@@ -173,28 +174,19 @@ export async function loadDbStoreTaxonomy(locale: string): Promise<StoreTaxonomy
 }
 
 export async function loadDbStoreProducts(locale: string, filters?: StoreProductFilters): Promise<StoreProduct[]> {
-  try {
-    const res = await fetch(productsUrl(locale, filters), {
-      next: { revalidate: 60, tags: ['store_products'] },
-    });
-    if (!res.ok) return [];
-    const rows = (await res.json()) as unknown;
-    if (!Array.isArray(rows)) return [];
-    return rows.map(normalizeProduct).filter((item): item is StoreProduct => Boolean(item));
-  } catch {
-    return [];
-  }
+  const res = await fetch(productsUrl(locale, filters), {
+    next: { revalidate: 60, tags: ['store_products'] },
+  });
+  const rows = await readApiList(res);
+  if (!Array.isArray(rows)) return [];
+  return rows.map(normalizeProduct).filter((item): item is StoreProduct => Boolean(item));
 }
 
 export async function loadDbStoreProduct(slug: string, locale: string): Promise<StoreProduct | null> {
-  try {
-    const res = await fetch(
-      `${apiBase()}/store/products/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
-      { next: { revalidate: 60, tags: ['store_products', `store_product_${slug}`] } },
-    );
-    if (!res.ok) return null;
-    return normalizeProduct(await res.json());
-  } catch {
-    return null;
-  }
+  const res = await fetch(
+    `${apiBase()}/store/products/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
+    { next: { revalidate: 60, tags: ['store_products', `store_product_${slug}`] } },
+  );
+  const row = await readApiRecord(res);
+  return row ? normalizeProduct(row) : null;
 }

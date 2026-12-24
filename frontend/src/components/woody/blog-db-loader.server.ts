@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { getPublicApiBaseUrl } from '@/lib/site-config';
+import { getServerApiBase } from '@/i18n/apiBase.server';
+import { readApiList, readApiRecord } from '@/lib/api-record';
 import type { WoodyFallbackBlogPost } from './blog-loader.server';
 
 type ApiBlogPost = {
@@ -28,7 +29,7 @@ export type WoodyDbBlogPost = WoodyFallbackBlogPost & {
 };
 
 function apiBase() {
-  return getPublicApiBaseUrl().replace(/\/+$/, '');
+  return getServerApiBase();
 }
 
 function asIsoString(value: unknown): string {
@@ -77,19 +78,14 @@ export async function loadDbBlogPosts(
   category?: string,
   limit = 12,
 ): Promise<WoodyDbBlogPost[]> {
-  try {
-    const params = new URLSearchParams({ locale, limit: String(limit) });
-    if (category) params.set('category', category);
-    const res = await fetch(`${apiBase()}/blog?${params.toString()}`, {
-      next: { revalidate: 60, tags: ['blog_posts'] },
-    });
-    if (!res.ok) return [];
-    const payload = (await res.json()) as { data?: unknown };
-    const rows = Array.isArray(payload?.data) ? payload.data : [];
-    return rows.map(normalizeBlogPost).filter((item): item is WoodyDbBlogPost => Boolean(item));
-  } catch {
-    return [];
-  }
+  const params = new URLSearchParams({ locale, limit: String(limit) });
+  if (category) params.set('category', category);
+  const res = await fetch(`${apiBase()}/blog?${params.toString()}`, {
+    next: { revalidate: 60, tags: ['blog_posts'] },
+  });
+  const payload = (await readApiList(res)) as { data?: unknown };
+  const rows = Array.isArray(payload?.data) ? payload.data : [];
+  return rows.map(normalizeBlogPost).filter((item): item is WoodyDbBlogPost => Boolean(item));
 }
 
 // Public API sozlesmesi (shared-backend blog validation/controller):
@@ -190,14 +186,10 @@ export async function loadAllDbBlogPosts(locale: string): Promise<PagedBlogPosts
 }
 
 export async function loadDbBlogPost(slug: string, locale: string): Promise<WoodyDbBlogPost | null> {
-  try {
-    const res = await fetch(
-      `${apiBase()}/blog/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
-      { next: { revalidate: 60, tags: ['blog_posts', `blog_post_${slug}`] } },
-    );
-    if (!res.ok) return null;
-    return normalizeBlogPost(await res.json());
-  } catch {
-    return null;
-  }
+  const res = await fetch(
+    `${apiBase()}/blog/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`,
+    { next: { revalidate: 60, tags: ['blog_posts', `blog_post_${slug}`] } },
+  );
+  const row = await readApiRecord(res);
+  return row ? normalizeBlogPost(row) : null;
 }

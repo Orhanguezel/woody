@@ -20,18 +20,18 @@ import {
   getDefaultSocialUrls,
   getOrgJsonLdDescription,
   getPlaceholderSameAsUrls,
-  getPublicApiBaseUrl,
   getPublicAppName,
   getPublicLogoUrl,
   getPublicSiteOrigin,
   getSiteAuthor,
 } from '@/lib/site-config';
+import { getServerApiBase } from '@/i18n/apiBase.server';
 import { WOODY_LOCALES } from '@/components/woody/routes';
 import FloatingCartButton from '@/features/cart/FloatingCartButton';
 import { loadPageContent } from '@/config/pages/loader';
 import { loadContactDetails } from './contact/contact-details.server';
 
-const API_BASE = getPublicApiBaseUrl().replace(/\/+$/, '');
+const API_BASE = getServerApiBase();
 
 async function fetchHeaderMenuItems(locale: string): Promise<PublicMenuItemDto[]> {
   try {

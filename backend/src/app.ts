@@ -17,6 +17,7 @@ import { requestLoggerPlugin } from '@shared/shared-backend/modules/audit/reques
 import { getStorageSettings } from '@shared/shared-backend/modules/siteSettings';
 import { registerAllRoutes } from './routes';
 import { parseCorsOrigins, pickUploadsRoot, pickUploadsPrefix } from './app.helpers';
+import { isInternalRequest } from '@/core/rateLimit';
 import { startCommerceMeasurementWorker } from '@/modules/checkout/commerceMeasurement';
 import { startGscRefreshWorker } from '@/modules/searchConsole';
 
@@ -54,7 +55,7 @@ export async function createApp() {
     cookie: { cookieName: 'access_token', signed: false },
   });
 
-  await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
+  await app.register(rateLimit, { max: 300, timeWindow: '1 minute', allowList: isInternalRequest });
 
   await app.register(authPlugin);
   await app.register(mysqlPlugin);
