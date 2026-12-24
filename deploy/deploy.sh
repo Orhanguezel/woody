@@ -81,12 +81,14 @@ cd "$ROOT"
 # Site sayfaları herkese açık API'den dolar; adres sunucudaki ayardan okunur, koda alan adı yazılmaz.
 site="$(remote "sed -nE 's/^NEXT_PUBLIC_SITE_URL=\"?(https:[^\" ]+[^\"\/ ]).*/\1/p' '$DEPLOY_PATH/frontend/.env' '$DEPLOY_PATH/frontend/.env.local' 2>/dev/null | tail -n 1")"
 api=(--genel "$BACKEND_PORT=$site" --kapali "$FRONTEND_PORT" --kapali "$ADMIN_PORT")
-build() { lola-site-derle "$SSH_TARGET" "$DEPLOY_PATH" "$SHA" "$@" -- 'bun run build'; }
+build() { lola-site-derle "$SSH_TARGET" "$DEPLOY_PATH" "$SHA" "$@" -- "$command"; }
+# Yerel adresle derlenen site canonical, hreflang ve sitemap'te onu gösterir (8 Eylül 2026 olayı). Böyle bir çıktı alınmaz.
+next='bun run build && if grep -rqE "\"https?://(localhost|127\.0\.0\.1)(:[0-9]+)?\"\.trim\(\)" .next/server/chunks .next/server/app; then echo "Derlemeye site adresi olarak yerel adres gömülmüş" >&2; exit 1; fi'
 # İşler birbirinden bağımsızdır, boş işçilere paralel dağılır.
 jobs=()
-if has backend;  then build backend/dist dist.yeni & jobs+=($!); fi
-if has admin;    then build admin_panel/.next .next.yeni "${api[@]}" & jobs+=($!); fi
-if has frontend; then build frontend/.next .next.yeni "${api[@]}" & jobs+=($!); fi
+if has backend;  then command="bun run build" build backend/dist dist.yeni & jobs+=($!); fi
+if has admin;    then command="$next" build admin_panel/.next .next.yeni "${api[@]}" & jobs+=($!); fi
+if has frontend; then command="$next" build frontend/.next .next.yeni "${api[@]}" & jobs+=($!); fi
 failed=0; for j in "${jobs[@]}"; do wait "$j" || failed=1; done
 [[ "$failed" == 0 ]] || { echo "❌ Derleme başarısız, sunucu değişmedi"; exit 1; }
 [[ "${YALNIZ_DERLE:-0}" != 1 ]] || { ok "Yalnız derlendi, sunucu değişmedi"; exit 0; }
