@@ -14,6 +14,16 @@ test('kısmi güncelleme gönderilmeyen alanı varsayılanla doldurmaz', () => {
   expect(schema.safeParse({ unknown: 1 }).success).toBe(false);
 });
 
+test('dönüşümden önceki varsayılan ve kural kısmi güncellemede de doğru çalışır', () => {
+  const schema = patchOf(z.object({
+    ids: z.array(z.string()).default([]).transform((list) => list.map((id) => ({ id }))),
+    note: z.string().default('yok').refine((value) => value !== 'yasak'),
+  }));
+  expect(schema.parse({})).toEqual({});
+  expect(schema.parse({ ids: ['a'] })).toEqual({ ids: [{ id: 'a' }] });
+  expect(schema.safeParse({ note: 'yasak' }).success).toBe(false);
+});
+
 test('zod gövdesi Fastify doğrulamasında çalışır', async () => {
   const app = Fastify();
   app.post('/signup', { schema: { body: fromZodSchema(signupBody, 'SignupBody') } }, async () => ({ ok: true }));
