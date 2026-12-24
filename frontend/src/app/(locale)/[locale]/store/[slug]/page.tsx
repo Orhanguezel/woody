@@ -11,6 +11,7 @@ import { loadPageContent } from '@/config/pages/loader';
 import type { StoreProduct } from '@/components/woody/store/types';
 import type { StoreUiCopy } from '@/components/woody/store/types';
 import { WOODY_LOCALES } from '@/components/woody/routes';
+import { storeProductMetaDescription } from '@/lib/store-product-meta';
 import { woodyMetadata, woodyProductGraph } from '@/components/woody/seo';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -195,13 +196,13 @@ export async function generateMetadata({ params }: Props) {
       if (translation?.slug) localizedPaths[candidateLocale] = productPath(translation.slug);
     }
   }
-  const suppliedDescription = ('meta_description' in item && item.meta_description
-    ? item.meta_description : item.description) ?? '';
-  const description = suppliedDescription.trim().length < 70
-    ? locale.toLowerCase().startsWith('tr')
-      ? `${item.title}: ${item.description || 'Woody and Friends eğitim seti'}. Set kapsamını inceleyin; fiyat ve teslimat bilgisi için teklif isteyin.`
-      : `${item.title}: ${item.description || 'Woody and Friends learning set'}. Review the set and request a quote for pricing and delivery details.`
-    : suppliedDescription;
+  const description = storeProductMetaDescription({
+    locale,
+    title: item.title,
+    description: item.description,
+    metaDescription: 'meta_description' in item ? item.meta_description : undefined,
+    purchasable: dbItem?.purchaseMode === 'online' && Number(dbItem.price) > 0,
+  });
   return woodyMetadata({
     locale,
     pageKey: 'store-product',
