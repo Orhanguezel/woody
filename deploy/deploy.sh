@@ -102,6 +102,7 @@ remote "mkdir -p '$DEPLOY_PATH'"
 rsync -avz --delete \
   --exclude='.git/' \
   --exclude='node_modules/' \
+  --exclude='/packages/' \
   --exclude='/node_modules' \
   --exclude='/docs' \
   --exclude='/backups' \
@@ -132,8 +133,10 @@ remote "chmod 755 '$DEPLOY_PATH'"
 ok "Senkronize edildi"
 
 # ─── 2. Paketler ─ çalışan sürümün yanında kilitten temiz kurulur ────────────────
+# Ortak kaynak (packages/) da onlarla taşınır. Yeni backend'in modülleri geçişten önce sunucuda yüklenerek denenir.
 say "Paketler"
 BUN_BIN="$BUN_BIN" lola-paketler "$SSH_TARGET" "$DEPLOY_PATH" "$SHA"
+if has backend; then remote "BUN_BIN='$BUN_BIN' bash '$DEPLOY_PATH/.paketler/tasi.sh' dene backend dist.yeni"; fi
 
 # ─── 2b. Referans medyasını CDN'den DOĞRUDAN sunucuya indir (git/rsync'te yok) ────
 say "Medya cekiliyor (CDN → VPS, fetch-media.sh)"
