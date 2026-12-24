@@ -10,7 +10,7 @@ export default function WoodyHomeHero({ content, locale }: { content: WoodyPageC
   const description = hero?.description || hero?.subtitle || content.description;
 
   return (
-    <section className="relative flex h-[62vh] min-h-[440px] w-full items-center justify-center overflow-hidden md:h-[90vh] md:min-h-[620px]">
+    <section className="relative flex min-h-[62vh] w-full items-center justify-center overflow-hidden pb-16 pt-24 md:h-[90vh] md:min-h-[620px] md:py-0">
       <div className="absolute inset-0 bg-black">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,#4f6f63_0%,#162a2b_46%,#071314_100%)] md:hidden" aria-hidden />
         <div
