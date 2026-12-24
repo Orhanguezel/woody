@@ -14,7 +14,12 @@ import { useListMenuItemsQuery } from '@/integrations/rtk/public/menu_items.endp
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { localizePath, type PublicMenuItemDto } from '@/integrations/shared';
 import { FOCUS_RING } from '@/lib/a11y';
-import { formatAddressLine, mergeContactDetails } from '@/lib/contact-details';
+import {
+  formatAddressLine,
+  mergeContactDetails,
+  toE164TR,
+  whatsappHref as buildWhatsappHref,
+} from '@/lib/contact-details';
 import { getCopyrightHolder, getDefaultContactInfo, getDefaultSocialUrls } from '@/lib/site-config';
 
 type FooterLink = {
@@ -97,8 +102,6 @@ function getLegalLinks(locale: string): FooterLink[] {
   }));
 }
 
-const normalizePhone = (value: string) => value.replace(/\s+/g, '');
-const normalizeWhatsApp = (value: string) => value.replace(/[^\d]/g, '');
 
 const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
   const fallbackLocale = useLocaleShort();
@@ -163,7 +166,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
   const secondPhone = contactDetails.phones[1] || '';
   const whatsapp = contactDetails.whatsapp;
   const email = contactDetails.email;
-  const whatsappHref = whatsapp ? `https://wa.me/${normalizeWhatsApp(whatsapp)}` : '';
+  const whatsappHref = buildWhatsappHref(whatsapp);
   const countryLabel =
     contactDetails.address.addressCountry === 'TR'
       ? tUi(locale, 'Turkey')
@@ -268,7 +271,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
                 <li className="flex gap-3">
                   <Phone className="mt-0.5 size-[18px] shrink-0" aria-hidden />
                   <a
-                    href={`tel:${normalizePhone(phone)}`}
+                    href={`tel:${toE164TR(phone)}`}
                     className={`rounded-md hover:text-white ${FOCUS_RING}`}
                     aria-label={`${tUi(locale, 'Phone')}: ${phone}`}
                   >
@@ -280,7 +283,7 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
                 <li className="flex gap-3">
                   <Phone className="mt-0.5 size-[18px] shrink-0" aria-hidden />
                   <a
-                    href={`tel:${normalizePhone(secondPhone)}`}
+                    href={`tel:${toE164TR(secondPhone)}`}
                     className={`rounded-md hover:text-white ${FOCUS_RING}`}
                     aria-label={`${tUi(locale, 'Phone')}: ${secondPhone}`}
                   >

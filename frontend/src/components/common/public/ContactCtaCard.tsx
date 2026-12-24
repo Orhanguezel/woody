@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
 import { useLocaleShort } from '@/i18n';
 import { WhatsAppLink } from '@/components/common/WhatsAppLink';
+import { toE164TR, whatsappHref } from '@/lib/contact-details';
 
 
 type Props = {
@@ -30,26 +31,9 @@ type Props = {
   contactHref?: string; // default: /contact
 };
 
-const sanitizePhoneDigits = (s: string) =>
-  String(s || '')
-    .replace(/[^\d+]/g, '')
-    .replace(/\s+/g, '');
-
 const buildTelHref = (raw: string): string => {
-  const trimmed = String(raw || '').trim();
-  if (!trimmed) return '';
-  if (trimmed.startsWith('tel:')) return trimmed;
-
-  const cleaned = sanitizePhoneDigits(trimmed);
-  if (!cleaned) return '';
-  // tel: can include +
-  return cleaned.startsWith('+') ? `tel:${cleaned}` : `tel:+${cleaned}`;
-};
-
-const buildWhatsappHref = (raw: string): string => {
-  const cleaned = sanitizePhoneDigits(raw).replace(/^\+/, '');
-  if (!cleaned) return '';
-  return `https://wa.me/${cleaned}`;
+  const phone = toE164TR(raw);
+  return phone ? `tel:${phone}` : '';
 };
 
 function asText(v: any): string {
@@ -115,13 +99,13 @@ const ContactCtaCard: React.FC<Props> = ({
 
   const waHref = useMemo(() => {
     const wa = contactData?.whatsappNumber || contactData?.whatsapp;
-    if (wa) return buildWhatsappHref(safeSettingString(wa));
-    return buildWhatsappHref(phoneRaw);
+    if (wa) return whatsappHref(safeSettingString(wa));
+    return whatsappHref(phoneRaw);
   }, [contactData, phoneRaw]);
 
   const waPhone = useMemo(() => {
     const wa = contactData?.whatsappNumber || contactData?.whatsapp;
-    return sanitizePhoneDigits(safeSettingString(wa || phoneRaw)).replace(/^\+/, '');
+    return safeSettingString(wa || phoneRaw);
   }, [contactData, phoneRaw]);
 
   const hasAny = !!phoneDisplay || !!telHref || !!waHref || !!contactHref || !!description;

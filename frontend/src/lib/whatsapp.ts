@@ -6,11 +6,13 @@
 // Cozum: WhatsAppLink bileseni masaustunde web.whatsapp.com'a yonlendirir.
 // =============================================================
 
+import { toE164TR } from './contact-details';
+
 const FALLBACK_PHONE = '905331570373';
 
 export function cleanWaPhone(phone?: string | null): string {
-  const cleaned = String(phone ?? '').replace(/\D/g, '');
-  return cleaned || FALLBACK_PHONE;
+  // wa.me yalniz ulke kodlu numara kabul eder; '0533…' hesabi bulmaz.
+  return toE164TR(phone ?? '').replace(/\D/g, '') || FALLBACK_PHONE;
 }
 
 /** Evrensel link (SSR + mobil uygulama icin guvenli varsayilan). */
