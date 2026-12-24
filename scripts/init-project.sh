@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export LC_ALL=C.UTF-8
 
 usage() {
   cat <<'EOF'
@@ -161,8 +162,8 @@ if should_update_file "$BACKEND_CREATED"; then
   replace_in_file "$BACKEND_ENV" "DB_NAME" "$DB_NAME"
   replace_in_file "$BACKEND_ENV" "PUBLIC_URL" "http://localhost:${BACKEND_PORT}"
   replace_in_file "$BACKEND_ENV" "FRONTEND_URL" "http://localhost:${FRONTEND_PORT}"
-  replace_in_file "$BACKEND_ENV" "JWT_SECRET" "${PROJECT_SLUG}-jwt-secret-change-in-production"
-  replace_in_file "$BACKEND_ENV" "COOKIE_SECRET" "${PROJECT_SLUG}-cookie-secret-change-in-production"
+  replace_in_file "$BACKEND_ENV" "JWT_SECRET" "$(openssl rand -hex 40)"
+  replace_in_file "$BACKEND_ENV" "COOKIE_SECRET" "$(openssl rand -hex 40)"
 fi
 
 if should_update_file "$FRONTEND_CREATED"; then
