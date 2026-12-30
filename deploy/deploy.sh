@@ -7,6 +7,7 @@
 #   ./deploy/deploy.sh                # full deploy (backend + admin + frontend)
 #   ./deploy/deploy.sh backend        # sadece backend
 #   ./deploy/deploy.sh admin          # sadece admin panel
+#   ./deploy/deploy.sh --media-access # yalnız Nginx medya erişimini kurar, süreçleri yenilemez
 #   ./deploy/deploy.sh frontend       # sadece frontend
 #   ./deploy/deploy.sh backend admin  # birden fazla hedef
 #   ./deploy/deploy.sh --yalniz-derle # derler, sunucuya hiçbir şey göndermez
@@ -45,11 +46,13 @@ say() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 ok()  { printf '   \033[1;32m✓\033[0m %s\n' "$*"; }
 
 # ─── Argumanlar ─────────────────────────────────────────────────────────────────
+MEDIA_ONLY=0
 TARGETS=()
 SEED_MODE=""
 for arg in "$@"; do
   case "$arg" in
     backend|admin|frontend) TARGETS+=("$arg") ;;
+    --media-access) MEDIA_ONLY=1 ;;
     all) TARGETS=(backend admin frontend) ;;
     --yalniz-derle) export YALNIZ_DERLE=1 ;;
     --seed)        SEED_MODE="nodrop" ;;
@@ -57,6 +60,7 @@ for arg in "$@"; do
     *) echo "Bilinmeyen arguman: $arg"; exit 2 ;;
   esac
 done
+if (( MEDIA_ONLY && $# != 1 )); then echo "Use --media-access alone"; exit 2; fi
 [[ ${#TARGETS[@]} -eq 0 ]] && TARGETS=(backend admin frontend)
 has() { for t in "${TARGETS[@]}"; do [[ "$t" == "$1" ]] && return 0; done; return 1; }
 
@@ -76,6 +80,16 @@ git -C "$ROOT" archive "$SHA" | tar -x -C "$SRC"
 echo "$SHA" > "$SRC/REVISION"
 
 echo "Proje: $SLUG → $SSH_TARGET:$DEPLOY_PATH  (hedefler: ${TARGETS[*]}, commit ${SHA:0:12})"
+
+apply_media_access() {
+  remote "python3 - '$DEPLOY_PATH' 'www-data'" < "$SRC/deploy/media-access.py"
+}
+if (( MEDIA_ONLY )); then
+  [[ "${YALNIZ_DERLE:-0}" != 1 ]] || exit 2
+  apply_media_access
+  ok "Medya erişimi kuruldu ($SHA)"
+  exit 0
+fi
 
 say "Derleme (işçi bilgisayarlar): ${TARGETS[*]}"
 # ─── 0b. Derleme ─ işçide, çalışan sürüme ve koda dokunmadan ─────────────────────
@@ -110,7 +124,7 @@ fi
 # deploy, sunucudaki .next geri dönüş yedeklerini sildi.
 say "Repo senkronizasyonu (rsync → $DEPLOY_PATH)"
 remote "mkdir -p '$DEPLOY_PATH'"
-rsync -avz --delete \
+rsync -avz --no-group --no-owner --no-perms --executability --delete \
   --exclude='.git/' \
   --exclude='node_modules/' \
   --exclude='/packages/' \
@@ -141,6 +155,7 @@ rsync -avz --delete \
 # kokune tasinabilir. Nginx'in /media ve /uploads aliaslarina ulasabilmesi icin
 # deploy kokunun her senaryoda gecilebilir kalmasini garanti et.
 remote "chmod 755 '$DEPLOY_PATH'"
+apply_media_access
 ok "Senkronize edildi"
 
 # ─── 2. Paketler ─ çalışan sürümün yanında kilitten temiz kurulur ────────────────
