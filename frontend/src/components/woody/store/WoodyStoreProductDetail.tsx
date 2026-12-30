@@ -90,13 +90,17 @@ export default function WoodyStoreProductDetail({
   const hasAccess = Boolean(libraryItem);
   const quantity = Math.max(1, Number(product.minQuantity) || 1);
   const unitPrice = Number(product.price) || 0;
-  const formattedPrice = unitPrice > 0
-    ? new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: product.currency || 'TRY',
-        maximumFractionDigits: 0,
-      }).format(unitPrice)
-    : '';
+  const currency = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: product.currency || 'TRY',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+  const formattedPrice = unitPrice > 0 ? currency.format(unitPrice) : '';
+  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+  const previewId = React.useId();
+  const videoUrl = product.videoUrl?.trim();
+  const previewOpen = Boolean(videoUrl && videoUrl === previewUrl);
   const minQuantityText = quantity > 1
     ? (ui.minQuantityBadge || '').replace(/\{\{count\}\}/g, String(quantity))
     : '';
@@ -134,16 +138,39 @@ export default function WoodyStoreProductDetail({
   return (
     <main className="bg-white pt-28 text-gray-900">
       <section className="container grid gap-10 pb-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
-          {product.image ? (
-            <Image
-              src={product.image}
-              alt={product.alt || product.title}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 45vw"
-              className="object-contain"
-            />
+        <div className="min-w-0">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+            {product.image ? (
+              <Image
+                src={product.image}
+                alt={product.alt || product.title}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="object-contain"
+              />
+            ) : null}
+          </div>
+          {videoUrl && /^\/media\/[a-z0-9_/-]+\.mp4$/i.test(videoUrl) && ui.productVideo ? (
+            <div className="mt-4">
+              <button
+                type="button"
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 px-4 font-bold text-gray-900 ${FOCUS_RING}`}
+                aria-controls={previewId}
+                aria-expanded={previewOpen}
+                onClick={() => setPreviewUrl(previewOpen ? null : videoUrl)}
+              >
+                <PlayCircle className="size-5" aria-hidden />
+                {ui.productVideo}
+              </button>
+              <div id={previewId} hidden={!previewOpen}>
+                {previewOpen ? (
+                  <video controls playsInline preload="metadata" src={videoUrl}
+                    aria-label={`${product.title} · ${ui.productVideo}`}
+                    className="mt-3 aspect-video w-full rounded-lg bg-black object-contain" />
+                ) : null}
+              </div>
+            </div>
           ) : null}
         </div>
 
@@ -165,6 +192,11 @@ export default function WoodyStoreProductDetail({
                 <span className="rounded-full bg-orange-50 px-3 py-1 text-sm font-bold text-orange-800">
                   {minQuantityText}
                 </span>
+              ) : null}
+              {quantity > 1 && ui.total ? (
+                <p className="basis-full font-semibold text-gray-900">
+                  {ui.total} ({quantity} × {formattedPrice}) = {currency.format(quantity * unitPrice)}
+                </p>
               ) : null}
             </div>
           ) : null}
