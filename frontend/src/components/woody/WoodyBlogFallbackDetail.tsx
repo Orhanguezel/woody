@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 import { FOCUS_RING } from '@/lib/a11y';
 import { localizePath } from '@/integrations/shared';
-import { wrapRichContentTables } from '@/lib/rich-content';
+import { lessonLinks, wrapRichContentTables } from '@/lib/rich-content';
 import type { WoodyFallbackBlogPost } from './blog-loader.server';
 
 export default function WoodyBlogFallbackDetail({
@@ -16,6 +16,7 @@ export default function WoodyBlogFallbackDetail({
   post: WoodyFallbackBlogPost;
   locale: string;
 }) {
+  const { html, links } = lessonLinks(post.content_html ?? "");
   const date = post.created_at
     ? new Date(post.created_at).toLocaleDateString(locale, {
         year: 'numeric',
@@ -50,6 +51,19 @@ export default function WoodyBlogFallbackDetail({
           <h1 className="mt-5 max-w-3xl text-balance font-display text-page-title font-extrabold leading-[1.08] tracking-[-0.02em]">
             {post.title}
           </h1>
+          {links.length > 0 && (
+            <nav aria-label="Ders örnekleri" className="mt-5 flex flex-wrap gap-2">
+              {links.map(({ id, title }) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  className={`rounded-lg border border-current px-4 py-3 text-sm font-bold hover:underline ${FOCUS_RING}`}
+                >
+                  {title}
+                </a>
+              ))}
+            </nav>
+          )}
           {post.summary ? (
             <p className="mt-5 max-w-3xl text-base leading-7 text-[var(--gm-text-dim)] md:text-lg md:leading-8">
               {post.summary}
@@ -77,7 +91,7 @@ export default function WoodyBlogFallbackDetail({
           {post.content_html ? (
             <div
               className="blog-rich-content prose max-w-none font-sans prose-headings:font-display prose-headings:text-[var(--gm-text)] prose-p:font-sans prose-p:text-[var(--gm-text-dim)] prose-li:font-sans prose-strong:font-sans"
-              dangerouslySetInnerHTML={{ __html: wrapRichContentTables(post.content_html) }}
+              dangerouslySetInnerHTML={{ __html: wrapRichContentTables(html) }}
             />
           ) : (
             <p>{post.summary}</p>
