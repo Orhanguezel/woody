@@ -50,3 +50,10 @@ test('local hub is TR-only, discoverable, and lists four named cities', () => {
   const metadata = readFileSync(new URL('../src/seo/serverMetadata.ts', import.meta.url), 'utf8');
   assert.ok(metadata.indexOf('if (provided?.length && normalized.length) return normalized;') < metadata.indexOf('if (normalized.length < WOODY_CANONICAL_LOCALES.length)'));
 });
+
+test('Turkish preschool classroom example leads to a sample plan and school quote', () => {
+  const page = readFileSync(new URL('../src/components/woody/preschool/PreschoolPageClient.tsx', import.meta.url), 'utf8');
+  const section = page.split('id="preschool-materials"')[1]?.split('</section>')[0] ?? '';
+  assert.match(section, /Anasınıfında[^<]+<\/h3>/);
+  assert.match(section, /Show me red[\s\S]*href="\/tr\/blog\/5-yas-ingilizce-ders-programi"[\s\S]*href="#quote-form"/);
+});

@@ -213,8 +213,14 @@ export default function PreschoolPageClient({
                 </tr>
               </tbody>
             </table>
-            <p className="mt-5 max-w-[780px] text-sm leading-7 text-gray-700 md:text-base">
-              Örneğin beş yaş grubunda öğretmen renk kartlarıyla “Show me red” yönergesini verir, çocuklar kart seçme ve hareket oyunuyla tekrar eder.{' '}
+            <h3 className="mt-6 text-lg font-semibold text-gray-900">Anasınıfında renklerle bir ders örneği</h3>
+            <p className="mt-2 max-w-[780px] text-sm leading-7 text-gray-700 md:text-base">
+              Beş yaş grubunda haftanın teması renklerse öğretmen önce kırmızı ve mavi kartları gösterir.
+              “Show me red” dediğinde çocuklar kırmızı kartı seçer. Sonra kartlar kaldırılır ve çocuklar
+              sınıfta kırmızı bir eşya bulur. Bir sonraki derste öğretmen aynı yönergeyi kart göstermeden
+              verir ve hangi çocukların görsel desteğe ihtiyaç duyduğunu gözlemler.
+            </p>
+            <p className="mt-3 max-w-[780px] text-sm leading-7 text-gray-700 md:text-base">
               <Link href="/tr/blog/5-yas-ingilizce-ders-programi" className={`font-semibold text-gray-900 underline underline-offset-2 ${FOCUS_RING}`}>
                 Haftalık örnek ders planını inceleyin
               </Link>
