@@ -2657,6 +2657,12 @@
             },
             "companyProfile": {
                 "labels": {
+                    "sources": "Public sources. Save only information cleared for publication.",
+                    "sourceTitle": "Source title",
+                    "sourceDate": "Source date",
+                    "sourceApproved": "Verified, show on About page",
+                    "removeSource": "Remove source",
+                    "addSource": "Add source",
                     "companyName": "Company Name",
                     "slogan": "Slogan",
                     "about": "About"

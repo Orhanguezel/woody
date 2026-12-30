@@ -19,6 +19,9 @@ export const companyProfileSchema = z
     company_name: z.string().trim().optional(),
     slogan: z.string().trim().optional(),
     about: z.string().trim().optional(),
+    sources: z.array(z.object({
+      title: z.string(), date: z.string(), url: z.string(), approved: z.boolean(),
+    })).optional(),
   })
   .strict();
 
@@ -45,6 +48,7 @@ export function companyFormToObj(s: CompanyProfileFormState) {
     company_name: s.company_name?.trim() || "",
     slogan: s.slogan?.trim() || "",
     about: s.about?.trim() || "",
+    ...(s.sources ? { sources: s.sources } : {}),
   });
 }
 
@@ -64,6 +68,9 @@ export const CompanyProfileStructuredForm: React.FC<CompanyProfileStructuredForm
     about: "",
   }) as CompanyProfileFormState;
   const form = companyObjToForm(value, s);
+  const sources = form.sources ?? [];
+  const updateSource = (index: number, patch: Partial<typeof sources[number]>) =>
+    onChange({ ...form, sources: sources.map((row, i) => i === index ? { ...row, approved: false, ...patch } : row) });
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -118,6 +125,34 @@ export const CompanyProfileStructuredForm: React.FC<CompanyProfileStructuredForm
         />
         {errors?.about && <p className="text-xs text-gm-error">{errors.about}</p>}
       </div>
+      <fieldset disabled={disabled} className="space-y-3 md:col-span-2">
+        <legend>{t("admin.siteSettings.structured.companyProfile.labels.sources")}</legend>
+        {sources.map((row, i) => (
+          <div key={i} className="grid gap-3 rounded-lg border p-3">
+            <Label>{t("admin.siteSettings.structured.companyProfile.labels.sourceTitle")}
+              <Input value={row.title} onChange={event => updateSource(i, { title: event.target.value })} />
+            </Label>
+            <Label>HTTPS URL
+              <Input type="url" value={row.url} onChange={event => updateSource(i, { url: event.target.value })} />
+            </Label>
+            <Label>{t("admin.siteSettings.structured.companyProfile.labels.sourceDate")}
+              <Input type="date" value={row.date} onChange={event => updateSource(i, { date: event.target.value })} />
+            </Label>
+            <Label>
+              <input type="checkbox" checked={row.approved}
+                disabled={!row.title.trim() || !row.date || !URL.canParse(row.url) || new URL(row.url).protocol !== "https:" || !!new URL(row.url).username || !!new URL(row.url).password}
+                onChange={event => updateSource(i, { approved: event.target.checked })} />
+              {t("admin.siteSettings.structured.companyProfile.labels.sourceApproved")}
+            </Label>
+            <button type="button" className="underline" onClick={() => onChange({ ...form, sources: sources.filter((_, n) => n !== i) })}>
+              {t("admin.siteSettings.structured.companyProfile.labels.removeSource")}
+            </button>
+          </div>
+        ))}
+        <button type="button" className="underline" onClick={() => onChange({ ...form, sources: [...sources, { title: "", date: "", url: "", approved: false }] })}>
+          {t("admin.siteSettings.structured.companyProfile.labels.addSource")}
+        </button>
+      </fieldset>
     </div>
   );
 };

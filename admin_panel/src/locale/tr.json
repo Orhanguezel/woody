@@ -2827,6 +2827,12 @@
       },
       "companyProfile": {
         "labels": {
+          "sources": "Herkese açık kaynaklar. Yalnız paylaşım izni bulunan bilgileri kaydedin.",
+          "sourceTitle": "Kaynak başlığı",
+          "sourceDate": "Kaynak tarihi",
+          "sourceApproved": "Doğruladım, Hakkımızda sayfasında göster",
+          "removeSource": "Kaynağı kaldır",
+          "addSource": "Kaynak ekle",
           "companyName": "Şirket Adı",
           "slogan": "Slogan",
           "about": "Hakkımızda"

@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
 
+import { loadContactDetails } from '../contact/contact-details.server';
+import { fetchSetting } from '@/i18n/server';
+import { publicSources } from '@/lib/publicSources';
+import { sameAsFromSocials } from '@/seo/jsonld';
 import JsonLd from '@/seo/JsonLd';
 import { breadcrumbSchema, graph, profilePerson } from '@/seo/jsonld';
 import { buildPageMetadata } from '@/seo/serverMetadata';
@@ -60,6 +64,12 @@ export default async function AboutPage({ params }: Props) {
 
   if (!content) return null;
 
+  const [contact, profile, socials] = locale === 'tr'
+    ? await Promise.all([loadContactDetails(locale), fetchSetting('company_profile', locale), fetchSetting('socials', locale)])
+    : [null, null, null];
+  const sources = publicSources(profile?.value);
+  const links = sameAsFromSocials(socials?.value as Record<string, unknown> | null)
+    .filter(url => URL.canParse(url) && new URL(url).protocol === 'https:' && !new URL(url).username && !new URL(url).password);
   const sections = [
     { title: content.founderTitle, paragraphs: content.founderParagraphs ?? [] },
     { title: content.methodologyTitle, paragraphs: content.methodologyParagraphs ?? [] },
@@ -83,6 +93,7 @@ export default async function AboutPage({ params }: Props) {
             url: pageUrl,
             isPartOf: { '@id': `${siteUrl}/#website` },
             about: { '@id': `${siteUrl}/#org` },
+            ...(sources.length ? { citation: sources.map(source => source.url) } : {}),
             publishingPrinciples: `${pageUrl}#editorial-policy`,
             mainEntity: { '@id': `${pageUrl}#author` },
             inLanguage: locale,
@@ -135,6 +146,25 @@ export default async function AboutPage({ params }: Props) {
               </section>
             ))}
           </div>
+
+          {contact && (
+            <section className="mt-10 border border-[#eadfce] bg-white p-6 leading-7">
+              <h2 className="mb-3 text-2xl font-bold">Kurum ve iletişim bilgileri</h2>
+              <p>{contact.companyName}</p>
+              {contact.legalName && contact.legalName !== contact.companyName && <p>{contact.legalName}</p>}
+              <a className="underline" href="/tr/contact">İletişim bilgileri ve adres</a>
+              {links.length > 0 && <ul className="mt-3 space-y-2">
+                {links.map(url => <li key={url}><a className="break-all underline" href={url}>{url}</a></li>)}
+              </ul>}
+              {sources.length > 0 && <>
+                <h3 className="mt-5 font-bold">Kaynaklar ve referanslar</h3>
+                <ul>{sources.map(source => <li key={source.url}>
+                  <a className="underline" href={source.url}>{source.title}</a>
+                  {' · '}<time dateTime={source.date}>{source.date.split('-').reverse().join('.')}</time>
+                </li>)}</ul>
+              </>}
+            </section>
+          )}
 
           {content.differentiators?.length ? (
             <section className="mt-12">

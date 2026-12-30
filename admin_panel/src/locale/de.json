@@ -2587,6 +2587,12 @@
             },
             "companyProfile": {
                 "labels": {
+                    "sources": "Öffentliche Quellen. Nur freigegebene Angaben speichern.",
+                    "sourceTitle": "Titel",
+                    "sourceDate": "Datum",
+                    "sourceApproved": "Geprüft, auf der Seite Über uns anzeigen",
+                    "removeSource": "Quelle entfernen",
+                    "addSource": "Quelle hinzufügen",
                     "companyName": "Firmenname",
                     "slogan": "Slogan",
                     "about": "Über uns"
