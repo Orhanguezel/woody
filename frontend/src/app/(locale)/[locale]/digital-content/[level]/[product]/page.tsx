@@ -1,3 +1,4 @@
+import RelatedGuides from '@/components/woody/RelatedGuides';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -124,7 +125,9 @@ export default async function DigitalProductPage({ params }: Props) {
       ) : item ? (
         <JsonLd id="woody-digital-product" data={woodyProductGraph({ locale, pathname, item })} />
       ) : null}
-      <DigitalContentDetailClient locale={locale} level={level} section={product} copy={copy} />
+      <DigitalContentDetailClient locale={locale} level={level} section={product} copy={copy}>
+        {level === 'basic' && product === 'musicland' && <RelatedGuides locale={locale} group="music" />}
+      </DigitalContentDetailClient>
     </>
   );
 }

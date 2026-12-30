@@ -293,6 +293,7 @@ function VideoModal({
 }
 
 export default function DigitalContentDetailClient({
+  children,
   locale,
   level,
   section,
@@ -301,6 +302,7 @@ export default function DigitalContentDetailClient({
   locale: string;
   level: string;
   section: string;
+  children?: React.ReactNode;
   copy?: DigitalContentCopy;
 }) {
   const sectionMeta = DIGITAL_SECTIONS.find((item) => item.id === section);
@@ -471,6 +473,7 @@ export default function DigitalContentDetailClient({
           ) : null}
         </>
       ) : null}
+      {children}
     </main>
   );
 }

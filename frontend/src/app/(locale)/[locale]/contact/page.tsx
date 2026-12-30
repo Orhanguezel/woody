@@ -1,3 +1,4 @@
+import RelatedGuides from '@/components/woody/RelatedGuides';
 import ContactIdentityCard from './ContactIdentityCard';
 import ContactRouteClient from './ContactRouteClient';
 import { loadContactDetails } from './contact-details.server';
@@ -72,6 +73,7 @@ export default async function ContactRoutePage({ params }: Props) {
       <ContactRouteClient>
         <ContactIdentityCard locale={locale} details={details} intro={intro} />
       </ContactRouteClient>
+      <RelatedGuides locale={locale} group="contact" />
     </>
   );
 }

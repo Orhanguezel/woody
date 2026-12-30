@@ -1,3 +1,4 @@
+import RelatedGuides from '@/components/woody/RelatedGuides';
 import Image from 'next/image';
 import Link from 'next/link';
 import { permanentRedirect } from 'next/navigation';
@@ -116,6 +117,7 @@ export default async function DigitalContentPage({ params }: Props) {
           </section>
         ))}
       </div>
+      <RelatedGuides locale={locale} group="digital" />
     </div>
   );
 }

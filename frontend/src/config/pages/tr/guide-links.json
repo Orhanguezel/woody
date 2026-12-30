@@ -38,5 +38,52 @@
       "title": "Şehirlere göre anaokulu İngilizce rehberleri",
       "description": "Okulunuz için program, materyal ve öğretmen desteği seçerken değerlendirebileceğiniz başlıklar."
     }
-  ]
+  ],
+  "groups": {
+    "contact": {
+      "heading": "Mesajınızı nasıl hazırlayabilirsiniz?",
+      "links": [
+        {
+          "href": "/tr/store",
+          "title": "Bir ürün hakkında soru sormak için",
+          "description": "Ürünün tam adını ve hangi konuda bilgi istediğinizi yazın. Örneğin “Ev Basic setini iki kardeş kullanacak. Dijital erişim her çocuk için ayrı mı?” diye sorabilirsiniz. Parola, kart bilgisi veya çocuğun kimlik bilgilerini paylaşmayın."
+        },
+        {
+          "href": "/tr/preschool",
+          "title": "Okulunuz için teklif isterken",
+          "description": "Kaç sınıfınız olduğunu ve her sınıfta haftada kaç ders planladığınızı belirtin. Öğretmen materyali, öğrenci seti ve dijital erişim bedellerinin teklifte ayrı gösterilmesini isteyin. Böylece öğrenci sayısı değiştiğinde toplam maliyeti yeniden hesaplayabilirsiniz."
+        }
+      ]
+    },
+    "digital": {
+      "heading": "Evde hangi içerikle başlayabilirsiniz?",
+      "links": [
+        {
+          "href": "/tr/blog/evde-cocuga-ingilizce-nasil-ogretilir",
+          "title": "Bir hikâyeyi günlük oyuna dönüştürün",
+          "description": "Çocuğunuzla kısa bir sahne seçin. Karakter bir nesne arıyorsa görüntüyü durdurun ve evdeki benzer bir nesneyi birlikte bulun. Sonra rolleri değiştirin. Bu kez çocuğunuz bir nesne saklasın, siz arayın. Çocuğun kelimeyi söylemeden doğru nesneyi göstermesi de oyuna katılmanın bir yoludur. Ertesi gün ekranı açmadan aynı oyunu başka bir odada deneyin."
+        },
+        {
+          "href": "/tr/blog/okul-oncesi-ingilizce-sarkilari-12-sarki",
+          "title": "Dinlediğiniz bir şarkıyı hareketle tekrarlayın",
+          "description": "Önce kolayca canlandırabileceğiniz bir sözcük seçin. Sözcüğü her duyduğunuzda birlikte aynı hareketi yapın. İkinci dinleyişte hareketi başlatma sırasını çocuğunuza bırakın. Zorlanırsa kaydı baştan oynatmak yerine kısa bir bölüm seçin ve hareketi bir kez daha gösterin. Bir sonraki denemede çocuğunuzun hangi ipucuyla katıldığını gözlemleyin."
+        }
+      ]
+    },
+    "music": {
+      "heading": "Basic şarkılarıyla iki dinleme oyunu",
+      "links": [
+        {
+          "href": "/tr/blog/3-yas-ingilizce-egitimi",
+          "title": "Küçük çocuklarla dinle ve göster oyunu",
+          "description": "Şarkıda duyduğunuz ve resmini çizebildiğiniz bir sözcük seçin. Örneğin bir hayvan adı geçiyorsa bir kâğıda o hayvanı, diğerine farklı bir hayvanı çizin. İki resmi yan yana koyun. Sözcük duyulduğunda doğru resmi siz gösterin. Sonra kâğıtların yerlerini değiştirin ve bir sonraki dinlemede çocuğunuza sıra verin. Sadece bakarak seçim yapıyorsa iki resmi biraz daha uzaklaştırın. Oyunu bitirirken sevdiği resmi seçip birlikte canlandırın."
+        },
+        {
+          "href": "/tr/blog/okul-oncesi-ingilizce-oyunlari-15-oyun",
+          "title": "Sınıfta hareketi kim başlatacak?",
+          "description": "Sınıfı iki gruba ayırın. Bir grup seçilen sözcüğü duyunca ellerini başına koysun. Diğer grup arkadaşlarının hareketini gördüğünde ayağa kalksın. Bir sonraki turda görevleri değiştirin. Son olarak iki gruptan da gözlerini size çevirip yalnızca duydukları sözcüğe göre hareket etmelerini isteyin. Arkadaşlarını izleyerek katılanlarla sesi duyunca kendiliğinden hareket edenleri gözlemleyin. Bir sonraki derste aynı sözcüğü şarkı olmadan söyleyin ve çocukların hareketi hatırlayıp hatırlamadığına bakın."
+        }
+      ]
+    }
+  }
 }
