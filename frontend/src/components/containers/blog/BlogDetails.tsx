@@ -472,7 +472,7 @@ export default function BlogDetails() {
 
               {/* Content */}
               <div className="bg-bg-secondary p-8 md:p-10 shadow-soft border border-border-light">
-                <div className="blog-rich-content prose prose-lg prose-invert max-w-none prose-headings:font-display prose-headings:font-light prose-headings:text-text-primary prose-a:text-brand-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[1.8] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[1.8] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/80">
+                <div className="blog-rich-content prose prose-lg prose-invert max-w-none prose-headings:font-display prose-headings:font-light prose-headings:text-text-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[1.8] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[1.8] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/80">
                   {contentHtml ? (
                     <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
                   ) : (

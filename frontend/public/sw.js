@@ -1,10 +1,10 @@
-const VERSION = 'pwa-v5';
+const VERSION = 'pwa-v6';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const PAGE = `${VERSION}-page`;
 const OFFLINE = '/offline.html';
 // Yalnizca var olan dosyalar. (Tek 404 install'u kirmasin diye asagida dayanikli yukleme yapilir.)
-const SHELL_ASSETS = [OFFLINE, '/favicon.svg'];
+const SHELL_ASSETS = [OFFLINE];
 const STATIC_RE = /\.(?:avif|webp|png|jpe?g|svg|gif|ico|woff2?|ttf|otf)$/i;
 const SKIP_RE = /\/api\/|\/site_settings|\/_next\//;
 

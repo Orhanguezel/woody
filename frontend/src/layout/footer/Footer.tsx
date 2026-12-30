@@ -225,9 +225,9 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
           </div>
 
           <div>
-            <h4 className="mb-6 text-base font-semibold tracking-wide text-white">
+            <h2 className="mb-6 text-base font-semibold tracking-wide text-white">
               {tUi(locale, 'Corporate')}
-            </h4>
+            </h2>
             <ul className="m-0 list-none space-y-3 p-0">
               {!menuItems.some((item) => /(^|\/)about\/?(?:[?#].*)?$/.test(item.url)) ? (
                 <li>
@@ -263,9 +263,9 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
           </div>
 
           <div>
-            <h4 className="mb-6 text-base font-semibold tracking-wide text-white">
+            <h2 className="mb-6 text-base font-semibold tracking-wide text-white">
               {tUi(locale, 'Contact')}
-            </h4>
+            </h2>
             <ul className="m-0 list-none space-y-4 p-0 text-sm text-gray-400">
               {phone ? (
                 <li className="flex gap-3">
@@ -328,9 +328,9 @@ const Footer: React.FC<{ locale?: string }> = ({ locale: localeProp }) => {
               </li>
             </ul>
 
-            <h4 className="mb-4 mt-8 text-base font-semibold tracking-wide text-white">
+            <h2 className="mb-4 mt-8 text-base font-semibold tracking-wide text-white">
               {tUi(locale, 'Follow Us')}
-            </h4>
+            </h2>
             <SocialLinks socials={socials} size="lg" tone="dark" />
           </div>
         </div>

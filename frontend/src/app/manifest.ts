@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { fetchSetting } from '@/i18n/server';
-import { getManifestPwaStrings, getManifestStartUrl } from '@/lib/site-config';
+import { settingIcon } from '@/lib/settingIcon';
+import { getDefaultTokenBranding, getManifestPwaStrings, getManifestStartUrl } from '@/lib/site-config';
 
 const FALLBACK_BG = '#FFFFFF';
 const FALLBACK_THEME = '#FF6A00';
@@ -19,7 +20,17 @@ async function readBrandColors(): Promise<{ bg: string; theme: string }> {
 }
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const { bg, theme } = await readBrandColors();
+  const [{ bg, theme }, favicon, appIcon] = await Promise.all([
+    readBrandColors(),
+    fetchSetting('site_favicon', '*', { revalidate: 300 }),
+    fetchSetting('site_app_icon_512', '*', { revalidate: 300 }),
+  ]);
+  const primary = settingIcon(appIcon?.value) || getDefaultTokenBranding().favicon_url;
+  const icon = settingIcon(favicon?.value);
+  const icons = [primary, icon].filter((url, i, all) => url && all.indexOf(url) === i).map(src => {
+    if (/\.svg(?:[?#]|$)/i.test(src)) return { src, sizes: 'any', type: 'image/svg+xml' };
+    return src === primary ? { src, sizes: '512x512' } : { src };
+  });
   const { name, short_name, description } = getManifestPwaStrings();
   return {
     name,
@@ -29,29 +40,6 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     display: 'standalone',
     background_color: bg,
     theme_color: theme,
-    icons: [
-      {
-        src: '/favicon.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
-      },
-      {
-        src: '/favicon/icon-192.svg',
-        sizes: '192x192',
-        type: 'image/svg+xml',
-        purpose: 'maskable',
-      },
-      {
-        src: '/favicon/icon-512.svg',
-        sizes: '512x512',
-        type: 'image/svg+xml',
-        purpose: 'maskable',
-      },
-      {
-        src: '/favicon/apple-touch-icon.svg',
-        sizes: '180x180',
-        type: 'image/svg+xml',
-      },
-    ],
+    icons,
   };
 }

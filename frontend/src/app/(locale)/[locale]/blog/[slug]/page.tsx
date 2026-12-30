@@ -246,12 +246,12 @@ export default async function BlogDetailsPage({ params }: PageProps) {
       ) : null}
       <section className="mx-auto max-w-3xl px-5 pb-14 pt-6 md:px-6 md:pb-16 md:pt-8">
         <div className="border-t border-[var(--gm-border-soft)] pt-7">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-(--gm-gold)">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gm-text)]">
             {locale === 'tr' ? 'Yazar' : 'Author'}
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-[var(--gm-text)]">
             {isSiteAuthor ? (
-              <a href={`/${locale}/about#author`} rel="author" className="hover:underline">
+              <a href={`/${locale}/about#author`} rel="author" className="text-[var(--gm-text)] underline underline-offset-4">
                 {displayAuthorName}
               </a>
             ) : (
@@ -259,7 +259,7 @@ export default async function BlogDetailsPage({ params }: PageProps) {
             )}
           </h2>
           {isSiteAuthor && siteAuthor.jobTitle ? (
-            <p className="mt-1 text-sm font-medium text-(--gm-gold)">{siteAuthor.jobTitle}</p>
+            <p className="mt-1 text-sm font-medium text-[var(--gm-text)]">{siteAuthor.jobTitle}</p>
           ) : null}
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--gm-text-dim)] md:text-base">
             {isSiteAuthor && siteAuthor.bio
@@ -282,7 +282,7 @@ export default async function BlogDetailsPage({ params }: PageProps) {
                 </>
               ) : null}
               {' · '}
-              <a href={`/${locale}/about#editorial-policy`} className="underline">
+              <a href={`/${locale}/about#editorial-policy`} className="text-[var(--gm-text)] underline">
                 {locale === 'tr' ? 'Editoryal politika' : 'Editorial policy'}
               </a>
             </p>

@@ -41,7 +41,7 @@ import { JsonLd, graph, org, website, sameAsFromSocials } from '@/seo';
 
 // ✅ SEO SCHEMA HELPERS (DB-backed)
 import { parseSeoFromSettings, DEFAULT_SITE_META_DEFAULT_BY_LOCALE } from '@/integrations/shared/seoSchema';
-import { getOrgJsonLdDescription, getPlaceholderSameAsUrls, getPublicAppName } from '@/lib/site-config';
+import { getDefaultTokenBranding, getOrgJsonLdDescription, getPlaceholderSameAsUrls, getPublicAppName } from '@/lib/site-config';
 
 // ✅ Store-based page overrides (LayoutSeoBridge)
 import { getLayoutSeoSnapshot, subscribeLayoutSeo, type LayoutSeoOverrides } from '@/seo';
@@ -72,7 +72,7 @@ type LayoutProps = {
   brand?: SimpleBrand;
 };
 
-const FALLBACK_FAVICON = '/favicon.svg';
+const FALLBACK_FAVICON = getDefaultTokenBranding().favicon_url;
 
 function cleanString(v: unknown): string {
   if (typeof v === 'string') return v.trim();

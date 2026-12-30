@@ -353,6 +353,7 @@
   }
 
   .blog-rich-content a {
+    color: var(--gm-text);
     font-weight: 650;
     text-decoration-line: underline;
     text-decoration-thickness: 1px;

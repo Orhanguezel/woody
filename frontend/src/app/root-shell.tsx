@@ -8,6 +8,7 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { brandFontVariableClassName } from '@/lib/fonts/brand-fonts';
+import { settingIcon } from '@/lib/settingIcon';
 import { fetchSetting } from '@/i18n/server';
 import { fetchDesignTokens } from '@/lib/tokens/fetchTokens.server';
 import { detectThemeMode } from '@/lib/tokens/detectThemeMode';
@@ -37,26 +38,13 @@ export async function buildRootViewport(): Promise<Viewport> {
   };
 }
 
-function extractUrl(val: unknown): string {
-  if (!val) return '';
-  if (typeof val === 'string') {
-    const s = val.trim();
-    if (s.startsWith('{')) {
-      try { return (JSON.parse(s) as { url?: string }).url || ''; } catch { return s; }
-    }
-    return s;
-  }
-  if (typeof val === 'object') return String((val as { url?: string }).url || '');
-  return '';
-}
-
 /** Kok metadata: metadataBase, title template, manifest, ikonlar, site dogrulamalari. */
 export async function buildRootMetadata(): Promise<Metadata> {
   const favicon = await fetchSetting('site_favicon', '*');
-  const faviconUrl = extractUrl(favicon?.value) || '/favicon.svg';
+  const faviconUrl = settingIcon(favicon?.value) || getDefaultTokenBranding().favicon_url;
 
   const appleTouch = await fetchSetting('site_apple_touch_icon', '*');
-  const appleTouchUrl = extractUrl(appleTouch?.value) || faviconUrl;
+  const appleTouchUrl = settingIcon(appleTouch?.value) || faviconUrl;
 
   const gscVerification = await fetchSetting('google_site_verification', '*');
   const gscCode = String(gscVerification?.value || '').trim();
