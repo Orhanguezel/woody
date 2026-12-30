@@ -167,7 +167,7 @@ export default function WoodyStoreProductDetail({
                 {previewOpen ? (
                   <video controls playsInline preload="metadata" src={videoUrl}
                     aria-label={`${product.title} · ${ui.productVideo}`}
-                    className="mt-3 aspect-video w-full rounded-lg bg-black object-contain" />
+                    className="mt-3 h-auto max-h-[65svh] w-full rounded-lg bg-black object-contain" />
                 ) : null}
               </div>
             </div>
