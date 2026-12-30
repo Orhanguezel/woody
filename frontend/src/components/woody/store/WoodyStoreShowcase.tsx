@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -105,10 +106,12 @@ function matchesFilters(product: StoreCatalogProduct, f: StoreProductFilters): b
 export default function WoodyStoreShowcase({
   catalog,
   locale,
+  comparison,
   filters = {},
 }: {
   catalog: StoreCatalog;
   locale: string;
+  comparison?: ReactNode;
   filters?: StoreProductFilters;
 }) {
   // S4 (2026-08-30): "Urun Videosu" 9:16 modal durumu
@@ -321,6 +324,7 @@ export default function WoodyStoreShowcase({
       ) : null}
       <AnswerIntro text={ui.answerIntro} className="mx-auto max-w-[820px] px-6 pt-4 text-center" />
 
+      {comparison}
       {/* Bolumler — her seri kendi basligi altinda (PDF s.1: "mini school ve ozel ders
           ayirt edilmiyor, iki baslik halinde koyalim"). Filtre cubugu kaldirildi. */}
       {groups.length ? (

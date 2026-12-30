@@ -70,6 +70,9 @@ function ProductSeoSummary({ product, locale }: { product: StoreProduct; locale:
           {product.minQuantity && product.minQuantity > 1 ? (
             <div><dt className="font-bold">{isTr ? 'En az sipariş adedi' : 'Minimum order quantity'}</dt><dd>{product.minQuantity}</dd></div>
           ) : null}
+          {isTr && product.accessDurationDays != null && product.accessDurationDays > 0 && product.purchaseMode === 'online' ? (
+            <div><dt className="font-bold">Hesaba tanımlanan erişim süresi</dt><dd>{product.accessDurationDays} gün</dd></div>
+          ) : null}
           {product.product_code ? (
             <div><dt className="font-bold">{isTr ? 'Ürün kodu' : 'Product code'}</dt><dd>{product.product_code}</dd></div>
           ) : null}

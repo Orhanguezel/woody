@@ -1,3 +1,4 @@
+import ProductComparison from '@/components/woody/store/ProductComparison';
 import JsonLd from '@/seo/JsonLd';
 import RelatedGuides from '@/components/woody/RelatedGuides';
 import WoodyStoreClient from '@/components/woody/store/WoodyStoreClient';
@@ -153,7 +154,8 @@ export default async function StorePage({ params, searchParams }: Props) {
         id="woody-store"
         data={woodyStoreListingGraph({ locale, pathname: PATHNAME, content: merged, items: schemaProducts.map((p: any) => ({ ...p, price: undefined })) })}
       />
-      <WoodyStoreShowcase catalog={storeCatalog} locale={locale} filters={filters} />
+      <WoodyStoreShowcase catalog={storeCatalog} locale={locale} filters={filters}
+        comparison={locale === 'tr' ? <ProductComparison products={dbProducts} /> : null} />
       {showCart && dbProducts.length ? <WoodyStoreClient products={dbProducts} locale={locale} ui={storeCatalog.ui} /> : null}
       <RelatedGuides locale={locale} keys={['school', 'set']} heading="Anaokulu ve okul öncesi için hangi set?" />
     </>
