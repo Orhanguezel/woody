@@ -12,6 +12,9 @@ test('etkinlikler düzeye ve kullanım ortamına bağlı, yaş garantisi yok', (
     for (const levelSlug of ['basic','junior','senior']) {
       const html = renderToStaticMarkup(<ProductPractice product={{ ...home, categorySlug, seriesSlug, levelSlug }} />);
       expect(html).toContain('/tr/level-finder');
+      expect(html).toContain('İkinci turda ne değişir?');
+      expect(html).toContain('Gözlem örneği');
+      expect(html).toContain('Bir sonraki deneme');
       expect(html).not.toMatch(/\d+ yaş/);
       examples.add(html);
     }
