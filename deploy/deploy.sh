@@ -90,11 +90,19 @@ next='bun run build && if grep -rqE "\"https?://(localhost|127\.0\.0\.1)(:[0-9]+
 # İşler birbirinden bağımsızdır, boş işçilere paralel dağılır.
 jobs=()
 if has backend;  then command="bun run build" build backend/dist dist.yeni & jobs+=($!); fi
-if has admin;    then command="$next" build admin_panel/.next .next.yeni "${api[@]}" & jobs+=($!); fi
+if has admin; then
+  # The worker must use the server's public path, even if the caller has a local override.
+  unset ADMIN_ASSET_PREFIX
+  command="$next" build admin_panel/.next .next.yeni --env ADMIN_ASSET_PREFIX "${api[@]}" & jobs+=($!)
+fi
 if has frontend; then command="$next" build frontend/.next .next.yeni "${api[@]}" & jobs+=($!); fi
 failed=0; for j in "${jobs[@]}"; do wait "$j" || failed=1; done
 [[ "$failed" == 0 ]] || { echo "❌ Derleme başarısız, sunucu değişmedi"; exit 1; }
 [[ "${YALNIZ_DERLE:-0}" != 1 ]] || { ok "Yalnız derlendi, sunucu değişmedi"; exit 0; }
+
+if has admin; then
+  remote "cd '$DEPLOY_PATH/admin_panel' && NODE_ENV=production node -" < "$SRC/deploy/verify-admin-assets.cjs"
+fi
 
 # ─── 1. Repo → VPS rsync ─────────────────────────────────────────────────────────
 # --delete sunucuda yerelde olmayan her şeyi siler. Sunucuda üretilen yedekler (/backups)
@@ -142,6 +150,7 @@ BUN_BIN="$BUN_BIN" lola-paketler "$SSH_TARGET" "$DEPLOY_PATH" "$SHA"
 if has backend; then remote "BUN_BIN='$BUN_BIN' bash '$DEPLOY_PATH/.paketler/tasi.sh' dene backend dist.yeni"; fi
 
 # ─── 2b. Referans medyasını CDN'den DOĞRUDAN sunucuya indir (git/rsync'te yok) ────
+if has frontend || has backend; then
 say "Medya cekiliyor (CDN → VPS, fetch-media.sh)"
 remote_sh <<BASH
 set -uo pipefail
@@ -149,6 +158,7 @@ cd "$DEPLOY_PATH"
 bash deploy/fetch-media.sh || echo "UYARI: bazı medya indirilemedi (tekrar deploy ile denenir)"
 BASH
 ok "Medya hazir"
+fi
 
 start_app() {
   local suffix="$1" port="$2"
