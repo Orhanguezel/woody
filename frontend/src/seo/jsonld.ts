@@ -122,6 +122,22 @@ export function website(input: {
   return base;
 }
 
+export function educationIdentity(origin: string, name: string, logo: string) {
+  const url = new URL('/', origin).href;
+  return {
+    '@type': 'EducationalOrganization',
+    '@id': url + '#org',
+    name,
+    url,
+    logo: new URL(logo, url).href,
+  };
+}
+
+export function orderAvailability(stock?: number, minimum = 1): { availability?: string } {
+  if (typeof stock !== 'number' || !Number.isFinite(stock)) return {};
+  return { availability: stock >= Math.max(1, minimum) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' };
+}
+
 type ProductOffer = {
   price: number;
   priceCurrency: string;
@@ -201,7 +217,7 @@ export function localBusiness(input: {
   areaServed?: string;
 }): Thing {
   return {
-    '@type': ['ProfessionalService', 'LocalBusiness'],
+    '@type': 'LocalBusiness',
     ...(input.id ? { '@id': input.id } : {}),
     name: input.name,
     ...(input.alternateName ? { alternateName: input.alternateName } : {}),

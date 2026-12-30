@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 import { buildPageMetadata } from '@/seo/serverMetadata';
-import { breadcrumbSchema, faqSchema, graph, localBusiness, product } from '@/seo/jsonld';
-import { getDefaultContactInfo, getPublicAppName, getPublicSiteOrigin } from '@/lib/site-config';
+import { breadcrumbSchema, faqSchema, graph, educationIdentity, orderAvailability, product } from '@/seo/jsonld';
+import { getPublicLogoUrl, getPublicAppName, getPublicSiteOrigin } from '@/lib/site-config';
 
 import type { WoodyCard, WoodyPageContent } from './content-loader.server';
 
@@ -46,19 +46,10 @@ export function woodyPageGraph(args: {
   locale: string;
   pathname: string;
   content: WoodyPageContent;
-  schemaType?: 'EducationalOrganization' | 'LocalBusiness';
+  schemaType?: 'EducationalOrganization';
 }) {
   const siteUrl = getPublicSiteOrigin();
   const app = getPublicAppName();
-  const contact = getDefaultContactInfo();
-  const contactDigits = String(contact.phone || contact.phones?.[0] || '0324 358 03 73').replace(/\D/g, '');
-  const telephone = contactDigits
-    ? contactDigits.startsWith('90')
-      ? `+${contactDigits}`
-      : contactDigits.startsWith('0')
-        ? `+90${contactDigits.slice(1)}`
-        : `+90${contactDigits}`
-    : undefined;
   const pageUrl = `${siteUrl}/${args.locale}${args.pathname === '/' ? '' : args.pathname}`;
   const crumbs = [
     { name: app, item: `${siteUrl}/${args.locale}` },
@@ -67,49 +58,7 @@ export function woodyPageGraph(args: {
   const nodes = [breadcrumbSchema(crumbs)];
 
   if (args.schemaType === 'EducationalOrganization') {
-    nodes.push({
-      '@type': 'EducationalOrganization',
-      '@id': `${pageUrl}#educational-organization`,
-      name: app,
-      alternateName: 'Woody ve Arkadaşları',
-      description: args.content.description,
-      url: pageUrl,
-      // Yasal işletmeci sitenin künyesinden (site-defaults contact) gelir; sitede ayrı logo yok.
-      parentOrganization: {
-        '@type': 'Organization',
-        name: contact.legalName || 'Mina Yayınevi',
-        url: siteUrl,
-        ...(telephone ? { telephone } : {}),
-        ...(contact.email ? { email: contact.email } : {}),
-        ...(contact.address ? { address: { '@type': 'PostalAddress', ...contact.address } } : {}),
-      },
-    });
-  }
-
-  if (args.schemaType === 'LocalBusiness') {
-    const localities: Array<[string, string]> = [
-      ['/lokal/istanbul', 'Istanbul'],
-      ['/lokal/ankara', 'Ankara'],
-      ['/lokal/izmir', 'Izmir'],
-      ['/lokal/bursa', 'Bursa'],
-    ];
-    const addressLocality = localities.find(([prefix]) => args.pathname.includes(prefix))?.[1] || 'Mersin';
-    nodes.push(
-      localBusiness({
-        name: app,
-        description: args.content.description || args.content.title,
-        url: pageUrl,
-        ...(telephone ? { telephone } : {}),
-        ...(contact.email ? { email: contact.email } : {}),
-        address: {
-          addressCountry: 'TR',
-          addressLocality,
-          ...(contact.address?.streetAddress ? { streetAddress: contact.address.streetAddress } : {}),
-          ...(contact.address?.postalCode ? { postalCode: contact.address.postalCode } : {}),
-          ...(contact.address?.addressRegion ? { addressRegion: contact.address.addressRegion } : {}),
-        },
-      }),
-    );
+    nodes.push(educationIdentity(siteUrl, app, getPublicLogoUrl()));
   }
 
   if (args.content.faq?.length) nodes.push(faqSchema(args.content.faq));
@@ -120,7 +69,7 @@ export function woodyPageGraph(args: {
         '@type': 'VideoObject',
         '@id': `${pageUrl}#video-teacher-set`,
         name: `${app} ogretmen seti video anlatimi`,
-        description: 'Woody and Friends okul oncesi Ingilizce ogretmen seti ve uygulama akisina genel bakis.',
+        description: `${app} okul öncesi İngilizce öğretmen seti ve uygulama akışına genel bakış.`,
         thumbnailUrl: 'https://img.youtube.com/vi/4dATV4o4q2s/hqdefault.jpg',
         uploadDate: '2026-05-16T01:43:26-07:00',
         duration: 'PT2M9S',
@@ -131,7 +80,7 @@ export function woodyPageGraph(args: {
         '@type': 'VideoObject',
         '@id': `${pageUrl}#video-student-set`,
         name: `${app} ogrenci seti video anlatimi`,
-        description: 'Woody and Friends okul oncesi Ingilizce ogrenci seti, materyal ve dijital destek tanitimi.',
+        description: `${app} okul öncesi İngilizce öğrenci seti, materyal ve dijital destek tanıtımı.`,
         thumbnailUrl: 'https://img.youtube.com/vi/H1DextqOeX0/hqdefault.jpg',
         uploadDate: '2026-05-16T01:52:02-07:00',
         duration: 'PT1M2S',
@@ -167,6 +116,7 @@ export type WoodyProductSchemaInput = {
   id?: string;
   purchaseMode?: 'online' | 'quote';
   stockQuantity?: number;
+  minQuantity?: number;
 };
 
 function absoluteUrl(siteUrl: string, value?: string): string | undefined {
@@ -205,7 +155,6 @@ export function woodyProductGraph(args: {
   const sellable = Boolean(p) && Number.isFinite(price) && price > 0 && (p?.purchaseMode ?? 'online') === 'online';
   if (!sellable || !p) return graph([crumbs]);
 
-  const outOfStock = typeof p.stockQuantity === 'number' && p.stockQuantity <= 0;
   return graph([
     product({
       name: p.title,
@@ -216,7 +165,7 @@ export function woodyProductGraph(args: {
       offers: {
         price,
         priceCurrency: (p.currency || 'TRY').toUpperCase(),
-        availability: outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        ...orderAvailability(p.stockQuantity, p.minQuantity),
         url: pageUrl,
       },
     }),

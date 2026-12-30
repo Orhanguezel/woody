@@ -264,6 +264,7 @@ export default async function StoreProductPage({ params }: Props) {
                 id: dbItem.id,
                 purchaseMode: dbItem.purchaseMode,
                 stockQuantity: dbItem.stock_quantity,
+                minQuantity: dbItem.minQuantity,
               }
             : null,
         })}
