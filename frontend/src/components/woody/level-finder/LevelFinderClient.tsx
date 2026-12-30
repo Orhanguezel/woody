@@ -11,29 +11,8 @@ import { reportFunnelEvent } from '@/lib/analytics-events';
 import { WhatsAppLink } from '@/components/common/WhatsAppLink';
 import { tUi } from '@/i18n/staticUi';
 
-type BlockKey = 'A' | 'B' | 'C';
-type LevelKey = 'basic' | 'junior' | 'senior';
-
-const questions: Array<{ id: number; block: BlockKey; text: string; examples: string }> = [
-  { id: 1, block: 'A', text: 'Sınıf komutlarını anlar ve uygular mı?', examples: 'Stand up, Sit down, Raise your hand, Come here, Go there' },
-  { id: 2, block: 'A', text: 'Nesneleri, hayvanları ve meyve-sebzeleri tanıyıp isimlendirebilir mi?', examples: 'book, dog, apple, carrot vb.' },
-  { id: 3, block: 'A', text: 'Renkleri ve sayıları doğru tanıyıp eşleştirebilir mi?', examples: 'red, blue / one, two vb.' },
-  { id: 4, block: 'A', text: 'Araçları ve kıyafetleri tanıyıp doğru seçebilir mi?', examples: 'car, bus / t-shirt, shoes vb.' },
-  { id: 5, block: 'A', text: '"What is this?" sorusuna doğru cevap verebilir mi?', examples: 'It is a ...' },
-  { id: 6, block: 'A', text: 'Vücut bölümlerini tanıyıp gösterebilir mi?', examples: 'head, eyes, nose, arm vb.' },
-  { id: 7, block: 'B', text: 'Günlük aksiyonları ifade edebilir mi?', examples: 'I draw, I run, I go to school, I eat' },
-  { id: 8, block: 'B', text: 'Oda, oyuncak ve nesneleri tanıyıp cümle kurabilir mi?', examples: 'This is a..., These are...' },
-  { id: 9, block: 'B', text: 'Renk, sayı ve sıfatları birlikte kullanabilir mi?', examples: 'red apple, two big balls' },
-  { id: 10, block: 'B', text: 'Yiyecekler hakkında tercih belirtir mi?', examples: "I like..., I don't like..." },
-  { id: 11, block: 'B', text: 'Vücut bakımı ile ilgili ifadeleri anlayıp uygular mı?', examples: 'Wash your hands, Brush your teeth' },
-  { id: 12, block: 'B', text: 'Sokak, binalar ve yön ifadelerini anlayıp kullanabilir mi?', examples: 'school, hospital, park / Go straight, Turn left/right' },
-  { id: 13, block: 'C', text: 'Günlük rutinleri cümle ile ifade edebilir mi?', examples: 'I wake up, I brush my teeth, I go to school' },
-  { id: 14, block: 'C', text: 'Gün, zaman ve etkinlikleri birlikte ifade edebilir mi?', examples: "It is 9 o'clock, I go to sleep" },
-  { id: 15, block: 'C', text: 'Meslekleri ve çalışma yerlerini birlikte söyleyebilir mi?', examples: 'He is a doctor, He works in a hospital' },
-  { id: 16, block: 'C', text: 'Hava durumu ve duyguyu birlikte ifade edebilir mi?', examples: 'It is rainy and I feel sad' },
-  { id: 17, block: 'C', text: 'Yapabildiği ve yapamadığı eylemleri ifade edebilir mi?', examples: "I can swim, I can't fly" },
-  { id: 18, block: 'C', text: 'İstek, tercih ve ihtiyaçlarını cümle ile ifade edebilir mi?', examples: "I want pizza, I don't want milk, I'm hungry" },
-];
+import type { BlockKey, LevelKey } from './selection';
+import { canVisitBlock, homeProduct, nextResult, questions } from './selection';
 
 const blocks: BlockKey[] = ['A', 'B', 'C'];
 const blockLabels: Record<BlockKey, { name: string; color: string; icon: string }> = {
@@ -46,33 +25,27 @@ const levelResults: Record<LevelKey, { name: string; color: string; title: strin
   basic: {
     name: 'Basic Level',
     color: '#2196F3',
-    title: 'Bu ürünü almanız gerekir',
-    desc: 'Öğrenci temel seviye İngilizce eğitimine başlamalıdır. Woody Basic Set bu seviye için en uygun settir.',
+    title: 'Önerilen başlangıç düzeyi',
+    desc: 'Basit yönergeler ve tanıdık nesnelerle başlayın. Bu öneriyi çocuğun dersteki deneyimiyle birlikte değerlendirin.',
     image: '/media/woody/reference/3jgyyil9_1.png',
   },
   junior: {
     name: 'Junior Level',
     color: '#F5C518',
-    title: 'Bu sizin için uygun',
-    desc: 'Öğrenci orta-alt seviye İngilizce eğitimine hazırdır. Woody Junior Set bu seviye için idealdir.',
+    title: 'Önerilen başlangıç düzeyi',
+    desc: 'Renk, sayı ve nesne adlarını kısa ifadelerde birleştirmeyi deneyin. Bu öneriyi çocuğun dersteki deneyimiyle birlikte değerlendirin.',
     image: '/media/woody/reference/h5x59v59_3.png',
   },
   senior: {
     name: 'Senior Level',
     color: '#E91E90',
-    title: 'Bu sizin için uygun',
-    desc: 'Öğrenci ileri seviye İngilizce eğitimine geçebilir. Woody Senior Set ile süreç daha da güçlenir.',
+    title: 'Önerilen başlangıç düzeyi',
+    desc: 'Günlük olayları ve tercihleri cümlelerle anlatmayı deneyin. Bu öneriyi çocuğun dersteki deneyimiyle birlikte değerlendirin.',
     image: '/media/woody/reference/m4z26p5k_2.png',
   },
 };
 
-function nextResult(block: BlockKey, yesCount: number): LevelKey | null {
-  if (block === 'A') return yesCount >= 4 ? null : 'basic';
-  if (block === 'B') return yesCount >= 4 ? null : 'junior';
-  return 'senior';
-}
-
-export default function LevelFinderClient({ locale = 'tr', products = [] }: { locale?: string; products?: StoreProduct[] }) {
+export default function LevelFinderClient({ locale = 'tr', products = [], phone, app }: { locale?: string; products?: StoreProduct[]; phone: string; app: string }) {
   const [answers, setAnswers] = useState<Record<number, boolean>>({});
   const [currentBlock, setCurrentBlock] = useState<BlockKey>('A');
   const [result, setResult] = useState<LevelKey | null>(null);
@@ -118,8 +91,8 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
 
   if (result) {
     const item = levelResults[result];
-    const product = products.find(p => p.product_code === `WOODY-HOME-${result.toUpperCase()}` && p.purchaseMode === 'online' && (p.stock_quantity == null || p.stock_quantity > 0));
-    const message = `Merhaba, Woody Level Finder testini tamamladım ve ${item.name} önerildi. Ürün hakkında bilgi almak istiyorum.`;
+    const product = homeProduct(products, result);
+    const message = `Merhaba, ${app} Level Finder testini tamamladım ve ${item.name} önerildi. Ürün hakkında bilgi almak istiyorum.`;
     return (
       <main className="min-h-screen bg-white text-gray-900">
         <div className="pt-[72px]" />
@@ -144,25 +117,26 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
                   </h2>
                   <p className="mb-4 text-sm text-gray-600">Önerilen seviyeyi ev ve özel ders için inceleyebilir veya kurumunuz için teklif isteyebilirsiniz.</p>
                   <div className="mb-4 flex flex-wrap justify-center gap-3 md:justify-start">
+                    {product && <Link className="self-center font-bold underline" href={`/${locale}/store/${encodeURIComponent(product.slug)}`}>Seti incele</Link>}
                     <Link className={`rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white ${FOCUS_RING}`} href={product ? `/${locale}/store/checkout?product=${encodeURIComponent(product.slug)}` : `/${locale}/home-tutor#home-levels`}>
                       {product ? 'Ev setini satın al' : 'Ev setleri hakkında bilgi al'}
                     </Link>
                     <Link className={`rounded-xl border border-blue-700 px-5 py-3 font-semibold text-blue-800 ${FOCUS_RING}`} href={`/${locale}/preschool#quote-form`}>Kurum için teklif al</Link>
                   </div>
-                  <WhatsAppLink
-                    phone="905331570373"
+                  {phone && <WhatsAppLink
+                    phone={phone}
                     text={message}
                     className={`inline-flex items-center gap-3 rounded-xl bg-green-500 px-6 py-3 text-base font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-green-600 ${FOCUS_RING}`}
                   >
                     WhatsApp ile bilgi al
-                  </WhatsAppLink>
+                  </WhatsAppLink>}
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     setResult(null);
-                    setAnswers({});
                     startedRef.current = false;
+                    setAnswers({});
                     setCurrentBlock('A');
                   }}
                   className={`text-sm text-gray-500 underline hover:text-gray-700 ${FOCUS_RING}`}
@@ -197,7 +171,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
       <section className="w-full py-10 md:py-16">
         <div className="mx-auto max-w-[800px] px-6 md:px-12">
           <div className="mb-10 text-center">
-            <h1 className="mb-3 font-display text-3xl font-bold text-gray-900 md:text-4xl">Woody {tUi(locale, 'Level finder')}</h1>
+            <h1 className="mb-3 font-display text-3xl font-bold text-gray-900 md:text-4xl">{app} {tUi(locale, 'Level finder')}</h1>
             <p className="text-base text-gray-500">Öğrencinin seviyesini belirlemek için aşağıdaki soruları yanıtlayın.</p>
           </div>
 
@@ -206,6 +180,7 @@ export default function LevelFinderClient({ locale = 'tr', products = [] }: { lo
               <div key={block} className="flex items-center gap-3">
                 <button
                   type="button"
+                  disabled={!canVisitBlock(block, answers)}
                   onClick={() => setCurrentBlock(block)}
                   className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
                     currentBlock === block ? 'text-white shadow-md' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'

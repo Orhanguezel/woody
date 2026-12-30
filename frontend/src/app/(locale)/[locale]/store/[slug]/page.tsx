@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { cache } from 'react';
 
 import JsonLd from '@/seo/JsonLd';
+import ProductPractice from '@/components/woody/store/ProductPractice';
 import WoodyStoreClient from '@/components/woody/store/WoodyStoreClient';
 import WoodyStoreProductDetail from '@/components/woody/store/WoodyStoreProductDetail';
 import { findWoodyStoreProduct, loadWoodyPageContent, loadWoodyProducts } from '@/components/woody/content-loader.server';
@@ -87,6 +88,7 @@ function ProductSeoSummary({ product, locale }: { product: StoreProduct; locale:
             ))}
           </dl>
         ) : null}
+        {isTr && <ProductPractice product={product} />}
         {question && answer ? (
           <section className="mt-6">
             <h3 className="font-bold text-gray-900">{question}</h3>
