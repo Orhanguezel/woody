@@ -16,23 +16,9 @@ const LOCAL_CITY_ROUTES: Record<string, { city: string; locality: string }> = {
   'bursa-anaokulu-ingilizce-egitimi': { city: 'Bursa', locality: 'Bursa' },
 };
 
-function cloneForCity(content: LocalGuideContent, city: string): LocalGuideContent {
-  const text = JSON.stringify(content)
-    .replace(/İstanbul/g, city)
-    .replace(/Istanbul/g, city === 'İzmir' ? 'Izmir' : city)
-    .replace(/istanbul/g, city.toLocaleLowerCase('tr-TR'));
-  const cloned = JSON.parse(text) as LocalGuideContent;
-  cloned.title = `${city} Anaokulu İngilizce Eğitimi`;
-  cloned.description = `${city}'daki anaokulları için 3-6 yaş oyun temelli İngilizce eğitim sistemi: müfredat, materyal, öğretmen eğitimi, Cambridge YLE hazırlığı ve dijital içerik.`;
-  cloned.hero = {
-    ...(cloned.hero ?? {}),
-    title: `${city} Anaokulu İngilizce Eğitimi`,
-    description: `${city}'daki anaokulu yöneticileri ve öğretmenleri için İngilizce programı, materyal ve öğretmen desteğini değerlendirme rehberi. Genel seçim ölçütleri içerir; şehirde uygulanmış bir sınıf vakası veya okul listesi değildir.`,
-  };
-  return cloned;
-}
+type CityGuide = LocalGuideContent & Pick<WoodyPageContent, 'seo'>;
 
-function asPageContent(key: string, raw: LocalGuideContent): WoodyPageContent {
+function asPageContent(key: string, raw: CityGuide): WoodyPageContent {
   return {
     key,
     title: raw.title,
@@ -45,7 +31,7 @@ function asPageContent(key: string, raw: LocalGuideContent): WoodyPageContent {
         }
       : undefined,
     faq: raw.faq,
-    seo: (raw as any).seo,
+    seo: raw.seo,
     raw: raw as unknown as Record<string, unknown>,
   };
 }
@@ -57,10 +43,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const { locale, slug } = await params;
   const route = LOCAL_CITY_ROUTES[slug];
-  if (locale !== 'tr' || !route) notFound();
-  const base = await loadPageContent<LocalGuideContent>('local-istanbul', 'tr');
-  if (!base) return {};
-  const raw = cloneForCity(base, route.city);
+  if (locale !== 'tr' || !Object.hasOwn(LOCAL_CITY_ROUTES, slug) || !route) notFound();
+  const raw = await loadPageContent<CityGuide>(`local-${route.locality.toLowerCase()}`, 'tr');
+  if (!raw) return {};
   const content = asPageContent(`local-${route.locality.toLowerCase()}`, raw);
   return woodyMetadata({ locale, pageKey: content.key, pathname: `/lokal/${slug}`, content });
 }
@@ -68,10 +53,9 @@ export async function generateMetadata({ params }: Props) {
 export default async function LocalCityPage({ params }: Props) {
   const { locale, slug } = await params;
   const route = LOCAL_CITY_ROUTES[slug];
-  if (locale !== 'tr' || !route) notFound();
-  const base = await loadPageContent<LocalGuideContent>('local-istanbul', 'tr');
-  if (!base) notFound();
-  const raw = cloneForCity(base, route.city);
+  if (locale !== 'tr' || !Object.hasOwn(LOCAL_CITY_ROUTES, slug) || !route) notFound();
+  const raw = await loadPageContent<CityGuide>(`local-${route.locality.toLowerCase()}`, 'tr');
+  if (!raw) notFound();
   const content = asPageContent(`local-${route.locality.toLowerCase()}`, raw);
   const pathname = `/lokal/${slug}`;
 

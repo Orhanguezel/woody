@@ -21,6 +21,19 @@ test('Istanbul FAQ schema uses the same content as the visible guide', () => {
   const source = readFileSync(new URL('../src/app/(locale)/[locale]/lokal/istanbul-anaokulu-ingilizce-egitimi/page.tsx', import.meta.url), 'utf8');
   assert.match(source, /faq: rawContent\?\.faq \?\? \[\]/);
   const city = readFileSync(new URL('../src/app/(locale)/[locale]/lokal/[slug]/page.tsx', import.meta.url), 'utf8');
-  assert.ok(city.includes('sınıf vakası veya okul listesi değildir'));
+  assert.ok(!city.includes('local-istanbul'));
   assert.ok(city.includes('faq: raw.faq'));
+});
+
+test('each local activity has distinct instructions and an official local reference', () => {
+  const activities = new Set<string>();
+  for (const [key, host] of [['ankara','muze.gov.tr'], ['izmir','www.izmir.bel.tr'], ['bursa','sehirtiyatrosu.bursa.bel.tr']]) {
+    const data: typeof guide = JSON.parse(readFileSync(new URL('../src/config/pages/tr/local-' + key + '.json', import.meta.url), 'utf8'));
+    assert.equal(new URL(data.sources.items[0].url).hostname, host);
+    assert.ok(data.sources.description.includes('sınıf vakası veya okul listesi değildir'));
+    assert.deepEqual(data.sections.map(s => s.id), data.tableOfContents.map(s => s.id));
+    assert.ok(!JSON.stringify(data).includes('İstanbul'));
+    activities.add(JSON.stringify(data.sections[0].paragraphs));
+  }
+  assert.equal(activities.size, 3);
 });

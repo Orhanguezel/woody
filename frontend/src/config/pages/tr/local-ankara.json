@@ -1,0 +1,79 @@
+{
+  "title": "Ankara Anaokulu İngilizce Eğitimi",
+  "description": "Ankara Kalesi yakınındaki müzenin iki tarihî binasından yola çıkarak sınıfta bir sergi kurun. Çocuklar, büyük ve küçük nesneleri hangi salona yerleştireceklerine karar versin.",
+  "hero": {
+    "eyebrow": "Öğretmen rehberi",
+    "title": "Ankara Anaokulu İngilizce Eğitimi",
+    "description": "Ankara Kalesi yakınındaki müzenin iki tarihî binasından yola çıkarak sınıfta bir sergi kurun. Çocuklar, büyük ve küçük nesneleri hangi salona yerleştireceklerine karar versin."
+  },
+  "tableOfContents": [
+    {
+      "id": "oyun",
+      "title": "Sınıf müzesi"
+    },
+    {
+      "id": "gozlem",
+      "title": "Öğretmen neyi gözlemleyebilir?"
+    }
+  ],
+  "sections": [
+    {
+      "id": "oyun",
+      "title": "Sınıf müzesi",
+      "paragraphs": [
+        "İki kutuya birer kapı çizin. Birine büyük, diğerine küçük bir daire koyun. Farklı boylarda oyuncakları masaya dizin.",
+        "Bir oyuncak seçin ve “Big or small?” diye sorun. Çocuk kutuyu göstersin. Ardından “Put it in” diyerek oyuncağı sergiye yerleştirmesini isteyin."
+      ]
+    },
+    {
+      "id": "gozlem",
+      "title": "Öğretmen neyi gözlemleyebilir?",
+      "paragraphs": [
+        "Kutuların yerini değiştirin. Çocuk boyuta göre seçim yapıyor mu, yoksa hep aynı tarafa mı gidiyor?"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Müze gezisi gerekir mi?",
+      "answer": "Hayır. Sınıftaki oyuncaklarla başlayın. Çocuklar sergiyi kurduktan sonra birbirlerine rehberlik edebilir."
+    }
+  ],
+  "sources": {
+    "title": "Etkinliğin yerel kaynağı",
+    "description": "Bu bir etkinlik önerisidir. Uygulanmış bir sınıf vakası veya okul listesi değildir. Kaynak yalnızca yerel bağlamı doğrular.",
+    "items": [
+      {
+        "title": "Anadolu Medeniyetleri Müzesi",
+        "url": "https://muze.gov.tr/muze-detay?DistId=AMM&SectionId=AMM01",
+        "scope": "Ders önerisi bağımsız hazırlanmıştır. Kurumla iş birliği veya ürün onayı anlamına gelmez."
+      }
+    ]
+  },
+  "relatedBlogs": [
+    {
+      "slug": "anaokulunda-ingilizce-nasil-ogretilir",
+      "title": "Anaokulunda İngilizce Nasıl Öğretilir?"
+    },
+    {
+      "slug": "okul-oncesi-ingilizce-ogrenme-yontemleri",
+      "title": "Okul Öncesi İngilizce Öğrenme Yöntemleri"
+    },
+    {
+      "slug": "cambridge-egitim-sistemi-nedir",
+      "title": "Cambridge Eğitim Sistemi: Okul Öncesinde Anlamı"
+    },
+    {
+      "slug": "anaokulu-ingilizce-gunluk-plan-ornegi-2026-2027",
+      "title": "Anaokulu İngilizce Günlük Plan Örneği 2026-2027"
+    }
+  ],
+  "cta": {
+    "title": "Okulunuz için {{appName}}'yi Keşfedin",
+    "description": "{{appName}} materyallerini ve destek kapsamını okulunuzun ihtiyaçlarıyla birlikte değerlendirin. Güncel ürün içeriği, örnek materyal ve teklif koşulları için iletişime geçin."
+  },
+  "seo": {
+    "title": "Ankara Anaokulu İngilizce Eğitimi | Sınıf müzesi",
+    "description": "Ankara Kalesi yakınındaki müzenin iki tarihî binasından yola çıkarak sınıfta bir sergi kurun. Çocuklar, büyük ve küçük nesneleri hangi salona yerleştireceklerine karar versin."
+  }
+}

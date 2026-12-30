@@ -1,0 +1,79 @@
+{
+  "title": "İzmir Anaokulu İngilizce Eğitimi",
+  "description": "Konak Meydanı’ndaki Saat Kulesi’ni buluşma noktası olarak kullanın. Hayalî bir meydanda çocuklar İngilizce yönergeyi dinleyerek kuleye yaklaşır ve durur.",
+  "hero": {
+    "eyebrow": "Öğretmen rehberi",
+    "title": "İzmir Anaokulu İngilizce Eğitimi",
+    "description": "Konak Meydanı’ndaki Saat Kulesi’ni buluşma noktası olarak kullanın. Hayalî bir meydanda çocuklar İngilizce yönergeyi dinleyerek kuleye yaklaşır ve durur."
+  },
+  "tableOfContents": [
+    {
+      "id": "oyun",
+      "title": "Meydanda buluşma"
+    },
+    {
+      "id": "gozlem",
+      "title": "Öğretmen neyi gözlemleyebilir?"
+    }
+  ],
+  "sections": [
+    {
+      "id": "oyun",
+      "title": "Meydanda buluşma",
+      "paragraphs": [
+        "Kâğıda bir saat çizin ve sınıfta herkesin görebileceği bir yere asın. Yerdeki başlangıç noktasını bir renk kartıyla belirtin.",
+        "“Walk to the clock” deyin. Birkaç adım sonra “Stop!” komutunu verin. Sıradaki turda çocuklardan biri durma komutunu kendi seçtiği anda versin."
+      ]
+    },
+    {
+      "id": "gozlem",
+      "title": "Öğretmen neyi gözlemleyebilir?",
+      "paragraphs": [
+        "Hareketle örnek göstermeden komutları farklı sırada söyleyin. Çocuk, arkadaşını izlemeden doğru anda durabiliyor mu?"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Saati okumayı bilmek gerekiyor mu?",
+      "answer": "Hayır. Saat, hareketin yönünü belirleyen bir işaret. Çocuk oturduğu yerden bir oyuncakla da yolu izleyebilir."
+    }
+  ],
+  "sources": {
+    "title": "Etkinliğin yerel kaynağı",
+    "description": "Bu bir etkinlik önerisidir. Uygulanmış bir sınıf vakası veya okul listesi değildir. Kaynak yalnızca yerel bağlamı doğrular.",
+    "items": [
+      {
+        "title": "İzmir Saat Kulesi",
+        "url": "https://www.izmir.bel.tr/tr/SaatKulesi/208",
+        "scope": "Ders önerisi bağımsız hazırlanmıştır. Kurumla iş birliği veya ürün onayı anlamına gelmez."
+      }
+    ]
+  },
+  "relatedBlogs": [
+    {
+      "slug": "anaokulunda-ingilizce-nasil-ogretilir",
+      "title": "Anaokulunda İngilizce Nasıl Öğretilir?"
+    },
+    {
+      "slug": "okul-oncesi-ingilizce-ogrenme-yontemleri",
+      "title": "Okul Öncesi İngilizce Öğrenme Yöntemleri"
+    },
+    {
+      "slug": "cambridge-egitim-sistemi-nedir",
+      "title": "Cambridge Eğitim Sistemi: Okul Öncesinde Anlamı"
+    },
+    {
+      "slug": "anaokulu-ingilizce-gunluk-plan-ornegi-2026-2027",
+      "title": "Anaokulu İngilizce Günlük Plan Örneği 2026-2027"
+    }
+  ],
+  "cta": {
+    "title": "Okulunuz için {{appName}}'yi Keşfedin",
+    "description": "{{appName}} materyallerini ve destek kapsamını okulunuzun ihtiyaçlarıyla birlikte değerlendirin. Güncel ürün içeriği, örnek materyal ve teklif koşulları için iletişime geçin."
+  },
+  "seo": {
+    "title": "İzmir Anaokulu İngilizce Eğitimi | Meydanda buluşma",
+    "description": "Konak Meydanı’ndaki Saat Kulesi’ni buluşma noktası olarak kullanın. Hayalî bir meydanda çocuklar İngilizce yönergeyi dinleyerek kuleye yaklaşır ve durur."
+  }
+}

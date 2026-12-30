@@ -1,0 +1,79 @@
+{
+  "title": "Bursa Anaokulu İngilizce Eğitimi",
+  "description": "Karagöz Müzesi’ndeki gölge oyunlarından esinlenerek sınıfta kısa bir tanışma sahnesi kurun. Çocuklar perdeye giren ve çıkan kuklalara seslensin.",
+  "hero": {
+    "eyebrow": "Öğretmen rehberi",
+    "title": "Bursa Anaokulu İngilizce Eğitimi",
+    "description": "Karagöz Müzesi’ndeki gölge oyunlarından esinlenerek sınıfta kısa bir tanışma sahnesi kurun. Çocuklar perdeye giren ve çıkan kuklalara seslensin."
+  },
+  "tableOfContents": [
+    {
+      "id": "oyun",
+      "title": "Perdede kim var?"
+    },
+    {
+      "id": "gozlem",
+      "title": "Öğretmen neyi gözlemleyebilir?"
+    }
+  ],
+  "sections": [
+    {
+      "id": "oyun",
+      "title": "Perdede kim var?",
+      "paragraphs": [
+        "Bir kedi ve bir kuş silueti hazırlayın. Öğretmen, beyaz bir kâğıdın arkasındaki kuklaları masa lambasıyla görünür kılar.",
+        "Kediyi perdeye getirin. “Hello, cat!” diye selamlayın. Kedi kaybolurken “Goodbye, cat!” deyin. Kuş sahneye gelince selamı çocuklara bırakın."
+      ]
+    },
+    {
+      "id": "gozlem",
+      "title": "Öğretmen neyi gözlemleyebilir?",
+      "paragraphs": [
+        "Kuklaları bu kez ters sırayla çıkarın. Çocuk yeni gelenle ayrılanı farklı sözlerle ya da el hareketleriyle karşılıyor mu?"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Perde olmadan nasıl oynanır?",
+      "answer": "Kuklaları büyük bir kitabın arkasından sırayla çıkarın. Çocukların seçtiği bir hayvanı da oyuna katın."
+    }
+  ],
+  "sources": {
+    "title": "Etkinliğin yerel kaynağı",
+    "description": "Bu bir etkinlik önerisidir. Uygulanmış bir sınıf vakası veya okul listesi değildir. Kaynak yalnızca yerel bağlamı doğrular.",
+    "items": [
+      {
+        "title": "Bursa Şehir Tiyatrosu · Karagöz Müzesi",
+        "url": "https://sehirtiyatrosu.bursa.bel.tr/tr/yazi/324-314/",
+        "scope": "Ders önerisi bağımsız hazırlanmıştır. Kurumla iş birliği veya ürün onayı anlamına gelmez."
+      }
+    ]
+  },
+  "relatedBlogs": [
+    {
+      "slug": "anaokulunda-ingilizce-nasil-ogretilir",
+      "title": "Anaokulunda İngilizce Nasıl Öğretilir?"
+    },
+    {
+      "slug": "okul-oncesi-ingilizce-ogrenme-yontemleri",
+      "title": "Okul Öncesi İngilizce Öğrenme Yöntemleri"
+    },
+    {
+      "slug": "cambridge-egitim-sistemi-nedir",
+      "title": "Cambridge Eğitim Sistemi: Okul Öncesinde Anlamı"
+    },
+    {
+      "slug": "anaokulu-ingilizce-gunluk-plan-ornegi-2026-2027",
+      "title": "Anaokulu İngilizce Günlük Plan Örneği 2026-2027"
+    }
+  ],
+  "cta": {
+    "title": "Okulunuz için {{appName}}'yi Keşfedin",
+    "description": "{{appName}} materyallerini ve destek kapsamını okulunuzun ihtiyaçlarıyla birlikte değerlendirin. Güncel ürün içeriği, örnek materyal ve teklif koşulları için iletişime geçin."
+  },
+  "seo": {
+    "title": "Bursa Anaokulu İngilizce Eğitimi | Perdede kim var?",
+    "description": "Karagöz Müzesi’ndeki gölge oyunlarından esinlenerek sınıfta kısa bir tanışma sahnesi kurun. Çocuklar perdeye giren ve çıkan kuklalara seslensin."
+  }
+}
